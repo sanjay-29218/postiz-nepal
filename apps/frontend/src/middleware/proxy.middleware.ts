@@ -11,11 +11,12 @@ acceptLanguage.languages(languages);
 
 // What the Next.js matcher excluded (/api/, /_next/, /_static/, /_vercel and
 // files at the root like /favicon.ico), plus the server functions and dev
-// server files of TanStack Start, and the files of public/ sub folders
+// server files of TanStack Start, and the images of public/ sub folders
+// (only image extensions, /auth/activate/<jwt> and /auth/forgot/<jwt> have dots)
 const skipPaths = [
   /^\/(api\/|_next\/|_static\/|_vercel|[\w-]+\.\w+)/,
   /^\/(_serverFn|@vite|@fs|@id|@react-refresh|node_modules|src|assets)\//,
-  /^\/(auth|icons|form)\/.+\.\w+$/,
+  /^\/(auth|icons|form)\/.+\.(png|jpe?g|svg|webp|gif|ico)$/,
 ];
 
 type CookieOptions = {

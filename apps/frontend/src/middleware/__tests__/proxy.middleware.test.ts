@@ -198,6 +198,16 @@ describe('proxy middleware', () => {
       expect(response.headers.get('Location')).toBe('/?x=1');
     });
 
+    it.each([
+      '/auth/activate/eyJhbGciOiJIUzI1NiJ9.eyJpZCI6IjEifQ.abcDEF_123',
+      '/auth/forgot/eyJhbGciOiJIUzI1NiJ9.eyJpZCI6IjEifQ.abc-DEF123',
+    ])('sends the token link %s back to the app', async (path) => {
+      const { response, next } = await run(path, { cookie: signedIn });
+      expect(next).not.toHaveBeenCalled();
+      expect(response.status).toBe(307);
+      expect(response.headers.get('Location')).toBe('/');
+    });
+
     it('opens the app pages', async () => {
       const { response, next } = await run('/launches', { cookie: signedIn });
       expect(next).toHaveBeenCalled();
