@@ -1,4 +1,4 @@
-import type { AppConfig } from '@gitroom/frontend/server/app-config';
+import type { AppConfig } from '@gitroom/frontend/server/app.config';
 
 type HeadMatches = Array<{ routeId: string; loaderData?: unknown }>;
 

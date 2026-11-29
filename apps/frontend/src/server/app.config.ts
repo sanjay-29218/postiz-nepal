@@ -71,8 +71,7 @@ export const getPublicPost = createServerFn({ method: 'GET' })
       }
       // sanitized on the server, the page renders the same html in the browser
       return posts.map((p) => ({ ...p, content: sanitizePostContent(p.content) }));
-    } catch (err) {
-      console.log('err', err);
+    } catch {
       return [];
     }
   });

@@ -9,7 +9,7 @@ import {
   useMatches,
 } from '@tanstack/react-router';
 import * as Sentry from '@sentry/react';
-import { getAppConfig } from '@gitroom/frontend/server/app-config';
+import { getAppConfig } from '@gitroom/frontend/server/app.config';
 import globalCss from '@gitroom/frontend/styles/global.scss?url';
 import fontsCss from '@gitroom/frontend/styles/fonts.css?url';
 import tooltipCss from 'react-tooltip/dist/react-tooltip.css?url';

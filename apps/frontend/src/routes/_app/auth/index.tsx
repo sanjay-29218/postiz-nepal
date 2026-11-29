@@ -3,7 +3,7 @@ import { Register } from '@gitroom/frontend/components/auth/register';
 import { LoginWithOidc } from '@gitroom/frontend/components/auth/login.with.oidc';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { pageTitle } from '@gitroom/frontend/components/layout/page.title';
-import { getRegisterDisabled } from '@gitroom/frontend/server/app-config';
+import { getRegisterDisabled } from '@gitroom/frontend/server/app.config';
 
 export const Route = createFileRoute('/_app/auth/')({
   head: pageTitle(

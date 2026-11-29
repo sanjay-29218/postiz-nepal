@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { ContinueIntegration } from '@gitroom/frontend/components/launches/continue.integration';
-import { getAuthCookiePresent } from '@gitroom/frontend/server/app-config';
+import { getAuthCookiePresent } from '@gitroom/frontend/server/app.config';
 
 export const Route = createFileRoute('/_app/integrations/social/$provider')({
   loader: () => getAuthCookiePresent(),

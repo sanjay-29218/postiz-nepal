@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { OAuthAuthorize } from '@gitroom/frontend/components/oauth/authorize.component';
-import { getAuthCookiePresent } from '@gitroom/frontend/server/app-config';
+import { getAuthCookiePresent } from '@gitroom/frontend/server/app.config';
 
 export const Route = createFileRoute('/_app/oauth/authorize/')({
   loader: () => getAuthCookiePresent(),

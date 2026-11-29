@@ -10,7 +10,7 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { RenderPreviewDateClient } from '@gitroom/frontend/components/preview/render.preview.date.client';
 import { CreationMethodBadge } from '@gitroom/frontend/components/launches/creation.method.badge';
 import { pageTitle } from '@gitroom/frontend/components/layout/page.title';
-import { getPublicPost } from '@gitroom/frontend/server/app-config';
+import { getPublicPost } from '@gitroom/frontend/server/app.config';
 
 export const Route = createFileRoute('/_app/_preview/p/$id')({
   head: pageTitle((isGeneral) => `${isGeneral ? 'Postiz' : 'Gitroom'} Preview`),

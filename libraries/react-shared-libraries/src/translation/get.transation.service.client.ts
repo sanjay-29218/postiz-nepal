@@ -1,7 +1,7 @@
 'use client';
 
 import i18next from './i18next';
-import { createElement, FC, ReactNode, useMemo, useState } from 'react';
+import { createElement, ReactNode, useMemo, useState } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { UseTranslationOptions } from 'react-i18next';
 
@@ -20,10 +20,13 @@ export function useTranslationSettings() {
 // server render gets its own instance in the request language (the shared one
 // is never switched, requests in different languages don't leak into each
 // other). The browser keeps the shared instance.
-export const TranslationProvider: FC<{
+export function TranslationProvider({
+  language,
+  children,
+}: {
   language: string;
   children: ReactNode;
-}> = ({ language, children }) => {
+}) {
   const i18n = useMemo(
     () =>
       typeof window === 'undefined'
@@ -33,4 +36,4 @@ export const TranslationProvider: FC<{
   );
 
   return createElement(I18nextProvider, { i18n }, children);
-};
+}
