@@ -371,7 +371,7 @@ export class PrepaidPaymentService {
     );
 
     return payments
-      .filter((p) => p.status === 'COMPLETED' || p.status === 'REFUNDED')
+      .filter((p) => !!p.grantedAt || p.status === 'REFUNDED')
       .map((p) => ({
         id: p.id,
         number: p.transactionUuid,

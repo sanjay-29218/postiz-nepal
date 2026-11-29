@@ -157,7 +157,9 @@ export class PrepaidPaymentRepository {
       const active =
         !!existing &&
         !existing.deletedAt &&
-        (!existing.expiresAt || existing.expiresAt > now);
+        (existing.isLifetime ||
+          !existing.expiresAt ||
+          existing.expiresAt > now);
 
       // A recurring or lifetime subscription appeared while the checkout was
       // in flight, never overwrite it. Support refunds / applies it manually.

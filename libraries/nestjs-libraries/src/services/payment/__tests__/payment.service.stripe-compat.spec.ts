@@ -39,8 +39,14 @@ const createPaymentService = () => {
   };
 
   const instances = new Map<any, any>([
-    [StripeService, new StripeService({} as any, {} as any, {} as any, {} as any, {} as any)],
-    [RevenueCatProvider, new RevenueCatProvider(subscriptionService as any, {} as any)],
+    [
+      StripeService,
+      new StripeService({} as any, {} as any, {} as any, {} as any, {} as any),
+    ],
+    [
+      RevenueCatProvider,
+      new RevenueCatProvider(subscriptionService as any, {} as any),
+    ],
     [EsewaProvider, new EsewaProvider(subscriptionService as any, {} as any)],
     [KhaltiProvider, new KhaltiProvider(subscriptionService as any, {} as any)],
   ]);
@@ -147,14 +153,12 @@ describe('Stripe / RevenueCat compatibility', () => {
       undefined
     );
     expect(stripeCancel).toHaveBeenCalledWith('org');
-    expect(ctx.subscriptionService.deleteSubscriptionByOrgId).toHaveBeenCalledWith(
-      'org',
-      'esewa'
-    );
-    expect(ctx.subscriptionService.deleteSubscriptionByOrgId).toHaveBeenCalledWith(
-      'org',
-      'khalti'
-    );
+    expect(
+      ctx.subscriptionService.deleteSubscriptionByOrgId
+    ).toHaveBeenCalledWith('org', 'esewa');
+    expect(
+      ctx.subscriptionService.deleteSubscriptionByOrgId
+    ).toHaveBeenCalledWith('org', 'khalti');
   });
 
   describe('prepaid checkout eligibility', () => {
@@ -215,18 +219,26 @@ describe('Stripe / RevenueCat compatibility', () => {
         active
       );
 
-      await ctx.service.initiatePrepaidPayment('org', { id: 'u' }, body('TEAM'));
+      await ctx.service.initiatePrepaidPayment(
+        'org',
+        { id: 'u' },
+        body('TEAM')
+      );
       await ctx.service.initiatePrepaidPayment(
         'org',
         { id: 'u' },
         body('PRO', 'khalti')
       );
-      expect(ctx.prepaidPaymentService.initiatePayment).toHaveBeenCalledTimes(2);
+      expect(ctx.prepaidPaymentService.initiatePayment).toHaveBeenCalledTimes(
+        2
+      );
 
       await expect(
         ctx.service.initiatePrepaidPayment('org', { id: 'u' }, body('STANDARD'))
       ).rejects.toMatchObject({ status: 400 });
-      expect(ctx.prepaidPaymentService.initiatePayment).toHaveBeenCalledTimes(2);
+      expect(ctx.prepaidPaymentService.initiatePayment).toHaveBeenCalledTimes(
+        2
+      );
     });
   });
 
@@ -269,7 +281,9 @@ describe('Stripe / RevenueCat compatibility', () => {
         );
         await ctx.service.expireLapsedPrepaidSubscription('org');
       }
-      expect(ctx.prepaidPaymentService.expireSubscription).not.toHaveBeenCalled();
+      expect(
+        ctx.prepaidPaymentService.expireSubscription
+      ).not.toHaveBeenCalled();
     });
 
     it('never blocks the checkout when the teardown fails', async () => {
@@ -287,7 +301,9 @@ describe('billing gates (no provider configured = unlimited, as today)', () => {
   const permissions = (subscription: unknown = null) =>
     new PermissionsService(
       {
-        getSubscriptionByOrganizationId: vi.fn().mockResolvedValue(subscription),
+        getSubscriptionByOrganizationId: vi
+          .fn()
+          .mockResolvedValue(subscription),
       } as any,
       {} as any,
       {} as any,
@@ -324,28 +340,27 @@ describe('billing gates (no provider configured = unlimited, as today)', () => {
     expect(ability.can(AuthorizationActions.Create, Sections.CHANNEL)).toBe(
       true
     );
-    expect((await permissions().getPackageOptions('org')).options).toMatchObject(
-      { current: 'PRO' }
-    );
+    expect(
+      (await permissions().getPackageOptions('org')).options
+    ).toMatchObject({ current: 'PRO' });
   });
 
   it('with Stripe keys the FREE plan applies exactly as today', async () => {
     vi.stubEnv('STRIPE_PUBLISHABLE_KEY', 'pk');
     vi.stubEnv('STRIPE_SECRET_KEY', 'sk');
-    expect((await permissions().getPackageOptions('org')).options).toMatchObject(
-      { current: 'FREE' }
-    );
+    expect(
+      (await permissions().getPackageOptions('org')).options
+    ).toMatchObject({ current: 'FREE' });
   });
 
   it('with only eSewa / Khalti configured the tier limits are enforced too', async () => {
     vi.stubEnv('KHALTI_SECRET_KEY', 'secret');
-    expect((await permissions().getPackageOptions('org')).options).toMatchObject(
-      { current: 'FREE' }
-    );
     expect(
-      (
-        await permissions({ subscriptionTier: 'TEAM' }).getPackageOptions('org')
-      ).options
+      (await permissions().getPackageOptions('org')).options
+    ).toMatchObject({ current: 'FREE' });
+    expect(
+      (await permissions({ subscriptionTier: 'TEAM' }).getPackageOptions('org'))
+        .options
     ).toMatchObject({ current: 'TEAM' });
   });
 });

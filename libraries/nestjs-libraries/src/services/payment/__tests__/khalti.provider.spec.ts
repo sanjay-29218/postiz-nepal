@@ -88,9 +88,11 @@ describe('KhaltiProvider', () => {
 
     it('omits empty customer info and uses the production api', async () => {
       vi.stubEnv('KHALTI_ENV', 'production');
-      const fetchMock = vi.fn().mockResolvedValue(
-        jsonResponse({ pidx: 'P', payment_url: 'https://pay.khalti.com/?p' })
-      );
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValue(
+          jsonResponse({ pidx: 'P', payment_url: 'https://pay.khalti.com/?p' })
+        );
       vi.stubGlobal('fetch', fetchMock);
 
       await provider.initiatePrepaidPayment({

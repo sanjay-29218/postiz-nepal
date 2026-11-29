@@ -259,7 +259,9 @@ describe('EsewaProvider', () => {
         vi
           .fn()
           .mockResolvedValue(
-            jsonResponse(status({ status: 'COMPLETE', total_amount: '3,500.00' }))
+            jsonResponse(
+              status({ status: 'COMPLETE', total_amount: '3,500.00' })
+            )
           )
       );
       expect((await provider.verifyPrepaidPayment(target)).status).toBe(

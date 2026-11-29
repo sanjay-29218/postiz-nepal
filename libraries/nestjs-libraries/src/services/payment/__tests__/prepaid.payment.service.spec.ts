@@ -10,6 +10,7 @@ import {
   getPrepaidPriceNpr,
 } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
 import { PrepaidInitiateDto } from '@gitroom/nestjs-libraries/dtos/billing/prepaid.initiate.dto';
+import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = new Date('2026-03-10T12:00:00.000Z');
@@ -153,13 +154,13 @@ describe('PrepaidPaymentService', () => {
         'pay-new',
         'PIDX'
       );
-      expect(ctx.provider.initiatePrepaidPayment.mock.calls[0][0]).toMatchObject(
-        {
-          amountNpr: 13000,
-          callbackSuccessUrl: 'https://api.test/payment/khalti/callback/success',
-          callbackFailureUrl: 'https://api.test/payment/khalti/callback/failure',
-        }
-      );
+      expect(
+        ctx.provider.initiatePrepaidPayment.mock.calls[0][0]
+      ).toMatchObject({
+        amountNpr: 13000,
+        callbackSuccessUrl: 'https://api.test/payment/khalti/callback/success',
+        callbackFailureUrl: 'https://api.test/payment/khalti/callback/failure',
+      });
     });
 
     it('marks the attempt failed when the provider rejects it', async () => {
@@ -212,7 +213,9 @@ describe('PrepaidPaymentService', () => {
       expect(
         ctx.subscriptionService.applySubscriptionChangeByOrg
       ).toHaveBeenCalledWith('org-1', 'STANDARD', 5, 'PRO', 30);
-      expect(ctx.notificationService.inAppNotification).toHaveBeenCalledTimes(1);
+      expect(ctx.notificationService.inAppNotification).toHaveBeenCalledTimes(
+        1
+      );
       expect(
         ctx.notificationService.sendEmail.mock.calls.map((c) => c[0])
       ).toEqual(['owner@test.com', 'admin@test.com']);
@@ -246,7 +249,9 @@ describe('PrepaidPaymentService', () => {
       expect(
         ctx.subscriptionService.applySubscriptionChangeByOrg
       ).toHaveBeenCalledTimes(1);
-      expect(ctx.notificationService.inAppNotification).toHaveBeenCalledTimes(1);
+      expect(ctx.notificationService.inAppNotification).toHaveBeenCalledTimes(
+        1
+      );
     });
 
     it('records non completed statuses and grants nothing', async () => {
@@ -512,7 +517,23 @@ describe('PrepaidPaymentService', () => {
           failureReason: null,
           createdAt: NOW,
         },
+        {
+          id: 'p3',
+          provider: 'esewa',
+          transactionUuid: 'tx-3',
+          tier: 'PRO',
+          periodMonths: 1,
+          amountNpr: 6000,
+          currency: 'NPR',
+          status: 'COMPLETED',
+          grantedAt: null,
+          periodStart: null,
+          periodEnd: null,
+          failureReason: 'CONFLICTING_ACTIVE_SUBSCRIPTION',
+          createdAt: NOW,
+        },
       ]);
+      // only granted periods are invoices, not abandoned or conflicting attempts
       const invoices = await ctx.service.getInvoices('org-1');
       expect(invoices).toHaveLength(1);
       expect(invoices[0]).toMatchObject({
@@ -533,7 +554,10 @@ describe('PrepaidPaymentService', () => {
   });
 
   describe('renewal reminders', () => {
-    const subscription = (daysLeft: number, lastReminderDaysSent: number | null) => ({
+    const subscription = (
+      daysLeft: number,
+      lastReminderDaysSent: number | null
+    ) => ({
       id: 'sub-1',
       organizationId: 'org-1',
       subscriptionTier: 'PRO',
@@ -567,14 +591,16 @@ describe('PrepaidPaymentService', () => {
 
         if (expected === null) {
           expect(ctx.repository.claimReminderMilestone).not.toHaveBeenCalled();
-          expect(ctx.notificationService.inAppNotification).not.toHaveBeenCalled();
-        } else {
           expect(
-            ctx.repository.claimReminderMilestone.mock.calls[0][3]
-          ).toBe(expected);
-          expect(ctx.notificationService.inAppNotification).toHaveBeenCalledTimes(
-            1
+            ctx.notificationService.inAppNotification
+          ).not.toHaveBeenCalled();
+        } else {
+          expect(ctx.repository.claimReminderMilestone.mock.calls[0][3]).toBe(
+            expected
           );
+          expect(
+            ctx.notificationService.inAppNotification
+          ).toHaveBeenCalledTimes(1);
         }
       }
       expect(
@@ -630,11 +656,15 @@ describe('PrepaidPaymentService', () => {
       expect(
         ctx.subscriptionService.expirePrepaidSubscription
       ).toHaveBeenCalledTimes(3);
-      expect(ctx.notificationService.inAppNotification).toHaveBeenCalledTimes(2);
+      expect(ctx.notificationService.inAppNotification).toHaveBeenCalledTimes(
+        2
+      );
     });
 
     it('does not notify when the period was renewed meanwhile', async () => {
-      ctx.subscriptionService.expirePrepaidSubscription.mockResolvedValue(false);
+      ctx.subscriptionService.expirePrepaidSubscription.mockResolvedValue(
+        false
+      );
       expect(await ctx.service.expireSubscription(lapsed('a'))).toBe(false);
       expect(ctx.notificationService.inAppNotification).not.toHaveBeenCalled();
     });
@@ -766,6 +796,8 @@ describe('PrepaidPaymentRepository.grantPayment', () => {
     for (const existing of [
       { isLifetime: false, expiresAt: null },
       { isLifetime: true, expiresAt: null },
+      // a lifetime code redeemed over an old prepaid row keeps its expiresAt
+      { isLifetime: true, expiresAt: new Date(NOW.getTime() - DAY) },
     ]) {
       const { repository, tx } = createRepository({
         subscriptionTier: 'TEAM',
@@ -777,12 +809,12 @@ describe('PrepaidPaymentRepository.grantPayment', () => {
         status: 'conflict',
       });
       expect(tx.subscription.upsert).not.toHaveBeenCalled();
-      expect(tx.prepaidPayment.updateMany.mock.calls[0][0].data).toMatchObject(
-        { failureReason: 'CONFLICTING_ACTIVE_SUBSCRIPTION' }
+      expect(tx.prepaidPayment.updateMany.mock.calls[0][0].data).toMatchObject({
+        failureReason: 'CONFLICTING_ACTIVE_SUBSCRIPTION',
+      });
+      expect(tx.prepaidPayment.updateMany.mock.calls[0][0].data.grantedAt).toBe(
+        undefined
       );
-      expect(
-        tx.prepaidPayment.updateMany.mock.calls[0][0].data.grantedAt
-      ).toBe(undefined);
     }
   });
 });
@@ -962,5 +994,66 @@ describe('PrepaidInitiateDto', () => {
     expect(
       (await check({ billing: 'PRO', periodMonths: 1 })).length
     ).toBeGreaterThan(0);
+  });
+});
+
+describe('SubscriptionService prepaid lapse', () => {
+  const createSubscriptionService = (deleted: number, recreated: unknown) => {
+    const repository = {
+      deleteExpiredSubscription: vi.fn().mockResolvedValue({ count: deleted }),
+      getSubscriptionByOrgId: vi.fn().mockResolvedValue(recreated),
+    };
+    const integrationService = {
+      getIntegrationsList: vi
+        .fn()
+        .mockResolvedValue([{ disabled: false }, { disabled: false }]),
+      disableIntegrations: vi.fn(),
+      enableAllIntegrations: vi.fn(),
+      changeActiveCron: vi.fn(),
+    };
+    const organizationService = {
+      disableOrEnableNonSuperAdminUsers: vi.fn(),
+    };
+    const service = new SubscriptionService(
+      repository as any,
+      integrationService as any,
+      organizationService as any
+    );
+    return { service, repository, integrationService, organizationService };
+  };
+  const subscription = {
+    id: 'sub',
+    organizationId: 'org-1',
+    subscriptionTier: 'TEAM' as const,
+    totalChannels: 10,
+  };
+
+  it('runs the same teardown as a lapsed Stripe subscription', async () => {
+    const ctx = createSubscriptionService(1, null);
+    expect(await ctx.service.expirePrepaidSubscription(subscription)).toBe(
+      true
+    );
+    expect(ctx.integrationService.disableIntegrations).toHaveBeenCalledWith(
+      'org-1',
+      2
+    );
+    expect(
+      ctx.organizationService.disableOrEnableNonSuperAdminUsers
+    ).toHaveBeenCalledWith('org-1', true);
+    expect(ctx.integrationService.changeActiveCron).toHaveBeenCalledWith(
+      'org-1'
+    );
+  });
+
+  it('does nothing when the period was renewed before or right after the delete', async () => {
+    for (const [deleted, recreated] of [
+      [0, null],
+      [1, { id: 'renewed' }],
+    ] as const) {
+      const ctx = createSubscriptionService(deleted, recreated);
+      await ctx.service.expirePrepaidSubscription(subscription);
+      expect(ctx.integrationService.disableIntegrations).not.toHaveBeenCalled();
+      expect(ctx.integrationService.changeActiveCron).not.toHaveBeenCalled();
+    }
   });
 });

@@ -6,10 +6,14 @@ import {
 import dayjs from 'dayjs';
 import { Organization } from '@prisma/client';
 
-// Prepaid periods end at expiresAt even before the hourly sweep removes the
-// row; recurring and lifetime subscriptions have no expiresAt
+// Prepaid periods end at expiresAt even before the expiry sweep removes the
+// row; recurring subscriptions have no expiresAt and lifetime deals never end
 const notExpired = () => ({
-  OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+  OR: [
+    { isLifetime: true },
+    { expiresAt: null },
+    { expiresAt: { gt: new Date() } },
+  ],
 });
 
 @Injectable()

@@ -98,6 +98,15 @@ export class SubscriptionService {
       return false;
     }
 
+    // A renewal landed right after the delete and applied its own plan change
+    if (
+      await this._subscriptionRepository.getSubscriptionByOrgId(
+        subscription.organizationId
+      )
+    ) {
+      return true;
+    }
+
     await this.applySubscriptionChangeByOrg(
       subscription.organizationId,
       subscription.subscriptionTier,

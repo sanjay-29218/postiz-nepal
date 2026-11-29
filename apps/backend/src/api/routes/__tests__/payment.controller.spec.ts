@@ -86,7 +86,10 @@ describe('PaymentController prepaid callback', () => {
       'listPrepaidPayments',
     ] as const) {
       expect(
-        Reflect.getMetadata(CHECK_POLICIES_KEY, BillingController.prototype[route])
+        Reflect.getMetadata(
+          CHECK_POLICIES_KEY,
+          BillingController.prototype[route]
+        )
       ).toEqual([[AuthorizationActions.Create, Sections.ADMIN]]);
     }
   });
