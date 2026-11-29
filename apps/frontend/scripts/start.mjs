@@ -17,9 +17,9 @@ const assets = staticMiddleware({
 });
 const files = staticMiddleware({ dir: clientDir });
 
+// Always 4200 like `next start -p 4200`, PORT belongs to the backend (same .env)
 serve({
-  port: process.env.PORT || 4200,
-  hostname: process.env.HOST || '0.0.0.0',
+  port: 4200,
   middleware: [
     (request, next) =>
       new URL(request.url).pathname.startsWith('/assets/')

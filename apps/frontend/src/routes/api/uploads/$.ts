@@ -4,7 +4,7 @@ import { createFileRoute } from '@tanstack/react-router';
 export const Route = createFileRoute('/api/uploads/$')({
   server: {
     handlers: {
-      GET: ({ params }) => {
+      GET: ({ params, request }) => {
         if (process.env.STORAGE_PROVIDER !== 'local') {
           return new Response('Not found', { status: 404 });
         }
@@ -14,7 +14,7 @@ export const Route = createFileRoute('/api/uploads/$')({
             Location: `/uploads/${(params._splat || '')
               .split('/')
               .map(encodeURIComponent)
-              .join('/')}`,
+              .join('/')}${new URL(request.url).search}`,
           },
         });
       },

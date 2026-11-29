@@ -10,6 +10,8 @@ import {
 // The environment is read on every request (not at build time) so a docker
 // image keeps working with the variables given when the container starts.
 // Only what the browser already received in the Next.js layouts is returned.
+// The server functions of this app only read, src/start.ts has no CSRF
+// middleware: add createCsrfMiddleware there before adding one that writes.
 export const getAppConfig = createServerFn({ method: 'GET' }).handler(
   async () => {
     return {
