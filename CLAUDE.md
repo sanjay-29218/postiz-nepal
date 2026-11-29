@@ -13,15 +13,15 @@ We have 3 important folders
 
 - apps/backend - this is where the API code is (NESTJS)
 - apps/orchestrator - this is temporal, it's for background jobs (NESTJS) it contains all the workflows and activities
-- apps/frontend - this is the code of the frontend (Vite ReactJS)
+- apps/frontend - this is the code of the frontend (TanStack Start: React, TanStack Router and Vite)
 - /libraries contains a lot of services shared between backend and orchestrator and frontend components.
 
 We are using only pnpm, don't use any other dependency manager.
 Never install frontend components from npmjs, focus on writing native components.
 
 The project uses tailwind 3, before writing any component look at:
-- /apps/frontend/src/app/colors.scss
-- /apps/frontend/src/app/global.scss
+- /apps/frontend/src/styles/colors.scss
+- /apps/frontend/src/styles/global.scss
 - /apps/frontend/tailwind.config.js
 
 All the --color-custom* are deprecated, don't use them.
@@ -38,7 +38,7 @@ The backend repository is mostly used to write controller, and import files from
 
 For the frontend follow this:
 - Many of the UI components lives in /apps/frontend/src/components/ui
-- Routing is in /apps/frontend/src/app
+- Routing is in /apps/frontend/src/routes (TanStack Router file routes, `routeTree.gen.ts` is generated)
 - Components are in /apps/frontend/src/components
 - always use SWR to fetch stuff, and use "useFetch" hook from /libraries/helpers/src/utils/custom.fetch.tsx
 
