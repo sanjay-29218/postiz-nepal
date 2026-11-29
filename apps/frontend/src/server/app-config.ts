@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getCookie } from '@tanstack/react-start/server';
 import { internalFetch } from '@gitroom/helpers/utils/internal.fetch';
+import { sanitizePostContent } from '@gitroom/helpers/utils/sanitize.post.content';
 import {
   cookieName,
   fallbackLng,
@@ -63,9 +64,17 @@ export const getAuthCookiePresent = createServerFn({ method: 'GET' }).handler(
 export const getPublicPost = createServerFn({ method: 'GET' })
   .validator((id: string) => id)
   .handler(async ({ data: id }) => {
-    return (await (
-      await internalFetch(`/public/posts/${id}`)
-    ).json()) as any[];
+    try {
+      const posts = await (await internalFetch(`/public/posts/${id}`)).json();
+      if (!Array.isArray(posts)) {
+        return [];
+      }
+      // sanitized on the server, the page renders the same html in the browser
+      return posts.map((p) => ({ ...p, content: sanitizePostContent(p.content) }));
+    } catch (err) {
+      console.log('err', err);
+      return [];
+    }
   });
 
 // true when the register form has to be replaced by "registration is disabled"
