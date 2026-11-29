@@ -10,7 +10,8 @@
     "build": "vite build",
     "build:sentry": "dotenv -e ../../.env -- vite build",
     "start": "dotenv -e ../../.env -- node scripts/start.mjs",
-    "pm2": "pm2 start pnpm --name frontend -- start"
+    "pm2": "pm2 start pnpm --name frontend -- start",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
