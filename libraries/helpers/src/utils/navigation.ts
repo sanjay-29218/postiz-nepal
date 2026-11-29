@@ -81,5 +81,6 @@ export const usePathname = () => {
 export const useParams = <
   T extends Record<string, string> = Record<string, string>
 >() => {
-  return useRouterParams({ strict: false }) as T;
+  // the params of every matched route, like Next.js gave them
+  return useRouterParams({ strict: false } as any) as T;
 };

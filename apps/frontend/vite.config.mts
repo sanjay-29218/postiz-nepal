@@ -1,3 +1,4 @@
+import { builtinModules } from 'node:module';
 import { defineConfig } from 'vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
@@ -17,6 +18,17 @@ const clientEnv = ['NEXT_PUBLIC_VERSION', 'NEXT_PUBLIC_APP_VERSION'].reduce(
   {} as Record<string, string>
 );
 
+// Loaded by Node on the server: its built-in modules (polyfills like the util
+// package are installed for the browser and must not replace them), and
+// packages reading native or data files next to their code
+const ssrExternal = [
+  ...builtinModules,
+  ...builtinModules.map((name) => `node:${name}`),
+  'isomorphic-dompurify',
+  'i18n-iso-countries',
+  '@prisma/client',
+];
+
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
@@ -28,11 +40,23 @@ export default defineConfig({
   preview: {
     port: 4200,
   },
+  ssr: {
+    // Bundle the dependencies for the server like Next.js did, many of them
+    // are CommonJS packages Node can't import the way the browser bundle does
+    noExternal: true,
+    external: ssrExternal,
+  },
   envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
   build: {
     sourcemap: 'hidden',
   },
   environments: {
+    ssr: {
+      optimizeDeps: {
+        noDiscovery: false,
+        exclude: ssrExternal,
+      },
+    },
     client: {
       define: {
         ...clientEnv,
@@ -43,6 +67,11 @@ export default defineConfig({
   plugins: [
     tanstackStart({
       srcDirectory: 'src',
+      importProtection: {
+        // files named *.client.* in this codebase are the ones Next.js marked
+        // "use client", they render on the server too
+        server: { files: [] },
+      },
       serverFns: {
         // server functions here only read public configuration, they never
         // change anything

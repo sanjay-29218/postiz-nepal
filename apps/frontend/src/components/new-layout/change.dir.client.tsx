@@ -1,6 +1,6 @@
 'use client';
 
-import dynamicLoad from 'next/dynamic';
+import { dynamic as dynamicLoad } from '@gitroom/frontend/components/helpers/dynamic';
 
 const ChangeDirComponent = dynamicLoad(
   () =>

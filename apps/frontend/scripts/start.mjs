@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const clientDir = resolve(__dirname, '..', 'dist', 'client');
 const { default: server } = await import(
-  resolve(__dirname, '..', 'dist', 'server', 'server.js')
+  resolve(__dirname, '..', 'dist', 'server', 'server.mjs')
 );
 
 // fingerprinted build output can be cached forever, the rest of public/ can't
