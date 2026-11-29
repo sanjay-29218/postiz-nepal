@@ -6,6 +6,7 @@ import { MediaService } from '@gitroom/nestjs-libraries/database/prisma/media/me
 import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
 import { checkAuth } from '@gitroom/nestjs-libraries/chat/auth.context';
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
+import { isPrepaidBillingConfigured } from '@gitroom/nestjs-libraries/services/payment/payment.providers';
 
 @Injectable()
 export class GenerateImageTool implements AgentToolInterface {
@@ -50,7 +51,11 @@ export class GenerateImageTool implements AgentToolInterface {
           // Same credit gate as the dashboard's /media/generate-image route -
           // only enforced when billing is enabled (cloud), self-hosted is free
           const total = await this._subscriptionService.checkCredits(org);
-          if (process.env.STRIPE_PUBLISHABLE_KEY && total.credits <= 0) {
+          if (
+            (process.env.STRIPE_PUBLISHABLE_KEY ||
+              isPrepaidBillingConfigured()) &&
+            total.credits <= 0
+          ) {
             return {
               error: 'No AI image credits are available on this account.',
             };

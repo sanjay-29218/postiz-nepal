@@ -34,6 +34,7 @@ import {
   PublishedWithError,
   RefreshToken,
 } from '@gitroom/nestjs-libraries/integrations/social.abstract';
+import { isPrepaidBillingConfigured } from '@gitroom/nestjs-libraries/services/payment/payment.providers';
 
 // Drops fields the workflow and downstream activities never read — biggest wins are `error` (grows per retry) and `childrenPost` (Prisma side-loads it on every recursive row).
 function slimPost(post: any) {
@@ -161,7 +162,7 @@ export class PostActivity {
 
   @ActivityMethod()
   async getPost(orgId: string, postId: string) {
-    if (process.env.STRIPE_SECRET_KEY) {
+    if (process.env.STRIPE_SECRET_KEY || isPrepaidBillingConfigured()) {
       const subscription = await this._subscriptionService.getSubscription(
         orgId
       );
@@ -179,7 +180,7 @@ export class PostActivity {
 
   @ActivityMethod()
   async getPostsList(orgId: string, postId: string) {
-    if (process.env.STRIPE_SECRET_KEY) {
+    if (process.env.STRIPE_SECRET_KEY || isPrepaidBillingConfigured()) {
       const subscription = await this._subscriptionService.getSubscription(
         orgId
       );
@@ -430,7 +431,7 @@ export class PostActivity {
     // the ones on their own HTTP client (x, youtube, bluesky) are still
     // narrowed down to the step they hung on.
     setHeartbeatDetails('subscription lookup');
-    if (process.env.STRIPE_SECRET_KEY) {
+    if (process.env.STRIPE_SECRET_KEY || isPrepaidBillingConfigured()) {
       const subscription = await this._subscriptionService.getSubscription(
         integration.organizationId
       );

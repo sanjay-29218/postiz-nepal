@@ -45,6 +45,7 @@ model Organization {
   webhooks            Webhooks[]
   oauthApp            OAuthApp[]
   oauthAuthorizations OAuthAuthorization[]
+  prepaidPayments     PrepaidPayment[]
 
   @@index([apiKey])
   @@index([streakSince])
@@ -345,6 +346,10 @@ model Subscription {
   period           Period
   totalChannels    Int
   isLifetime       Boolean          @default(false)
+  // set only for prepaid (eSewa / Khalti) periods, null for recurring and lifetime
+  expiresAt            DateTime?
+  // lowest renewal reminder milestone (days before expiry) already sent for the current period
+  lastReminderDaysSent Int?
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
   deletedAt        DateTime?
@@ -352,6 +357,34 @@ model Subscription {
 
   @@index([organizationId])
   @@index([deletedAt])
+  @@index([deletedAt, expiresAt])
+}
+
+model PrepaidPayment {
+  id                    String               @id @default(uuid())
+  organizationId        String
+  userId                String?
+  provider              String
+  transactionUuid       String               @unique
+  providerReference     String?              @unique
+  providerTransactionId String?
+  tier                  SubscriptionTier
+  periodMonths          Int
+  amountNpr             Int
+  currency              String               @default("NPR")
+  status                PrepaidPaymentStatus @default(INITIATED)
+  grantedAt             DateTime?
+  periodStart           DateTime?
+  periodEnd             DateTime?
+  failureReason         String?
+  rawVerification       String?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  organization          Organization         @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@index([provider, status])
+  @@index([status, createdAt])
 }
 
 model Customer {
@@ -1787,6 +1820,16 @@ enum SubscriptionTier {
   PRO
   TEAM
   ULTIMATE
+}
+
+enum PrepaidPaymentStatus {
+  INITIATED
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELED
+  REFUNDED
+  AMBIGUOUS
 }
 
 enum Period {

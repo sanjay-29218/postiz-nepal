@@ -21,6 +21,11 @@ export class SubscriptionService {
     );
   }
 
+  // Raw row, including a prepaid period that lapsed but wasn't swept yet
+  getSubscriptionByOrgId(organizationId: string) {
+    return this._subscriptionRepository.getSubscriptionByOrgId(organizationId);
+  }
+
   useCredit<T>(
     organization: Organization,
     type = 'ai_images',
@@ -77,6 +82,41 @@ export class SubscriptionService {
     );
   }
 
+  // End of a prepaid period: same teardown as a lapsed Stripe / store
+  // subscription (channels, team members, autopost)
+  async expirePrepaidSubscription(subscription: {
+    id: string;
+    organizationId: string;
+    subscriptionTier: 'STANDARD' | 'TEAM' | 'PRO' | 'ULTIMATE';
+    totalChannels: number;
+  }) {
+    const { count } =
+      await this._subscriptionRepository.deleteExpiredSubscription(
+        subscription.id
+      );
+    if (!count) {
+      return false;
+    }
+
+    // A renewal landed right after the delete and applied its own plan change
+    if (
+      await this._subscriptionRepository.getSubscriptionByOrgId(
+        subscription.organizationId
+      )
+    ) {
+      return true;
+    }
+
+    await this.applySubscriptionChangeByOrg(
+      subscription.organizationId,
+      subscription.subscriptionTier,
+      subscription.totalChannels,
+      'FREE',
+      pricing.FREE.channel || 0
+    );
+    return true;
+  }
+
   updateCustomerId(organizationId: string, customerId: string) {
     return this._subscriptionRepository.updateCustomerId(
       organizationId,
@@ -112,7 +152,26 @@ export class SubscriptionService {
         organizationId
       ))!;
 
-    const from = pricing[getCurrentSubscription?.subscriptionTier || 'FREE'];
+    return this.applySubscriptionChangeByOrg(
+      organizationId,
+      getCurrentSubscription?.subscriptionTier || 'FREE',
+      getCurrentSubscription?.totalChannels || 0,
+      billing,
+      totalChannels
+    );
+  }
+
+  // Moves the organization channels / team members from one plan to another.
+  // The caller gives the previous plan, so it also works after the
+  // subscription row was already written (prepaid grants) or removed.
+  async applySubscriptionChangeByOrg(
+    organizationId: string,
+    previousTier: 'FREE' | 'STANDARD' | 'TEAM' | 'PRO' | 'ULTIMATE',
+    previousTotalChannels: number,
+    billing: 'FREE' | 'STANDARD' | 'TEAM' | 'PRO' | 'ULTIMATE',
+    totalChannels: number
+  ) {
+    const from = pricing[previousTier];
     const to = pricing[billing];
 
     const allChannels = await this._integrationService.getIntegrationsList(
@@ -135,7 +194,7 @@ export class SubscriptionService {
       billing !== 'FREE' &&
       currentTotalChannels.length < allChannels.length &&
       allChannels.length <= totalChannels &&
-      totalChannels > (getCurrentSubscription?.totalChannels || 0)
+      totalChannels > previousTotalChannels
     ) {
       try {
         await this._integrationService.enableAllIntegrations(organizationId);
