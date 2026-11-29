@@ -1,6 +1,6 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams } from '@gitroom/helpers/utils/navigation';
 import { FC, useCallback, useEffect } from 'react';
 
 // Only an address on this app, so signing in can never send someone to
