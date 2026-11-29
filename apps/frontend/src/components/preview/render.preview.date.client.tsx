@@ -1,6 +1,6 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { dynamic } from '@gitroom/frontend/components/helpers/dynamic';
 
 const RenderPreviewDate = dynamic(
   () =>

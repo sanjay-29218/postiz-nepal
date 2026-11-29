@@ -122,7 +122,7 @@
 ## Tech Stack
 
 - Pnpm workspaces (Monorepo)
-- NextJS (React)
+- TanStack Start (React)
 - NestJS
 - Prisma (Default to PostgreSQL)
 - Temporal

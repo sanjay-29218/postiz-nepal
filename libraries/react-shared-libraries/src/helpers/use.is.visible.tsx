@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react';
 export function usePageVisibility(page: number) {
-  if (typeof document === 'undefined') {
-    return true;
-  }
-  const [isVisible, setIsVisible] = useState(!document.hidden);
+  // visible while rendering on the server
+  const [isVisible, setIsVisible] = useState(
+    typeof document === 'undefined' ? true : !document.hidden
+  );
   useEffect(() => {
     if (page > 1) {
       return;
