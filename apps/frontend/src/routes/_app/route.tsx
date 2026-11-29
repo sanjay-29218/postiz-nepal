@@ -9,6 +9,7 @@ import { GoogleTagManagerComponent } from '@gitroom/frontend/components/layout/g
 import { HtmlComponent } from '@gitroom/frontend/components/layout/html.component';
 import { ChangeDirClient } from '@gitroom/frontend/components/new-layout/change.dir.client';
 import { rootConfig } from '@gitroom/frontend/components/layout/page.title';
+import { TranslationProvider } from '@gitroom/react/translation/get.transation.service.client';
 
 const rootRoute = getRouteApi('__root__');
 
@@ -51,7 +52,7 @@ export const Route = createFileRoute('/_app')({
 function AppLayout() {
   const { datafastWebsiteId, ...config } = rootRoute.useLoaderData();
   return (
-    <>
+    <TranslationProvider language={config.language}>
       <ChangeDirClient />
       <VariableContextComponent {...config}>
         <SentryComponent>
@@ -65,6 +66,6 @@ function AppLayout() {
           </LayoutContext>
         </SentryComponent>
       </VariableContextComponent>
-    </>
+    </TranslationProvider>
   );
 }

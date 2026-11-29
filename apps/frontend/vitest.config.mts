@@ -9,6 +9,7 @@ export default defineConfig({
     include: [
       'src/**/*.test.{ts,tsx}',
       '../../libraries/helpers/src/**/*.test.{ts,tsx}',
+      '../../libraries/react-shared-libraries/src/**/*.test.{ts,tsx}',
     ],
   },
 });
