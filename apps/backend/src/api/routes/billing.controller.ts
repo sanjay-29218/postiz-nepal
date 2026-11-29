@@ -28,6 +28,8 @@ import {
   Sections,
 } from '@gitroom/backend/services/auth/permissions/permission.exception.class';
 import dayjs from 'dayjs';
+import { PrepaidInitiateDto } from '@gitroom/nestjs-libraries/dtos/billing/prepaid.initiate.dto';
+import { PrepaidVerifyDto } from '@gitroom/nestjs-libraries/dtos/billing/prepaid.verify.dto';
 
 @ApiTags('Billing')
 @Controller('/billing')
@@ -119,6 +121,7 @@ export class BillingController {
       return { blocked: true };
     }
 
+    await this._paymentService.expireLapsedPrepaidSubscription(org.id);
     const uniqueId = req?.cookies?.track;
     return (await this.provider(org)).embedded(
       uniqueId,
@@ -141,6 +144,7 @@ export class BillingController {
       return { blocked: true };
     }
 
+    await this._paymentService.expireLapsedPrepaidSubscription(org.id);
     const uniqueId = req?.cookies?.track;
     return (await this.provider(org)).subscribe(
       uniqueId,
@@ -160,6 +164,7 @@ export class BillingController {
     if (await this.assertNoOtherSubscribedAccount(user)) {
       return { blocked: true };
     }
+    await this._paymentService.expireLapsedPrepaidSubscription(org.id);
     await this._paymentService.assertCanUseProvider(org.id, body.provider);
 
     try {
@@ -170,6 +175,44 @@ export class BillingController {
       }
       throw new HttpException((e as Error)?.message || 'Sync failed', 400);
     }
+  }
+
+  @Get('/prepaid/plans')
+  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])
+  getPrepaidPlans() {
+    return this._paymentService.getPrepaidPlans();
+  }
+
+  @Post('/prepaid/initiate')
+  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])
+  async initiatePrepaid(
+    @GetOrgFromRequest() org: Organization,
+    @GetUserFromRequest() user: User,
+    @Body() body: PrepaidInitiateDto
+  ) {
+    if (await this.assertNoOtherSubscribedAccount(user)) {
+      return { blocked: true };
+    }
+
+    return this._paymentService.initiatePrepaidPayment(org.id, user, body);
+  }
+
+  @Post('/prepaid/verify')
+  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])
+  verifyPrepaid(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: PrepaidVerifyDto
+  ) {
+    return this._paymentService.verifyPrepaidPayment(
+      org.id,
+      body.transactionUuid
+    );
+  }
+
+  @Get('/prepaid/payments')
+  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])
+  listPrepaidPayments(@GetOrgFromRequest() org: Organization) {
+    return this._paymentService.listPrepaidPayments(org.id);
   }
 
   @Get('/portal')

@@ -32,16 +32,27 @@ export class PaymentProviderManager {
     }));
   }
 
-  // First registered provider of a platform is the one new subscriptions use
+  // First registered recurring provider of a platform is the one new
+  // subscriptions use (prepaid providers are opt-in per checkout)
   getDefaultProvider(platform: PaymentPlatform) {
-    const found = this.getProviders().find(
+    const providers = this.getProviders().filter(
       (p) => p.provider.platform === platform
     );
+    const found =
+      providers.find((p) => p.provider.billingMode === 'recurring') ||
+      providers[0];
 
     if (!found) {
       throw new Error(`No payment provider registered for ${platform}`);
     }
 
     return found;
+  }
+
+  // Prepaid providers with credentials set, offered at checkout
+  getPrepaidProviders() {
+    return this.getProviders().filter(
+      (p) => p.provider.billingMode === 'prepaid' && p.provider.isConfigured()
+    );
   }
 }

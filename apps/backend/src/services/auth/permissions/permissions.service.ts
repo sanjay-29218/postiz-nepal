@@ -7,6 +7,7 @@ import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/in
 import dayjs from 'dayjs';
 import { WebhooksService } from '@gitroom/nestjs-libraries/database/prisma/webhooks/webhooks.service';
 import { AuthorizationActions, Sections } from './permission.exception.class';
+import { isPrepaidBillingConfigured } from '@gitroom/nestjs-libraries/services/payment/payment.providers';
 
 export type AppAbility = Ability<[AuthorizationActions, Sections]>;
 
@@ -24,7 +25,9 @@ export class PermissionsService {
 
     const tier =
       subscription?.subscriptionTier ||
-      (!process.env.STRIPE_PUBLISHABLE_KEY ? 'PRO' : 'FREE');
+      (!process.env.STRIPE_PUBLISHABLE_KEY && !isPrepaidBillingConfigured()
+        ? 'PRO'
+        : 'FREE');
 
     const { channel, ...all } = pricing[tier];
     return {
@@ -49,7 +52,7 @@ export class PermissionsService {
 
     if (
       requestedPermission.length === 0 ||
-      !process.env.STRIPE_PUBLISHABLE_KEY
+      (!process.env.STRIPE_PUBLISHABLE_KEY && !isPrepaidBillingConfigured())
     ) {
       for (const [action, section] of requestedPermission) {
         can(action, section);

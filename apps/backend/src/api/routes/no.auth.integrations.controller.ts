@@ -28,6 +28,7 @@ import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/o
 import { getSsrfSafeDispatcher } from '@gitroom/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 import { ThrottlerRealIpGuard } from '@gitroom/nestjs-libraries/throttler/throttler.provider';
 import { PermissionsService } from '@gitroom/backend/services/auth/permissions/permissions.service';
+import { isPrepaidBillingConfigured } from '@gitroom/nestjs-libraries/services/payment/payment.providers';
 
 @ApiTags('Integrations')
 @Controller('/integrations')
@@ -215,7 +216,7 @@ export class NoAuthIntegrationsController {
     }
 
     if (
-      process.env.STRIPE_PUBLISHABLE_KEY &&
+      (process.env.STRIPE_PUBLISHABLE_KEY || isPrepaidBillingConfigured()) &&
       org.isTrailing &&
       (await this._integrationService.checkPreviousConnections(
         org.id,

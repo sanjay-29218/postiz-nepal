@@ -2,8 +2,88 @@ import { HttpException, Injectable } from '@nestjs/common';
 import { Organization } from '@prisma/client';
 import { BillingSubscribeDto } from '@gitroom/nestjs-libraries/dtos/billing/billing.subscribe.dto';
 import { AdminApplyCouponDto } from '@gitroom/nestjs-libraries/dtos/billing/admin.apply.coupon.dto';
+import {
+  PaidSubscriptionTier,
+  PrepaidPeriodMonths,
+} from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
 
 export type PaymentPlatform = 'web' | 'mobile';
+
+// recurring: the provider renews and tells us through webhooks (Stripe, stores)
+// prepaid: the user pays a fixed period upfront, access ends at expiresAt
+export type PaymentBillingMode = 'recurring' | 'prepaid';
+
+export interface PrepaidInitiateInput {
+  paymentId: string;
+  transactionUuid: string;
+  organizationId: string;
+  userId: string;
+  tier: PaidSubscriptionTier;
+  periodMonths: PrepaidPeriodMonths;
+  amountNpr: number;
+  customerName?: string;
+  customerEmail?: string;
+  callbackSuccessUrl: string;
+  callbackFailureUrl: string;
+}
+
+export type PrepaidInitiateResult =
+  | {
+      type: 'redirect';
+      redirectUrl: string;
+      providerReference?: string;
+      expiresAt?: string;
+    }
+  | {
+      type: 'form_post';
+      actionUrl: string;
+      method: 'POST';
+      fields: Record<string, string>;
+      providerReference?: string;
+    };
+
+export interface PrepaidCallbackInput {
+  outcome: 'success' | 'failure';
+  query: Record<string, unknown>;
+  headers: Record<string, string | string[] | undefined>;
+}
+
+// What the browser redirect claims. Never trusted for granting, it only tells
+// us which payment to verify server side.
+export interface PrepaidParsedCallback {
+  valid: boolean;
+  lookupKey?: {
+    transactionUuid?: string;
+    providerReference?: string;
+  };
+  reportedStatus?: string;
+  reportedAmountNpr?: number;
+  providerTransactionId?: string;
+  rawPayload?: unknown;
+  reason?: string;
+}
+
+export interface PrepaidVerificationTarget {
+  transactionUuid: string;
+  providerReference: string | null;
+  amountNpr: number;
+}
+
+export type PrepaidVerificationStatus =
+  | 'COMPLETED'
+  | 'PENDING'
+  | 'FAILED'
+  | 'CANCELED'
+  | 'REFUNDED'
+  | 'AMBIGUOUS';
+
+export interface PrepaidVerificationResult {
+  status: PrepaidVerificationStatus;
+  verifiedAmountNpr?: number;
+  providerTransactionId?: string;
+  rawResponse?: unknown;
+  reason?: string;
+}
 
 // One row of the billing history, in a provider neutral shape
 export interface PaymentInvoice {
@@ -32,6 +112,13 @@ export abstract class PaymentProviderAbstract {
   // Where the subscription is bought / managed. An organization can only be
   // subscribed on one platform at a time, the other platform is blocked.
   abstract platform: PaymentPlatform;
+
+  readonly billingMode: PaymentBillingMode = 'recurring';
+
+  // Prepaid providers are only offered when their credentials are set
+  isConfigured(): boolean {
+    return true;
+  }
 
   // Turn the raw webhook request into a trusted event (throw on bad signature / secret)
   abstract validateWebhook(
@@ -126,6 +213,32 @@ export abstract class PaymentProviderAbstract {
   // Available plans / prices
   async getPackages(): Promise<any> {
     return this.notSupported();
+  }
+
+  // --- prepaid periods ----------------------------------------------------
+
+  // Create the checkout for one prepaid period (redirect or auto-submitted form)
+  async initiatePrepaidPayment(
+    input: PrepaidInitiateInput
+  ): Promise<PrepaidInitiateResult> {
+    return this.notSupported();
+  }
+
+  // Read the browser redirect back from the provider. Must never throw.
+  async parseCallback(
+    input: PrepaidCallbackInput
+  ): Promise<PrepaidParsedCallback> {
+    return { valid: false, reason: 'Callbacks not supported by this provider' };
+  }
+
+  // Server to server status check of a payment. Must never throw.
+  async verifyPrepaidPayment(
+    payment: PrepaidVerificationTarget
+  ): Promise<PrepaidVerificationResult> {
+    return {
+      status: 'FAILED',
+      reason: 'Prepaid verification not supported by this provider',
+    };
   }
 
   // --- trial & discounts --------------------------------------------------
