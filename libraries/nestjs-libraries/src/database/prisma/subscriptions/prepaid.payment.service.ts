@@ -1,6 +1,7 @@
 import { HttpException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
 import { PrepaidPaymentRepository } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/prepaid.payment.repository';
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { NotificationService } from '@gitroom/nestjs-libraries/database/prisma/notifications/notification.service';
@@ -18,6 +19,8 @@ import {
   PrepaidVerificationResult,
   PrepaidVerificationStatus,
 } from '@gitroom/nestjs-libraries/services/payment/payment.provider.interface';
+
+dayjs.extend(utc);
 
 export type PrepaidPaymentForVerification = NonNullable<
   Awaited<ReturnType<PrepaidPaymentRepository['getPaymentByTransactionUuid']>>
@@ -194,6 +197,11 @@ export class PrepaidPaymentService {
       // A failure redirect is still verified: a paid order is granted, an
       // unpaid one is reported as canceled
       const result = await this.verifyAndGrant(provider, payment);
+      // Paid but blocked by a recurring / lifetime plan, never a success
+      if (result.failureReason === 'CONFLICTING_ACTIVE_SUBSCRIPTION') {
+        return { status: 'failed', transactionUuid: payment.transactionUuid };
+      }
+
       const status = this.redirectStatus(result.status);
       return {
         status:
@@ -310,7 +318,10 @@ export class PrepaidPaymentService {
       }
 
       if (grant.status === 'conflict') {
-        console.error('prepaid_grant_conflicting_subscription', context);
+        console.error('prepaid_grant_conflicting_subscription', {
+          ...context,
+          existingProvider: grant.existingProvider,
+        });
         return {
           status: 'COMPLETED',
           granted: false,
@@ -319,13 +330,37 @@ export class PrepaidPaymentService {
         };
       }
 
+      // A recurring provider can still deliver an event for its old row
+      // after this grant replaced it, see the PR known behaviour
+      if (grant.replacedRecurringProvider) {
+        console.warn('prepaid_grant_replaced_recurring_subscription', {
+          ...context,
+          replacedProvider: grant.replacedRecurringProvider,
+        });
+      }
+
+      if (grant.lowerTierConvertedDays !== null) {
+        const log = {
+          ...context,
+          paidTier: payment.tier,
+          currentTier: grant.tier,
+          convertedDays: grant.lowerTierConvertedDays,
+          periodEnd: grant.periodEnd,
+        };
+        if (grant.lowerTierConvertedDays) {
+          console.log('prepaid_grant_lower_tier_converted', log);
+        } else {
+          console.warn('prepaid_grant_lower_tier_converted_to_zero_days', log);
+        }
+      }
+
       try {
         await this._subscriptionService.applySubscriptionChangeByOrg(
           payment.organizationId,
           grant.previousTier,
           grant.previousTotalChannels,
-          payment.tier,
-          pricing[payment.tier].channel!
+          grant.tier,
+          pricing[grant.tier].channel!
         );
       } catch (err) {
         console.error('prepaid_grant_apply_failed', {
@@ -334,18 +369,25 @@ export class PrepaidPaymentService {
         });
       }
 
+      const until = dayjs.utc(grant.periodEnd).format('D MMM, YYYY');
       await this.notifyAdmins(
         payment.organizationId,
         'Your Postiz payment was received',
-        `Thank you! Your ${payment.tier} plan is active until ${dayjs(
-          grant.periodEnd
-        ).format('D MMM, YYYY')} (UTC).`
+        grant.lowerTierConvertedDays === null
+          ? `Thank you! Your ${grant.tier} plan is active until ${until} (UTC).`
+          : `Thank you! Your ${
+              payment.tier
+            } payment was added to your current ${grant.tier} plan as ${
+              grant.lowerTierConvertedDays
+            } extra day${
+              grant.lowerTierConvertedDays === 1 ? '' : 's'
+            }. It is active until ${until} (UTC).`
       );
 
       return {
         status: 'COMPLETED',
         granted: true,
-        tier: payment.tier,
+        tier: grant.tier,
         expiresAt: grant.periodEnd,
       };
     } catch (err) {
@@ -353,6 +395,7 @@ export class PrepaidPaymentService {
       // payment can be verified again
       console.error('prepaid_grant_failed', {
         ...context,
+        code: (err as { code?: string })?.code,
         error: (err as Error)?.message,
       });
       return {
@@ -462,11 +505,11 @@ export class PrepaidPaymentService {
           `Your Postiz plan expires in ${daysRemaining} day${
             daysRemaining > 1 ? 's' : ''
           }`,
-          `Your ${subscription.subscriptionTier} plan expires on ${dayjs(
-            subscription.expiresAt!
-          ).format(
-            'D MMM, YYYY HH:mm'
-          )} (UTC). Renew it from the <a href="${trimUrl(
+          `Your ${subscription.subscriptionTier} plan expires on ${dayjs
+            .utc(subscription.expiresAt!)
+            .format(
+              'D MMM, YYYY HH:mm'
+            )} (UTC). Renew it from the <a href="${trimUrl(
             process.env.FRONTEND_URL
           )}/billing">Billing page</a> to keep your channels running.`
         );

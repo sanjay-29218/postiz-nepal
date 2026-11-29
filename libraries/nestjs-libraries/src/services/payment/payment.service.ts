@@ -5,7 +5,7 @@ import { PaymentPlatform } from '@gitroom/nestjs-libraries/services/payment/paym
 import { PrepaidPaymentService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/prepaid.payment.service';
 import {
   getAllPrepaidPricesNpr,
-  PAID_SUBSCRIPTION_TIERS,
+  isLowerPrepaidTier,
 } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
 import { PrepaidInitiateDto } from '@gitroom/nestjs-libraries/dtos/billing/prepaid.initiate.dto';
 import dayjs from 'dayjs';
@@ -206,10 +206,7 @@ export class PaymentService {
       );
     }
 
-    if (
-      PAID_SUBSCRIPTION_TIERS.indexOf(tier) <
-      PAID_SUBSCRIPTION_TIERS.indexOf(subscription.subscriptionTier)
-    ) {
+    if (isLowerPrepaidTier(tier, subscription.subscriptionTier)) {
       throw new HttpException(
         `You can switch to a lower plan after your current plan ends on ${dayjs(
           subscription.expiresAt

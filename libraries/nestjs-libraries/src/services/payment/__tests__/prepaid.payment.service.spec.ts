@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import dayjs from 'dayjs';
 import { plainToInstance } from 'class-transformer';
+import { Prisma } from '@prisma/client';
 import { validate } from 'class-validator';
 import { PrepaidPaymentService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/prepaid.payment.service';
 import { PrepaidPaymentRepository } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/prepaid.payment.repository';
 import {
   getAllPrepaidPricesNpr,
+  getPrepaidLowerTierDays,
   getPrepaidPeriodEnd,
   getPrepaidPriceNpr,
 } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
@@ -85,6 +87,9 @@ const createService = () => {
 
 const granted = (overrides = {}) => ({
   status: 'granted',
+  tier: 'PRO',
+  lowerTierConvertedDays: null,
+  replacedRecurringProvider: null,
   previousTier: 'STANDARD',
   previousTotalChannels: 5,
   periodStart: NOW,
@@ -303,7 +308,10 @@ describe('PrepaidPaymentService', () => {
         status: 'COMPLETED',
         verifiedAmountNpr: 6000,
       });
-      ctx.repository.grantPayment.mockResolvedValue({ status: 'conflict' });
+      ctx.repository.grantPayment.mockResolvedValue({
+        status: 'conflict',
+        existingProvider: 'stripe',
+      });
       const result = await ctx.service.verifyAndGrant(
         ctx.provider as any,
         basePayment
@@ -315,6 +323,98 @@ describe('PrepaidPaymentService', () => {
       expect(
         ctx.subscriptionService.applySubscriptionChangeByOrg
       ).not.toHaveBeenCalled();
+    });
+
+    it('keeps the running higher tier for a late lower tier payment and logs the converted days', async () => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+      ctx.provider.verifyPrepaidPayment.mockResolvedValue({
+        status: 'COMPLETED',
+        verifiedAmountNpr: 6000,
+      });
+      ctx.repository.grantPayment.mockResolvedValue(
+        granted({
+          tier: 'ULTIMATE',
+          previousTier: 'ULTIMATE',
+          previousTotalChannels: 100,
+          lowerTierConvertedDays: 15,
+        })
+      );
+
+      const result = await ctx.service.verifyAndGrant(
+        ctx.provider as any,
+        basePayment
+      );
+
+      expect(result).toMatchObject({ granted: true, tier: 'ULTIMATE' });
+      expect(
+        ctx.subscriptionService.applySubscriptionChangeByOrg
+      ).toHaveBeenCalledWith('org-1', 'ULTIMATE', 100, 'ULTIMATE', 100);
+      expect(log).toHaveBeenCalledWith(
+        'prepaid_grant_lower_tier_converted',
+        expect.objectContaining({
+          paidTier: 'PRO',
+          currentTier: 'ULTIMATE',
+          convertedDays: 15,
+        })
+      );
+      expect(ctx.notificationService.inAppNotification.mock.calls[0][2]).toBe(
+        'Thank you! Your PRO payment was added to your current ULTIMATE plan as 15 extra days. It is active until 10 Apr, 2026 (UTC).'
+      );
+    });
+
+    it('still grants a late lower tier payment worth 0 days and logs it clearly', async () => {
+      ctx.provider.verifyPrepaidPayment.mockResolvedValue({
+        status: 'COMPLETED',
+        verifiedAmountNpr: 6000,
+      });
+      ctx.repository.grantPayment.mockResolvedValue(
+        granted({ tier: 'ULTIMATE', lowerTierConvertedDays: 0 })
+      );
+
+      const result = await ctx.service.verifyAndGrant(
+        ctx.provider as any,
+        basePayment
+      );
+
+      expect(result).toMatchObject({ granted: true, tier: 'ULTIMATE' });
+      expect(console.warn).toHaveBeenCalledWith(
+        'prepaid_grant_lower_tier_converted_to_zero_days',
+        expect.objectContaining({ convertedDays: 0, transactionUuid: 'tx-1' })
+      );
+    });
+
+    it('logs when the grant replaced another provider recurring row', async () => {
+      ctx.provider.verifyPrepaidPayment.mockResolvedValue({
+        status: 'COMPLETED',
+        verifiedAmountNpr: 6000,
+      });
+      ctx.repository.grantPayment.mockResolvedValue(
+        granted({ replacedRecurringProvider: 'stripe' })
+      );
+
+      await ctx.service.verifyAndGrant(ctx.provider as any, basePayment);
+
+      expect(console.warn).toHaveBeenCalledWith(
+        'prepaid_grant_replaced_recurring_subscription',
+        expect.objectContaining({ replacedProvider: 'stripe' })
+      );
+    });
+
+    it('formats the paid until date in UTC whatever the server timezone', async () => {
+      ctx.provider.verifyPrepaidPayment.mockResolvedValue({
+        status: 'COMPLETED',
+        verifiedAmountNpr: 6000,
+      });
+      ctx.repository.grantPayment.mockResolvedValue(
+        granted({ periodEnd: new Date('2026-04-10T23:30:00.000Z') })
+      );
+      vi.stubEnv('TZ', 'Asia/Kathmandu');
+
+      await ctx.service.verifyAndGrant(ctx.provider as any, basePayment);
+
+      expect(ctx.notificationService.inAppNotification.mock.calls[0][2]).toBe(
+        'Thank you! Your PRO plan is active until 10 Apr, 2026 (UTC).'
+      );
     });
 
     it('never throws on provider, DB, plan change or email errors', async () => {
@@ -454,6 +554,32 @@ describe('PrepaidPaymentService', () => {
         )
       ).toEqual({ status: 'canceled', transactionUuid: 'tx-1' });
       expect(ctx.repository.grantPayment).not.toHaveBeenCalled();
+    });
+
+    it('never redirects a grant blocked by a recurring / lifetime plan to success', async () => {
+      ctx.provider.parseCallback.mockResolvedValue({
+        valid: true,
+        lookupKey: { transactionUuid: 'tx-1' },
+      });
+      ctx.repository.getPaymentByTransactionUuid.mockResolvedValue(basePayment);
+      ctx.provider.verifyPrepaidPayment.mockResolvedValue({
+        status: 'COMPLETED',
+        verifiedAmountNpr: 6000,
+      });
+      ctx.repository.grantPayment.mockResolvedValue({
+        status: 'conflict',
+        existingProvider: 'stripe',
+      });
+
+      for (const outcome of ['success', 'failure'] as const) {
+        expect(
+          await ctx.service.handleCallback(
+            'esewa',
+            ctx.provider as any,
+            callback(outcome)
+          )
+        ).toEqual({ status: 'failed', transactionUuid: 'tx-1' });
+      }
     });
 
     it('keeps an unreachable provider pending', async () => {
@@ -676,6 +802,7 @@ describe('PrepaidPaymentRepository.grantPayment', () => {
     existing: Record<string, unknown> | null,
     claimCount = 1
   ) => {
+    const transaction = vi.fn((fn: any, _options?: any) => fn(tx));
     const tx = {
       subscription: {
         findUnique: vi.fn().mockResolvedValue(existing),
@@ -692,9 +819,9 @@ describe('PrepaidPaymentRepository.grantPayment', () => {
     const repository = new PrepaidPaymentRepository(
       {} as any,
       {} as any,
-      { model: { $transaction: (fn: any) => fn(tx) } } as any
+      { model: { $transaction: transaction } } as any
     );
-    return { repository, tx };
+    return { repository, tx, transaction };
   };
 
   beforeEach(() => {
@@ -767,13 +894,46 @@ describe('PrepaidPaymentRepository.grantPayment', () => {
     });
   });
 
-  it('starts from now after a lapse and reports the plan as FREE', async () => {
-    const { repository } = createRepository({
-      subscriptionTier: 'PRO',
-      totalChannels: 30,
+  it('starts from now after a lapse but reports the lapsed plan it replaces', async () => {
+    // lapsed TEAM that the sweep didn't remove yet, then STANDARD is bought:
+    // the plan change must still see TEAM to disable the team members
+    const { repository, tx } = createRepository({
+      subscriptionTier: 'TEAM',
+      totalChannels: 10,
+      provider: 'esewa',
+      period: 'MONTHLY',
       isLifetime: false,
       expiresAt: new Date(NOW.getTime() - DAY),
       deletedAt: null,
+    });
+    expect(
+      await repository.grantPayment(
+        { ...basePayment, tier: 'STANDARD' },
+        null,
+        null
+      )
+    ).toMatchObject({
+      tier: 'STANDARD',
+      previousTier: 'TEAM',
+      previousTotalChannels: 10,
+      periodStart: NOW,
+      periodEnd: dayjs(NOW).add(1, 'month').toDate(),
+      lowerTierConvertedDays: null,
+    });
+    expect(tx.subscription.upsert.mock.calls[0][0].update).toMatchObject({
+      subscriptionTier: 'STANDARD',
+      totalChannels: 5,
+    });
+  });
+
+  it('reports a deleted row as FREE', async () => {
+    const { repository } = createRepository({
+      subscriptionTier: 'PRO',
+      totalChannels: 30,
+      provider: 'esewa',
+      isLifetime: false,
+      expiresAt: new Date(NOW.getTime() - DAY),
+      deletedAt: new Date(NOW.getTime() - DAY),
     });
     expect(
       await repository.grantPayment(basePayment, null, null)
@@ -782,6 +942,170 @@ describe('PrepaidPaymentRepository.grantPayment', () => {
       previousTotalChannels: 0,
       periodStart: NOW,
     });
+  });
+
+  it('keeps a running higher tier for a late lower tier payment (PRO after ULTIMATE)', async () => {
+    const expiresAt = new Date('2026-04-10T12:00:00.000Z');
+    const { repository, tx } = createRepository({
+      subscriptionTier: 'ULTIMATE',
+      totalChannels: 100,
+      provider: 'khalti',
+      period: 'YEARLY',
+      isLifetime: false,
+      expiresAt,
+      deletedAt: null,
+    });
+
+    const result = await repository.grantPayment(basePayment, 'REF', null);
+
+    // 30 purchased days (Apr 10 -> May 10) x 6000 / 12000 = 15 days
+    expect(result).toEqual({
+      status: 'granted',
+      tier: 'ULTIMATE',
+      previousTier: 'ULTIMATE',
+      previousTotalChannels: 100,
+      periodStart: expiresAt,
+      periodEnd: new Date('2026-04-25T12:00:00.000Z'),
+      lowerTierConvertedDays: 15,
+      replacedRecurringProvider: null,
+    });
+    expect(tx.subscription.upsert.mock.calls[0][0].update).toMatchObject({
+      subscriptionTier: 'ULTIMATE',
+      totalChannels: 100,
+      period: 'YEARLY',
+      expiresAt: new Date('2026-04-25T12:00:00.000Z'),
+      lastReminderDaysSent: null,
+    });
+    expect(tx.prepaidPayment.update).toHaveBeenCalledWith({
+      where: { id: 'pay-1' },
+      data: {
+        periodStart: expiresAt,
+        periodEnd: new Date('2026-04-25T12:00:00.000Z'),
+      },
+      select: { id: true },
+    });
+  });
+
+  it('records a late lower tier payment worth 0 days as granted without moving the end date', async () => {
+    vi.stubEnv('PREPAID_PRICE_NPR_ULTIMATE_1M', '10000000');
+    const expiresAt = new Date('2026-04-10T12:00:00.000Z');
+    const { repository, tx } = createRepository({
+      subscriptionTier: 'ULTIMATE',
+      totalChannels: 100,
+      provider: 'esewa',
+      period: 'MONTHLY',
+      isLifetime: false,
+      expiresAt,
+      deletedAt: null,
+    });
+
+    const result = await repository.grantPayment(basePayment, null, null);
+    vi.unstubAllEnvs();
+
+    expect(result).toMatchObject({
+      status: 'granted',
+      tier: 'ULTIMATE',
+      periodStart: expiresAt,
+      periodEnd: expiresAt,
+      lowerTierConvertedDays: 0,
+    });
+    expect(
+      tx.prepaidPayment.updateMany.mock.calls[0][0].data.grantedAt
+    ).toEqual(NOW);
+    const update = tx.subscription.upsert.mock.calls[0][0].update;
+    expect(update.expiresAt).toEqual(expiresAt);
+    // the reminders already sent for this end date stay sent
+    expect('lastReminderDaysSent' in update).toBe(false);
+  });
+
+  it('grants the same late lower tier payment only once', async () => {
+    const { repository, tx } = createRepository({
+      subscriptionTier: 'ULTIMATE',
+      totalChannels: 100,
+      provider: 'esewa',
+      period: 'MONTHLY',
+      isLifetime: false,
+      expiresAt: new Date('2026-04-10T12:00:00.000Z'),
+      deletedAt: null,
+    });
+    tx.prepaidPayment.updateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 0 });
+
+    expect(
+      await repository.grantPayment(basePayment, null, null)
+    ).toMatchObject({ status: 'granted', lowerTierConvertedDays: 15 });
+    expect(await repository.grantPayment(basePayment, null, null)).toEqual({
+      status: 'already_granted',
+    });
+    expect(tx.subscription.upsert).toHaveBeenCalledTimes(1);
+    expect(tx.prepaidPayment.update).toHaveBeenCalledTimes(1);
+  });
+
+  it('flags a replaced row of another provider recurring subscription', async () => {
+    const { repository } = createRepository({
+      subscriptionTier: 'PRO',
+      totalChannels: 30,
+      provider: 'stripe',
+      period: 'MONTHLY',
+      isLifetime: false,
+      expiresAt: null,
+      deletedAt: new Date(NOW.getTime() - DAY),
+    });
+    expect(
+      await repository.grantPayment(basePayment, null, null)
+    ).toMatchObject({ status: 'granted', replacedRecurringProvider: 'stripe' });
+  });
+
+  it('runs the grant at Serializable isolation', async () => {
+    const { repository, transaction } = createRepository(null);
+    await repository.grantPayment(basePayment, null, null);
+    expect(transaction).toHaveBeenCalledTimes(1);
+    expect(transaction.mock.calls[0][1]).toEqual({
+      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+    });
+  });
+
+  it('retries a serialization failure (P2034) from a fresh read and then grants', async () => {
+    const { repository, tx, transaction } = createRepository(null);
+    const conflict = new Prisma.PrismaClientKnownRequestError(
+      'Transaction failed due to a write conflict or a deadlock',
+      { code: 'P2034', clientVersion: 'test' }
+    );
+    transaction.mockRejectedValueOnce(conflict);
+
+    expect(
+      await repository.grantPayment(basePayment, null, null)
+    ).toMatchObject({ status: 'granted' });
+    expect(transaction).toHaveBeenCalledTimes(2);
+    // the failed attempt never ran, the retry read everything itself
+    expect(tx.subscription.findUnique).toHaveBeenCalledTimes(1);
+    expect(tx.subscription.upsert).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives up after 3 serialization failures and rethrows, nothing granted', async () => {
+    const { repository, tx, transaction } = createRepository(null);
+    const conflict = new Prisma.PrismaClientKnownRequestError(
+      'Transaction failed due to a write conflict or a deadlock',
+      { code: 'P2034', clientVersion: 'test' }
+    );
+    transaction.mockRejectedValue(conflict);
+
+    await expect(repository.grantPayment(basePayment, null, null)).rejects.toBe(
+      conflict
+    );
+    expect(transaction).toHaveBeenCalledTimes(3);
+    expect(tx.subscription.upsert).not.toHaveBeenCalled();
+  });
+
+  it('does not retry other errors', async () => {
+    const { repository, transaction } = createRepository(null);
+    transaction.mockRejectedValueOnce(new Error('connection lost'));
+
+    await expect(
+      repository.grantPayment(basePayment, null, null)
+    ).rejects.toThrow('connection lost');
+    expect(transaction).toHaveBeenCalledTimes(1);
   });
 
   it('returns already_granted when the claim loses the race', async () => {
@@ -802,11 +1126,13 @@ describe('PrepaidPaymentRepository.grantPayment', () => {
       const { repository, tx } = createRepository({
         subscriptionTier: 'TEAM',
         totalChannels: 10,
+        provider: 'stripe',
         deletedAt: null,
         ...existing,
       });
       expect(await repository.grantPayment(basePayment, null, null)).toEqual({
         status: 'conflict',
+        existingProvider: 'stripe',
       });
       expect(tx.subscription.upsert).not.toHaveBeenCalled();
       expect(tx.prepaidPayment.updateMany.mock.calls[0][0].data).toMatchObject({
@@ -959,11 +1285,55 @@ describe('getPrepaidPeriodEnd (tier change rules)', () => {
     ).toEqual(plusMonths(at(Math.floor((remaining * 3500) / 6000)), 1));
   });
 
-  it('uses calendar months at month end (Jan 31 + 1 month = Feb 28)', () => {
+  it('uses calendar months in UTC at month end (Jan 31 -> Feb 28 -> Mar 28), whatever the server timezone', () => {
     const jan31 = new Date('2027-01-31T10:00:00.000Z');
-    expect(getPrepaidPeriodEnd(jan31, null, 'PRO', 1).toISOString()).toBe(
-      '2027-02-28T10:00:00.000Z'
+    // UTC+14 is already Feb 1 locally, UTC-8 is still Jan 31
+    for (const tz of ['UTC', 'Pacific/Kiritimati', 'America/Los_Angeles']) {
+      vi.stubEnv('TZ', tz);
+      const feb28 = getPrepaidPeriodEnd(jan31, null, 'PRO', 1);
+      expect(feb28.toISOString()).toBe('2027-02-28T10:00:00.000Z');
+      expect(
+        getPrepaidPeriodEnd(
+          new Date('2027-02-01T00:00:00.000Z'),
+          { subscriptionTier: 'PRO', expiresAt: feb28 },
+          'PRO',
+          1
+        ).toISOString()
+      ).toBe('2027-03-28T10:00:00.000Z');
+    }
+    vi.unstubAllEnvs();
+  });
+
+  it('converts a late lower tier payment into days of the running tier, never downgrades', () => {
+    const expiresAt = new Date('2026-04-10T12:00:00.000Z');
+    const ultimate = { subscriptionTier: 'ULTIMATE' as const, expiresAt };
+    // 30 days x 6000 / 12000
+    expect(getPrepaidLowerTierDays(ultimate, 'PRO', 1)).toBe(15);
+    // 31 days (May) x 3500 / 6000 = 18.08
+    expect(
+      getPrepaidLowerTierDays(
+        {
+          subscriptionTier: 'PRO',
+          expiresAt: new Date('2026-05-10T00:00:00.000Z'),
+        },
+        'STANDARD',
+        1
+      )
+    ).toBe(18);
+    expect(getPrepaidPeriodEnd(NOW, ultimate, 'PRO', 1)).toEqual(
+      new Date('2026-04-25T12:00:00.000Z')
     );
+  });
+
+  it('a lower tier conversion can round down to 0 days', () => {
+    vi.stubEnv('PREPAID_PRICE_NPR_ULTIMATE_1M', '10000000');
+    const expiresAt = new Date('2026-04-10T12:00:00.000Z');
+    const ultimate = { subscriptionTier: 'ULTIMATE' as const, expiresAt };
+    expect(getPrepaidLowerTierDays(ultimate, 'STANDARD', 1)).toBe(0);
+    expect(getPrepaidPeriodEnd(NOW, ultimate, 'STANDARD', 1)).toEqual(
+      expiresAt
+    );
+    vi.unstubAllEnvs();
   });
 });
 

@@ -1,4 +1,7 @@
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+
+dayjs.extend(utc);
 
 export interface PricingInnerInterface {
   current: string;
@@ -165,12 +168,41 @@ export const getPrepaidPriceNpr = (
   return +value;
 };
 
+export const isLowerPrepaidTier = (
+  tier: PaidSubscriptionTier,
+  than: PaidSubscriptionTier
+) =>
+  PAID_SUBSCRIPTION_TIERS.indexOf(tier) < PAID_SUBSCRIPTION_TIERS.indexOf(than);
+
+// A payment for a lower tier that lands while a higher tier is running (it
+// was started before the upgrade) never downgrades: the purchased days, counted
+// from the current end date, convert into days of the current tier by the
+// 1 month price of both tiers
+export const getPrepaidLowerTierDays = (
+  current: {
+    subscriptionTier: PaidSubscriptionTier;
+    expiresAt: Date;
+  },
+  tier: PaidSubscriptionTier,
+  periodMonths: number
+) => {
+  const from = dayjs.utc(current.expiresAt);
+  const purchasedDays = from.add(periodMonths, 'month').diff(from, 'day');
+
+  return Math.floor(
+    (purchasedDays * getPrepaidPriceNpr(tier, 1)) /
+      getPrepaidPriceNpr(current.subscriptionTier, 1)
+  );
+};
+
 // End of the prepaid period a verified payment grants, from the organization
-// subscription as it is at grant time:
+// subscription as it is at grant time. Calendar months are added in UTC, a
+// day that doesn't exist clamps to the end of the month (Jan 31 -> Feb 28).
 // - nothing running (or lapsed): now + purchased months
 // - same tier running: extend from the current end date
-// - another tier running: switch now, the unused whole days convert pro rata
+// - lower tier running: switch now, the unused whole days convert pro rata
 //   by the 1 month price of both tiers, then the purchased months are added
+// - higher tier running: keep it, see getPrepaidLowerTierDays
 export const getPrepaidPeriodEnd = (
   now: Date,
   current: {
@@ -181,11 +213,18 @@ export const getPrepaidPeriodEnd = (
   periodMonths: number
 ) => {
   if (!current || current.expiresAt <= now) {
-    return dayjs(now).add(periodMonths, 'month').toDate();
+    return dayjs.utc(now).add(periodMonths, 'month').toDate();
   }
 
   if (current.subscriptionTier === tier) {
-    return dayjs(current.expiresAt).add(periodMonths, 'month').toDate();
+    return dayjs.utc(current.expiresAt).add(periodMonths, 'month').toDate();
+  }
+
+  if (isLowerPrepaidTier(tier, current.subscriptionTier)) {
+    return dayjs
+      .utc(current.expiresAt)
+      .add(getPrepaidLowerTierDays(current, tier, periodMonths), 'day')
+      .toDate();
   }
 
   const remainingDays = Math.max(
@@ -199,7 +238,8 @@ export const getPrepaidPeriodEnd = (
       getPrepaidPriceNpr(tier, 1)
   );
 
-  return dayjs(now)
+  return dayjs
+    .utc(now)
     .add(convertedDays, 'day')
     .add(periodMonths, 'month')
     .toDate();

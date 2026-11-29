@@ -22,8 +22,15 @@ const { processPrepaidRenewalReminders, expireLapsedPrepaidSubscriptions } =
 export async function prepaidSubscriptionWorkflowV1() {
   let loops = 0;
   while (true) {
-    await expireLapsedPrepaidSubscriptions();
-    await processPrepaidRenewalReminders();
+    // A sweep that failed every attempt must not end this workflow, the
+    // next tick runs it again
+    try {
+      await expireLapsedPrepaidSubscriptions();
+    } catch (err) {}
+
+    try {
+      await processPrepaidRenewalReminders();
+    } catch (err) {}
 
     await sleep('15 minutes');
 
