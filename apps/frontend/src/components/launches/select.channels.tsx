@@ -3,13 +3,21 @@
 import React, { FC, useCallback, useMemo, useState } from 'react';
 import clsx from 'clsx';
 import { uniqBy } from 'lodash';
-import { useClickOutside } from '@mantine/hooks';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@gitroom/frontend/components/ui/dropdown-menu';
+import { buttonVariants } from '@gitroom/frontend/components/ui/button';
+import { cn } from '@gitroom/frontend/components/ui/utils';
 import { useCalendar } from '@gitroom/frontend/components/launches/calendar.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Checkbox } from '@gitroom/react/form/checkbox';
 import { FilterIcon } from '@gitroom/frontend/components/ui/icons';
 import { Check } from '@gitroom/frontend/components/launches/tags.component';
 import { IntegrationListRow } from '@gitroom/frontend/components/new-launch/picks.socials.component';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 export const SelectChannels: FC<{
   list?: boolean;
@@ -17,33 +25,15 @@ export const SelectChannels: FC<{
   const { integrations, customer, selectedChannels, setSelectedChannels } =
     useCalendar();
   const t = useT();
-  const [pos, setPos] = useState<any>({});
   const [open, setOpen] = useState(false);
-  const ref = useClickOutside(() => {
-    if (open) {
-      setOpen(false);
-    }
-  });
 
   const channels = useMemo(
-    () =>
-      integrations.filter((i) => !customer || i.customer?.id === customer),
+    () => integrations.filter((i) => !customer || i.customer?.id === customer),
     [integrations, customer]
   );
 
   const selectedIds = selectedChannels ?? channels.map((c) => c.id);
   const allSelected = channels.every((c) => selectedIds.includes(c.id));
-
-  const openClose = useCallback(() => {
-    if (open) {
-      setOpen(false);
-      return;
-    }
-
-    const { x, y, height } = ref.current?.getBoundingClientRect();
-    setPos({ top: y + height, left: Math.min(x, window.innerWidth - 270) });
-    setOpen(true);
-  }, [open]);
 
   const toggleAll = useCallback(() => {
     setSelectedChannels(allSelected ? [] : null);
@@ -70,7 +60,7 @@ export const SelectChannels: FC<{
     return (
       <div className="flex flex-col gap-[4px]">
         {hasCustomers && (
-          <div className="text-[14px] font-[600] text-textItemBlur">
+          <div className="text-[14px] font-[600] text-muted-foreground">
             {t('channels', 'Channels')}
           </div>
         )}
@@ -96,51 +86,45 @@ export const SelectChannels: FC<{
   }
 
   return (
-    <div className="relative select-none z-[500]" ref={ref}>
-      <div
-        data-tooltip-id="tooltip"
-        data-tooltip-content={t('select_channels_tooltip', 'Select Channels')}
-        onClick={openClose}
-        className={clsx(
-          'relative z-[20] cursor-pointer h-[42px] rounded-[8px] px-[12px] border flex items-center',
-          open || !allSelected ? 'border-[#612BD3]' : 'border-newColColor'
-        )}
-      >
-        <FilterIcon />
-      </div>
-      {open && (
-        <div
-          style={pos}
-          className="flex flex-col fixed py-[12px] bg-newBgColorInner menu-shadow min-w-[250px] max-h-[320px] overflow-y-auto"
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <WithTooltip content={t('select_channels_tooltip', 'Select Channels')}>
+        <DropdownMenuTrigger
+          className={cn(
+            buttonVariants({ variant: 'outline', size: 'icon' }),
+            'relative h-[42px] w-[42px]',
+            (open || !allSelected) && 'border-ring'
+          )}
         >
-          <div className="p-[12px] hover:bg-newBgColor text-[14px] font-[600] flex items-center">
-            <Checkbox
-              disableForm={true}
-              checked={allSelected}
-              onChange={toggleAll}
-              label={t('select_all', 'Select all')}
+          <FilterIcon />
+          {!allSelected && (
+            <span className="absolute -top-0.5 -end-0.5 size-2 rounded-full bg-primary ring-2 ring-card" />
+          )}
+        </DropdownMenuTrigger>
+      </WithTooltip>
+      <DropdownMenuContent className="min-w-[250px] max-h-[320px]">
+        <DropdownMenuCheckboxItem
+          checked={allSelected}
+          onCheckedChange={toggleAll}
+          className="font-medium"
+        >
+          {t('select_all', 'Select all')}
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuSeparator />
+        {channels.map((p) => (
+          <DropdownMenuCheckboxItem
+            key={p.id}
+            checked={selectedIds.includes(p.id)}
+            onCheckedChange={toggle(p.id)}
+          >
+            <img
+              className="size-5 rounded-full"
+              src={p.picture || '/no-picture.jpg'}
+              alt=""
             />
-          </div>
-          {channels.map((p) => (
-            <div
-              key={p.id}
-              className="p-[12px] hover:bg-newBgColor text-[14px] font-[500] flex items-center gap-[10px]"
-            >
-              <Checkbox
-                disableForm={true}
-                checked={selectedIds.includes(p.id)}
-                onChange={toggle(p.id)}
-              />
-              <img
-                className="w-[24px] h-[24px] rounded-full"
-                src={p.picture || '/no-picture.jpg'}
-                alt=""
-              />
-              <div className="truncate">{p.name}</div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+            <span className="truncate">{p.name}</span>
+          </DropdownMenuCheckboxItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };

@@ -1,6 +1,9 @@
 'use client';
 
-import { useCalendar, ListStateFilter } from '@gitroom/frontend/components/launches/calendar.context';
+import {
+  useCalendar,
+  ListStateFilter,
+} from '@gitroom/frontend/components/launches/calendar.context';
 import clsx from 'clsx';
 import dayjs from 'dayjs';
 import { useCallback, useState } from 'react';
@@ -11,6 +14,8 @@ import i18next from 'i18next';
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import { BottomSheet } from '@gitroom/frontend/components/ui/bottom.sheet.component';
 import { FilterIcon } from '@gitroom/frontend/components/ui/icons';
+import { buttonVariants } from '@gitroom/frontend/components/ui/button';
+import { cn } from '@gitroom/frontend/components/ui/utils';
 
 // Helper function to get start and end dates based on display type
 function getDateRange(
@@ -291,14 +296,16 @@ export const Filters = () => {
   }, [calendar]);
 
   return (
-    <div className="text-textColor flex flex-row flex-wrap gap-[8px] items-center select-none">
+    <div className="text-foreground flex flex-row flex-wrap gap-[8px] items-center select-none">
       {/* phones: view switcher and filter first, then the date or list row */}
       {!isListView && (
         <div className="flex flex-grow flex-row items-center gap-[10px] mobile:order-3 mobile:basis-full mobile:min-w-0 mobile:gap-[8px]">
-          <div className="border h-[42px] border-newTableBorder bg-newTableBorder gap-[1px] flex items-center rounded-[8px] overflow-hidden mobile:flex-1 mobile:min-w-0">
-            <div
+          <div className="border h-[42px] border-input bg-input shadow-sm gap-px flex items-center rounded-md overflow-hidden mobile:flex-1 mobile:min-w-0">
+            <button
+              type="button"
+              aria-label={t('previous', 'Previous')}
               onClick={previous}
-              className="cursor-pointer text-textColor rtl:rotate-180 px-[9px] mobile:px-0 mobile:w-[36px] bg-newBgColorInner h-full flex items-center justify-center hover:text-textItemFocused hover:bg-boxFocused"
+              className="cursor-pointer text-foreground rtl:rotate-180 px-[9px] mobile:px-0 mobile:w-[36px] bg-card h-full flex items-center justify-center hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -315,8 +322,8 @@ export const Filters = () => {
                   strokeLinejoin="round"
                 />
               </svg>
-            </div>
-            <div className="min-w-[200px] mobile:min-w-0 mobile:flex-1 text-center bg-newBgColorInner h-full flex items-center justify-center">
+            </button>
+            <div className="min-w-[200px] mobile:min-w-0 mobile:flex-1 text-center bg-card h-full flex items-center justify-center font-medium tabular-nums">
               <div className="py-[3px] px-[9px] mobile:px-[4px] rounded-[5px] transition-all text-[14px] mobile:truncate">
                 <span className="mobile:hidden">{getDisplayText()}</span>
                 <span className="hidden mobile:inline">
@@ -324,9 +331,11 @@ export const Filters = () => {
                 </span>
               </div>
             </div>
-            <div
+            <button
+              type="button"
+              aria-label={t('next', 'Next')}
               onClick={next}
-              className="cursor-pointer text-textColor rtl:rotate-180 px-[9px] mobile:px-0 mobile:w-[36px] bg-newBgColorInner h-full flex items-center justify-center hover:text-textItemFocused hover:bg-boxFocused"
+              className="cursor-pointer text-foreground rtl:rotate-180 px-[9px] mobile:px-0 mobile:w-[36px] bg-card h-full flex items-center justify-center hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -343,16 +352,20 @@ export const Filters = () => {
                   strokeLinejoin="round"
                 />
               </svg>
-            </div>
+            </button>
           </div>
           <div className="flex-1 mobile:flex-none text-[14px] font-[500]">
             <div className="text-center flex h-[42px]">
-              <div
+              <button
+                type="button"
                 onClick={setToday}
-                className="hover:text-textItemFocused hover:bg-boxFocused py-[3px] px-[9px] flex justify-center items-center rounded-[8px] transition-all cursor-pointer text-[14px] bg-newBgColorInner border border-newTableBorder"
+                className={cn(
+                  buttonVariants({ variant: 'outline' }),
+                  'h-[42px]'
+                )}
               >
                 {t('today', 'Today')}
-              </div>
+              </button>
             </div>
           </div>
         </div>
@@ -361,14 +374,14 @@ export const Filters = () => {
         <div className="flex flex-grow flex-row items-center gap-[10px] mobile:flex-wrap mobile:order-3 mobile:basis-full mobile:min-w-0 mobile:gap-[8px]">
           <div
             className={clsx(
-              'border h-[42px] border-newTableBorder bg-newTableBorder gap-[1px] flex items-center rounded-[8px] overflow-hidden mobile:order-2 mobile:w-full',
+              'border h-[42px] border-input bg-input shadow-sm gap-px flex items-center rounded-md overflow-hidden mobile:order-2 mobile:w-full',
               calendar.listTotalPages <= 1 && 'mobile:hidden'
             )}
           >
             <div
               onClick={previousPage}
               className={clsx(
-                'text-textColor rtl:rotate-180 px-[9px] mobile:px-0 mobile:w-[36px] bg-newBgColorInner h-full flex items-center justify-center',
+                'text-foreground rtl:rotate-180 px-[9px] mobile:px-0 mobile:w-[36px] bg-card hover:bg-accent transition-colors h-full flex items-center justify-center',
                 calendar.listPage > 0
                   ? 'cursor-pointer hover:text-textItemFocused hover:bg-boxFocused'
                   : 'opacity-50 cursor-not-allowed'
@@ -390,15 +403,16 @@ export const Filters = () => {
                 />
               </svg>
             </div>
-            <div className="min-w-[200px] mobile:min-w-0 mobile:flex-1 text-center bg-newBgColorInner h-full flex items-center justify-center">
+            <div className="min-w-[200px] mobile:min-w-0 mobile:flex-1 text-center bg-card h-full flex items-center justify-center font-medium tabular-nums">
               <div className="py-[3px] px-[9px] rounded-[5px] transition-all text-[14px]">
-                {t('page', 'Page')} {calendar.listPage + 1} {t('of', 'of')} {Math.max(1, calendar.listTotalPages)}
+                {t('page', 'Page')} {calendar.listPage + 1} {t('of', 'of')}{' '}
+                {Math.max(1, calendar.listTotalPages)}
               </div>
             </div>
             <div
               onClick={nextPage}
               className={clsx(
-                'text-textColor rtl:rotate-180 px-[9px] mobile:px-0 mobile:w-[36px] bg-newBgColorInner h-full flex items-center justify-center',
+                'text-foreground rtl:rotate-180 px-[9px] mobile:px-0 mobile:w-[36px] bg-card hover:bg-accent transition-colors h-full flex items-center justify-center',
                 calendar.listPage < calendar.listTotalPages - 1
                   ? 'cursor-pointer hover:text-textItemFocused hover:bg-boxFocused'
                   : 'opacity-50 cursor-not-allowed'
@@ -421,15 +435,15 @@ export const Filters = () => {
               </svg>
             </div>
           </div>
-          <div className="flex flex-row p-[4px] border border-newTableBorder rounded-[8px] text-[14px] font-[500] mobile:order-1 mobile:w-full mobile:overflow-x-auto">
+          <div className="flex flex-row h-[42px] items-center gap-1 p-1 bg-muted rounded-lg text-[13px] font-medium mobile:order-1 mobile:w-full mobile:overflow-x-auto">
             {listStateOptions.map((option) => (
               <div
                 key={option.value}
                 onClick={setListStateFilter(option.value)}
                 className={clsx(
-                  'pt-[6px] pb-[5px] cursor-pointer min-w-[80px] px-[12px] text-center rounded-[6px] mobile:flex-1 mobile:min-w-fit mobile:px-[8px] mobile:whitespace-nowrap',
+                  'pt-[6px] pb-[5px] cursor-pointer text-muted-foreground hover:text-foreground transition-colors min-w-[80px] px-[12px] text-center rounded-md mobile:flex-1 mobile:min-w-fit mobile:px-[8px] mobile:whitespace-nowrap',
                   calendar.listState === option.value &&
-                    'text-textItemFocused bg-boxFocused'
+                    'bg-card text-foreground shadow-sm'
                 )}
               >
                 {option.label}
@@ -454,26 +468,26 @@ export const Filters = () => {
           className={clsx(
             'hidden mobile:flex mobile:order-2 relative w-[42px] h-[42px] rounded-[8px] border justify-center items-center cursor-pointer',
             calendar.selectedChannels
-              ? 'border-[#612BD3] text-[#612BD3]'
-              : 'border-newTableBorder'
+              ? 'border-ring text-primary-text'
+              : 'border-input'
           )}
         >
           <FilterIcon />
           {calendar.selectedChannels && (
-            <div className="absolute top-[6px] end-[6px] w-[6px] h-[6px] rounded-full bg-[#612BD3]" />
+            <div className="absolute top-[6px] end-[6px] w-[6px] h-[6px] rounded-full bg-primary" />
           )}
         </div>
       )}
       <div
         className={clsx(
-          'flex flex-row p-[4px] border border-newTableBorder rounded-[8px] text-[14px] font-[500] mobile:order-1 mobile:flex-1 mobile:overflow-x-auto',
+          'flex flex-row h-[42px] items-center gap-1 p-1 bg-muted rounded-lg text-[13px] font-medium mobile:order-1 mobile:flex-1 mobile:overflow-x-auto',
           isListView && 'hidden mobile:flex'
         )}
       >
         <div
           className={clsx(
-            'pt-[6px] pb-[5px] cursor-pointer w-[74px] mobile:w-auto mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-[6px]',
-            calendar.display === 'day' && 'text-textItemFocused bg-boxFocused'
+            'pt-[6px] pb-[5px] cursor-pointer text-muted-foreground hover:text-foreground transition-colors w-[74px] mobile:w-auto mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-md',
+            calendar.display === 'day' && 'bg-card text-foreground shadow-sm'
           )}
           onClick={setDay}
         >
@@ -481,8 +495,8 @@ export const Filters = () => {
         </div>
         <div
           className={clsx(
-            'pt-[6px] pb-[5px] cursor-pointer w-[74px] mobile:w-auto mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-[6px]',
-            calendar.display === 'week' && 'text-textItemFocused bg-boxFocused'
+            'pt-[6px] pb-[5px] cursor-pointer text-muted-foreground hover:text-foreground transition-colors w-[74px] mobile:w-auto mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-md',
+            calendar.display === 'week' && 'bg-card text-foreground shadow-sm'
           )}
           onClick={setWeek}
         >
@@ -490,8 +504,8 @@ export const Filters = () => {
         </div>
         <div
           className={clsx(
-            'pt-[6px] pb-[5px] cursor-pointer w-[74px] mobile:w-auto mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-[6px]',
-            calendar.display === 'month' && 'text-textItemFocused bg-boxFocused'
+            'pt-[6px] pb-[5px] cursor-pointer text-muted-foreground hover:text-foreground transition-colors w-[74px] mobile:w-auto mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-md',
+            calendar.display === 'month' && 'bg-card text-foreground shadow-sm'
           )}
           onClick={setMonth}
         >
@@ -500,20 +514,20 @@ export const Filters = () => {
         {/* the list toggle joins the view switcher on phones */}
         <div
           className={clsx(
-            'hidden mobile:block pt-[6px] pb-[5px] cursor-pointer mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-[6px]',
-            isListView && 'text-textItemFocused bg-boxFocused'
+            'hidden mobile:block pt-[6px] pb-[5px] cursor-pointer text-muted-foreground hover:text-foreground transition-colors mobile:flex-1 mobile:min-w-fit mobile:px-[6px] mobile:whitespace-nowrap text-center rounded-md',
+            isListView && 'bg-card text-foreground shadow-sm'
           )}
           onClick={setList}
         >
           {t('list', 'List')}
         </div>
       </div>
-      <div className="flex flex-row p-[4px] border border-newTableBorder rounded-[8px] text-[14px] font-[500] mobile:hidden">
+      <div className="flex flex-row h-[42px] items-center gap-1 p-1 bg-muted rounded-lg text-[13px] font-medium mobile:hidden">
         <div
           onClick={setCalendarView}
           className={clsx(
-            'pt-[6px] pb-[5px] cursor-pointer flex justify-center items-center w-[34px] text-center rounded-[6px]',
-            !isListView && 'text-textItemFocused bg-boxFocused'
+            'pt-[6px] pb-[5px] cursor-pointer text-muted-foreground hover:text-foreground transition-colors flex justify-center items-center w-[34px] text-center rounded-md',
+            !isListView && 'bg-card text-foreground shadow-sm'
           )}
         >
           {/*calendar*/}
@@ -536,8 +550,8 @@ export const Filters = () => {
         <div
           onClick={setList}
           className={clsx(
-            'pt-[6px] pb-[5px] flex justify-center items-center cursor-pointer w-[34px] text-center rounded-[6px]',
-            isListView && 'text-textItemFocused bg-boxFocused'
+            'pt-[6px] pb-[5px] flex justify-center items-center cursor-pointer text-muted-foreground hover:text-foreground transition-colors w-[34px] text-center rounded-md',
+            isListView && 'bg-card text-foreground shadow-sm'
           )}
         >
           {/*list*/}

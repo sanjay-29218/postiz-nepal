@@ -3,10 +3,20 @@
 import { FC, useMemo, useState } from 'react';
 import { Select } from '@gitroom/react/form/select';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useClickOutside } from '@mantine/hooks';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@gitroom/frontend/components/ui/dropdown-menu';
+import { buttonVariants } from '@gitroom/frontend/components/ui/button';
+import { cn } from '@gitroom/frontend/components/ui/utils';
 import { isUSCitizen } from '@gitroom/frontend/components/launches/helpers/isuscitizen.utils';
 import clsx from 'clsx';
-import { RepeatIcon, DropdownArrowIcon } from '@gitroom/frontend/components/ui/icons';
+import {
+  RepeatIcon,
+  DropdownArrowIcon,
+} from '@gitroom/frontend/components/ui/icons';
 const getList = (t: (key: string, fallback: string) => string) => [
   {
     value: 1,
@@ -59,13 +69,6 @@ export const RepeatComponent: FC<{
   const list = getList(t);
   const [isOpen, setIsOpen] = useState(false);
 
-  const ref = useClickOutside(() => {
-    if (!isOpen) {
-      return;
-    }
-    setIsOpen(false);
-  });
-
   const everyLabel = useMemo(() => {
     if (!repeat) {
       return '';
@@ -95,11 +98,11 @@ export const RepeatComponent: FC<{
               <div
                 className={clsx(
                   'w-[24px] h-[24px] rounded-full border-[1.5px] flex justify-center items-center',
-                  selected ? 'border-[#FC69FF]' : 'border-newTextColor/20'
+                  selected ? 'border-primary' : 'border-foreground/20'
                 )}
               >
                 {selected && (
-                  <div className="w-[12px] h-[12px] rounded-full bg-[#FC69FF]" />
+                  <div className="w-[12px] h-[12px] rounded-full bg-primary" />
                 )}
               </div>
             </div>
@@ -110,45 +113,29 @@ export const RepeatComponent: FC<{
   }
 
   return (
-    <div
-      ref={ref}
-      className={clsx(
-        'border rounded-[8px] justify-center flex items-center relative h-[44px] text-[15px] font-[600] select-none',
-        isOpen ? 'border-[#612BD3]' : 'border-newTextColor/10',
-      )}
-    >
-      <div
-        onClick={() => setIsOpen(!isOpen)}
-        className="px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1"
+    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+      <DropdownMenuTrigger
+        className={cn(
+          buttonVariants({ variant: 'outline', size: 'lg' }),
+          'h-[44px] px-4 text-[15px] font-semibold data-[popup-open]:border-ring data-[popup-open]:bg-accent'
+        )}
       >
-        <div className="cursor-pointer">
-          <RepeatIcon />
-        </div>
-        <div className="cursor-pointer">
-          {repeat
-            ? `${t('repeat_post_every_label', 'Repeat Post Every')} ${everyLabel}`
-            : t('repeat_post_every', 'Repeat Post Every...')}
-        </div>
-        <div className="cursor-pointer">
-          <DropdownArrowIcon rotated={isOpen} />
-        </div>
-      </div>
-      {isOpen && (
-        <div className="z-[300] absolute start-0 bottom-[100%] w-[240px] bg-newBgColorInner p-[12px] menu-shadow -translate-y-[10px] flex flex-col">
-          {list.map((p) => (
-            <div
-              onClick={() => {
-                props.onChange(Number(p.value));
-                setIsOpen(false);
-              }}
-              key={p.label}
-              className="h-[40px] py-[8px] px-[20px] -mx-[12px] hover:bg-newBgColor"
-            >
-              {p.label}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+        <RepeatIcon />
+        {repeat
+          ? `${t('repeat_post_every_label', 'Repeat Post Every')} ${everyLabel}`
+          : t('repeat_post_every', 'Repeat Post Every...')}
+        <DropdownArrowIcon rotated={isOpen} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" className="w-[240px]">
+        {list.map((p) => (
+          <DropdownMenuItem
+            onClick={() => props.onChange(Number(p.value))}
+            key={p.label}
+          >
+            {p.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };
