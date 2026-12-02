@@ -9,6 +9,7 @@ import { extractBearerToken } from '@gitroom/nestjs-libraries/chat/oauth-types';
 import { createHash } from 'crypto';
 import { OAuthApp } from '@prisma/client';
 import type { SelfHostedInstance } from '@gitroom/nestjs-libraries/chat/mcp.relay.service';
+import { getBrand } from '@gitroom/helpers/configuration/brand';
 
 const openAiOAuthClientId = () =>
   process.env.OPENAI_OAUTH_CLIENT_ID?.trim();
@@ -721,7 +722,7 @@ export class OAuthService {
     } catch (err) {
       // timeout or network failure, fetch rejects instead of answering
       throw new HttpException(
-        'Could not reach HubSpot to finish installing Postiz, please try again',
+        `Could not reach HubSpot to finish installing ${getBrand().name}, please try again`,
         HttpStatus.BAD_GATEWAY,
         { cause: err }
       );
@@ -730,7 +731,7 @@ export class OAuthService {
     if (!response.ok) {
       const value = await response.json().catch(() => null);
       throw new HttpException(
-        `Could not finish installing Postiz in HubSpot${
+        `Could not finish installing ${getBrand().name} in HubSpot${
           value?.message ? `: ${value.message}` : ''
         }`,
         HttpStatus.BAD_REQUEST

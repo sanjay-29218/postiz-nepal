@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Activity, ActivityMethod } from 'nestjs-temporal-core';
 import { EmailService } from '@gitroom/nestjs-libraries/services/email.service';
 import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
+import { getBrand } from '@gitroom/helpers/configuration/brand';
 
 @Injectable()
 @Activity()
@@ -18,7 +19,13 @@ export class EmailActivity {
 
   @ActivityMethod()
   async sendEmailAsync(to: string, subject: string, html: string, sendTo: 'top' | 'bottom', replyTo?: string) {
-    return await this._emailService.sendEmail(to, subject, html, sendTo, replyTo);
+    // digestEmailWorkflow (digest.email.workflow.ts, it can't change)
+    // prefixes its subject with "[Postiz]", it gets the brand name here
+    const brandedSubject = subject.replace(
+      /^\[Postiz\]/,
+      `[${getBrand().shortName}]`
+    );
+    return await this._emailService.sendEmail(to, brandedSubject, html, sendTo, replyTo);
   }
 
   @ActivityMethod()

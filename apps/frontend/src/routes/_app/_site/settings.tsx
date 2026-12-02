@@ -3,7 +3,7 @@ import { SettingsPopup } from '@gitroom/frontend/components/layout/settings.comp
 import { pageTitle } from '@gitroom/frontend/components/layout/page.title';
 
 export const Route = createFileRoute('/_app/_site/settings')({
-  head: pageTitle((isGeneral) => `${isGeneral ? 'Postiz' : 'Gitroom'} Settings`),
+  head: pageTitle((brandName) => `${brandName} Settings`),
   component: Page,
 });
 

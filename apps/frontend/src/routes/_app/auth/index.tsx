@@ -6,9 +6,7 @@ import { pageTitle } from '@gitroom/frontend/components/layout/page.title';
 import { getRegisterDisabled } from '@gitroom/frontend/server/app.config';
 
 export const Route = createFileRoute('/_app/auth/')({
-  head: pageTitle(
-    (isGeneral) => `${isGeneral ? 'Postiz' : 'Gitroom'} Register`
-  ),
+  head: pageTitle((brandName) => `${brandName} Register`),
   loaderDeps: ({ search }) => ({
     provider: (search as { provider?: string }).provider || '',
   }),

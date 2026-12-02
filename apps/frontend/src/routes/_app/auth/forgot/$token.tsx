@@ -3,9 +3,7 @@ import { ForgotReturn } from '@gitroom/frontend/components/auth/forgot-return';
 import { pageTitle } from '@gitroom/frontend/components/layout/page.title';
 
 export const Route = createFileRoute('/_app/auth/forgot/$token')({
-  head: pageTitle(
-    (isGeneral) => `${isGeneral ? 'Postiz' : 'Gitroom'} Forgot Password`
-  ),
+  head: pageTitle((brandName) => `${brandName} Forgot Password`),
   component: Page,
 });
 

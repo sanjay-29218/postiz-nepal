@@ -5,7 +5,7 @@ checksums:
   ea62a503dab91e0107f1c8e1557d415b:
     calendar: f113fede755b1502d0a17ad5068ba005
     webhooks: 0329bc102d3ab3c73410d126e119de12
-    webhooks_are_a_way_to_get_notified_when_something_happens_in_postiz_via_an_http_request: 4211764226f06bf96e627edb0f5f004a
+    webhooks_are_a_way_to_get_notified_when_something_happens_in_postiz_via_an_http_request: 923077153267c746fcfe2a229f967629
     name: 9368b5a047572b6051f334af5aa76819
     url: ca97457614226960d41dd18c3c29c86b
     edit: eee7f39ff90b18852afc1671f21fbaa9
@@ -41,13 +41,13 @@ checksums:
     cancel: 2e2a849c2223911717de8caa2c71bade
     connect: 8778ee245078a8be4a2ce855c8c56edc
     public_api: f02b394bb952777eb3e2432b3c78556b
-    check_n8n: 2e6e406d2c46e83f52a80ef9bd810d10
-    use_postiz_api_to_integrate_with_your_tools: ccb5f5cd99f7f087ae360f231ae07985
+    check_n8n: 06a55ab83f909c2d4a1bf57b2ea1ec11
+    use_postiz_api_to_integrate_with_your_tools: 525b74db3c41e1f99024068ec35ab278
     read_how_to_use_it_over_the_documentation: 05ac49c5bb91da62103dbbf2f69ea50f
     reveal: 3f7302cc2e097266e447b3e18f1b9ab7
     copy_key: 8f4f13acec7abf7c3aa6e680b6da99f8
     mcp: 62c2c8e6703c9e5224e98294a53e1884
-    connect_your_mcp_client_to_postiz_to_schedule_your_posts_faster: bb53d1093a6ab977f2eee0bbc7e0248c
+    connect_your_mcp_client_to_postiz_to_schedule_your_posts_faster: 6c90b839caea8a7d17f94fb83956e793
     share_with_a_client: 8e27f69c841a9dda635f34fb1b38ad99
     post: 0beafa0cd18d45690b9b07104eb2c1b8
     comments: 502237cd1044491c48494aa60967a985
@@ -151,8 +151,6 @@ checksums:
     webhooks_1: 0329bc102d3ab3c73410d126e119de12
     auto_post: e2dee9c337a4523a626829d6f169ae88
     logout_from: 7e997e00bfc49b02589c10138f5da75c
-    join_10000_entrepreneurs_who_use_postiz: 3661c56dda210e631aff634117af31cc
-    to_manage_all_your_social_media_channels: 155f69562b7a791691489f6c13f8ce50
     100_no_risk_trial: 4d8cf3bef45c64d898a678c8d2d7e32f
     pay_nothing_for_the_first_7_days: f85904a77eed00c8009f59b214e15ea1
     cancel_anytime_hassle_free: 91355fdc2e1f62fcb28b1d74ed342a90
@@ -463,12 +461,12 @@ checksums:
     post_content_directly_to_tiktok: 2612250f75c43a3128016b99569c5fff
     upload_content_to_tiktok_without_posting: 6c3943e4d796b720933b90d250bd611c
     choose_upload_without_posting_description: 16c335a4607224a061a9f251ccdecfe0
-    faq_am_i_going_to_be_charged_by_postiz: f4aad17d35bcaf45427216a432f23af3
-    faq_to_confirm_credit_card_information_postiz_will_hold: ec475e644e3b5db2550c5bc06320b1cd
-    faq_can_i_trust_postiz_gitroom: 9ee3c694bc392c339333047484d36003
-    faq_postiz_gitroom_is_proudly_open_source: 17658906aec47f1557f84c71efadee03
+    faq_am_i_going_to_be_charged_by_postiz: 52e043ab53fba79ee34d71facde426e4
+    faq_to_confirm_credit_card_information_postiz_will_hold: dc45a3071dacb16e2ca23316be7b1201
+    faq_can_i_trust_postiz_gitroom: b46eb153c4b646b0c310155c683c63fc
+    faq_postiz_gitroom_is_proudly_open_source: 3d052e8f97a17be32d402bb9333e7eb5
     faq_what_are_channels: 22bc7aebd017e487d9a5ac8946a2a08d
-    faq_postiz_gitroom_allows_you_to_schedule_posts: 287ddb6d7f14970e29aa6e2431bbe207
+    faq_postiz_gitroom_allows_you_to_schedule_posts: 205c1e659169757d010b3f33053524a7
     faq_what_are_team_members: bb369e1b85f24dbc4519ce32d71953d6
     faq_if_you_have_a_team_with_multiple_members: ed9a422bfca288261c3959d0fd49f657
     faq_what_is_ai_auto_complete: 3ffc4a069c8e35e01e952375b3c401ba
@@ -517,10 +515,6 @@ checksums:
     billing_stripe_load_failed: b578d90bcd0abe8bacc2c1e6d37ddc1a
     already_subscribed: 3694e02bcb0a41286ea6b79615e6cdbf
     ok: e2d6579a83aba07c4180c21c5fe9893d
-    billing_join_over: 6e1c237241ba00ddbb07fd603344c5c3
-    billing_entrepreneurs_count: 1e90206cb8ea01d0a1084d3af1a4cbed
-    billing_who_use: 63bdc59ef443e193eca87889e83ea07a
-    billing_postiz_grow_social: 3cf5ab166df9cb65e17b9a039ccbbbad
     billing_no_risk_trial: 6e5c60d9ddf3affa8ba8870272f9f9ab
     billing_pay_nothing_7_days: 2db15615cad39981069b65e6a0852b18
     billing_cancel_anytime: 91355fdc2e1f62fcb28b1d74ed342a90
@@ -613,7 +607,7 @@ checksums:
     select_channels: 3aab82dc90ccafe55059c32c5a33c222
     start_a_new_chat: 65b9067206fa4e4929d48ce242d879a6
     your_assistant: bd6422d1c2a2ba461e1da169b082bf7b
-    agent_welcome_message: 9f10c21792b1d1fd30415d98da67bdb8
+    agent_welcome_message: 18635b5de40d76a10da0130bdfe4ee51
     last_github_trending: 893235fc69e91abe15960108dcd77d7b
     next_predicted_github_trending: 2e718a5c1acdad0c058440d0a70a0ea6
     repository: 28c2debe822a225389ff8710934abff4
@@ -626,12 +620,12 @@ checksums:
     google: 6cc462fb53d90d404f48d5a6695c1de1
     apple: 4e2ced07ca66bd1cf0562882d019aff2
     farcaster: b09af25fcb497663e8594b9fc514b969
-    farcaster_approve_instructions: 97061425f4de396ed7fdbca1f59fe702
+    farcaster_approve_instructions: 8806fbd47d81d4aa8f8a394ad51e28c1
     farcaster_open_in_farcaster: cc32bd29fef8129fbd9a30385b163c49
     farcaster_waiting_for_approval: 2ee1cd6c0ff8d0db1a4924c08b80e498
     farcaster_signer_revoked: 0eff3e12951a952f8db78f54be25cf2d
     farcaster_signer_failed: d3274186449d73fb6ffb37b2f47bb9d4
-    farcaster_scan_instructions: 28fdf8386de75fc770b3c2585a3cf8bc
+    farcaster_scan_instructions: f3e29ccf00899be4688d3c89333f138b
     farcaster_copy_link: 3bf926fddc31ea08755160e6abce8674
     farcaster_approval_timeout: 2a434e0962661820d56dba28a88ec18d
     edit_autopost: 2cde36144cddda0acc069e6913e095f9
@@ -765,29 +759,29 @@ checksums:
     connect_your_ai_agent: 29cfdf27911e816ade81f5dc3ba948eb
     connect_agent_description: 087b814876d35ea71d2f63d54cc39788
     agent_access_unavailable: 5bd25233f21f2ebe7ea76c4591e69504
-    sign_in_no_api_key: b17680d7465d120632114d25217e0e2e
-    oauth_sign_in_hint: 92797174fbc54b56b7c81f485dc9008b
+    sign_in_no_api_key: 49227f61b3db46a1480b1dd706a8f62b
+    oauth_sign_in_hint: 122cd85c4a4f0c956c08419755a91e8d
     add_to_cursor: da1a4472a29f82361b48e26842c05a0e
     cli: 6bfaaf925aa1c902820f2059a234e467
     other_agents: e85458e10eb4bd29157a1f77568a3845
     documentation: 1563fcb5ddb5037b0709ccd3dd384a92
     read_the_api_docs: 016e8f560539f8c57727cab2b2e4fc1d
     api_key_onboarding_description: 426162950cd838b5ebd90d22151ae4b0
-    api_onboarding_description: 97cc31ad6bfe6ef3f479e72987ea69a4
+    api_onboarding_description: 220e77a1c6b9e33483b9e37be54cf194
     chat: 1171b63c16b3431dca319af1804de2a0
-    chat_onboarding_description: 9da74037342cd6adb283e8205299b986
+    chat_onboarding_description: 59a5a603e6db3e32ce6c4f4b48dfa92c
     connector: 7abb5584501ce0e3cc51ba19f0561ca8
-    connector_onboarding_description: eb8027296b46bf58475f6b4925bd6351
+    connector_onboarding_description: 48865c43c048c36cbfbf5ab9acef64da
     official_connector: cdaaab2f023cb2eaea40b666e9859442
-    connector_self_hosted_description: c966620ed2df1d6ffeaa92969aaf30a6
-    mcp_onboarding_description: 5b33036d174222d86ac50039a3a31724
-    cli_onboarding_description: b4aba065e5a8410ee2c365ee4d7aa87c
+    connector_self_hosted_description: c66afdd27f3c898ea129af6f2526bc5c
+    mcp_onboarding_description: 16bb9104b7f19622cff06a1ec6fd9241
+    cli_onboarding_description: 720138679b6f24bd15fff4707eb2131d
     agent_settings_later: c2c7971ebd99d7a7e139808bea27ebbc
     agents: f902c551bd769a3ae2f65b44305b1976
     agents_dev: 075df67a91fe82b24ee7f3a1e68dcdbb
     watch_tutorial: 7f202b82c805285109187f099d22e863
-    watch_tutorial_title: c3c0d814f10a3325a7fd52a7fb44ae38
-    watch_tutorial_description: 25dd65235d9603f6d65d62f953791722
+    watch_tutorial_title: da38a8fd27dbe79b12bff723a4293c65
+    watch_tutorial_description: 6776117db1a93f22b84d2c2e5ee0cd8e
     back: f541015a827e37cb3b1234e56bc2aa3c
     continue_skip: 82edfa21507a88b8788d33cc632d64af
     get_started: 1d5f030c4ec9c869e647ae060518b948
@@ -876,8 +870,8 @@ checksums:
     delete_selected: adad57b0659260858fbf786ef31e9612
     are_you_sure_you_want_to_delete_selected_media: 2fcf9a6ddcd40aa74d2cf914730ecc4b
     delete_post_choose_channels: 2ce4f8d5229eea533970d92cdf38dbce
-    delete_published_post_note: 52f4d37d9ec42ecf2448046bf8494946
-    delete_this_published_post_note: 36a1e54cfbff524ae93fc3ec124b7b82
+    delete_published_post_note: 20dd94bb391d2d8136e18bdbe448a47a
+    delete_this_published_post_note: d55f17766f16d208ef3d97f20375c4f1
     delete_from_one_channel: 5096cf710e8876621cf7c16d3047439e
     delete_from_channels: 9f0fb30a11d762e2975b067d8080289c
     draft_post_choose_channels: 8049f60cffa0e356743c1caf8703d4a6
@@ -900,8 +894,8 @@ checksums:
     channel_will_post_now: 0d790a1a2630f38c28ed32c288e8fb12
     update_and_reschedule: c712dbb06262f5b4602d6a86179b4425
     update_and_post_now: 57a5bfc25bda041648b25176837094ef
-    hubspot_installed: 5937d91a1e1f8093b2bf31c834ebc18d
-    hubspot_installed_description: d0044e3cca1e574871461cab9f8722c0
+    hubspot_installed: 8f01822186f9e7a767d26309b68417fc
+    hubspot_installed_description: ea51aee77877bf4700cf9ca2bd392200
     timezone: 370780b854bdbef55320f977a4fb9ddb
     automatic_timezone: bb2d180231d5caccb2507ada3bb8329e
     could_not_save_timezone: d0e1af80e2c1de9a40f748fd5198d7a5
@@ -914,7 +908,7 @@ checksums:
     trial: 4fd32760caf3bd7169935b0a6d2b5b67
     thumbnails_and_alt_text: 20fe8924ed0e3ebe39a0d1953dc24df1
     media_settings_section_description: 7a1088432c597eb418e0f42adef16b3e
-    media_settings_section_tooltip: 6028d539cd20cb33a6bdd124d821abfc
+    media_settings_section_tooltip: 09210156f25a022c4b4f2302ddc9bd5c
     youtube_thumbnail_overrides_media: 13a189563a704c46244bc3a57c677d81
     label_privacy_status: e25598b40325620e4a727d17a8747d0b
     label_description: e17686a22ffad04cc7bb70524ed4478b
@@ -927,11 +921,11 @@ checksums:
     billing_cancel_failed: 00e2666f61f4bbea8c3fbc6d622bde22
     no_analytics_to_show_for_this_channel: a19af696374d03aa7c7dc1e9968e0d71
     no_ai_credits_ask_admin: ceea67311bb15d9567ffec3c5427c91b
-    connect_link_title: 28192d3c14d0a02125889004b908e4fd
+    connect_link_title: 1a5d8b14ec252acca63380aa36756dba
     connect_link_trust: 7f3b071ea4cb489f408d4ecd86bd1b7e
-    connect_link_automate: aeca86b09f0a104ac88dcfe151a7e0d5
-    connect_link_system: 99b4c25002464ed61aae60873e6696c4
-    connect_link_redirect: 97807c4b66dbc3e379dcd17dcf555c4e
+    connect_link_automate: 41c4ce9a9144283ef1b2bbfa90c15a72
+    connect_link_system: 919c749f322753ae852e0a45fe2368cb
+    connect_link_redirect: 373a51f118575f58227eca25fd50c1e2
     connect_link_next: 92be9bc5c54ecd2d6262de3c75cde125
     connect_link_continue: 4c71b9d883d9965e16729f6ad02c73c6
     connect_link_connecting: 0627ab04701831ecbde4135e1ef9210c
@@ -942,9 +936,9 @@ checksums:
     label_made_with_ai: 2802faf2fece45bea413db4008f61bb1
     facebook_made_with_ai: ec14128e3b4ab3994911459d13af5488
     youtube_made_with_ai: c855dc83c510abfb1f773a0ee7c4d15e
-    back_to_postiz: 2c345531696b5e9868c6598c769b275b
-    not_selectable_page_not_granted_to_postiz: b316de8fbb94acdaae87f8d5f2f78a13
-    you_did_not_grant_postiz_access_to_this_page: bb465ef213e8166bc985c26577132356
+    back_to_postiz: df042a8bdb9252c4319011053258435f
+    not_selectable_page_not_granted_to_postiz: 233c60b2cb7be93c94638c8ce3c51d4d
+    you_did_not_grant_postiz_access_to_this_page: cee160eb21c3714985b88d707d5c1933
     ai_credits: ea56f3352f61c2649103e19b90b95788
     add_credits: 4f41271560c633b040c2f754b22be11b
     add_video_credits: 051c96371969fc62ddf546f0905ba112

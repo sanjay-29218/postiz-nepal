@@ -16,26 +16,32 @@ const rootRoute = getRouteApi('__root__');
 export const Route = createFileRoute('/_app')({
   head: ({ matches }) => {
     const config = rootConfig(matches as Parameters<typeof rootConfig>[0]);
+    // DataFast counts the visits of our own domain, the script is left out
+    // when FRONTEND_URL is not a valid url
+    let frontEndHost = '';
+    try {
+      frontEndHost = new URL(config?.frontEndUrl || '').hostname;
+    } catch {}
     return {
       scripts: [
-        ...(config?.datafastWebsiteId
+        ...(config?.datafastWebsiteId && frontEndHost
           ? [
               {
                 defer: true,
                 'data-website-id': config.datafastWebsiteId,
-                'data-domain': 'postiz.com',
+                'data-domain': frontEndHost,
                 src: 'https://datafa.st/js/script.js',
               },
             ]
           : []),
-        // plausible only runs on the hosted version (billing enabled) and in
+        // plausible only runs with its own site (PLAUSIBLE_DOMAIN) and in
         // production, like next-plausible did
-        ...(config?.billingEnabled && config.environment === 'production'
+        ...(config?.plausibleDomain && config.environment === 'production'
           ? [
               {
                 async: true,
                 defer: true,
-                'data-domain': config.isGeneral ? 'postiz.com' : 'gitroom.com',
+                'data-domain': config.plausibleDomain,
                 src: 'https://plausible.io/js/script.js',
               },
               {
@@ -50,9 +56,13 @@ export const Route = createFileRoute('/_app')({
 });
 
 function AppLayout() {
-  const { datafastWebsiteId, ...config } = rootRoute.useLoaderData();
+  const { datafastWebsiteId, plausibleDomain, ...config } =
+    rootRoute.useLoaderData();
   return (
-    <TranslationProvider language={config.language}>
+    <TranslationProvider
+      language={config.language}
+      brandName={config.brandName}
+    >
       <ChangeDirClient />
       <VariableContextComponent {...config}>
         <SentryComponent>
