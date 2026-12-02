@@ -170,6 +170,62 @@ describe('ModalManager', () => {
     expect(popups().length).toBe(0);
   });
 
+  it('returns the focus to the element that opened the modal', async () => {
+    const Opener: FC = () => {
+      const { openModal } = useModals();
+      return (
+        <button
+          onClick={() =>
+            openModal({
+              title: 'Focus',
+              children: <input aria-label="inside" />,
+            })
+          }
+        >
+          open
+        </button>
+      );
+    };
+    render(
+      <ModalManager>
+        <DecisionEverywhere />
+        <Capture />
+        <Opener />
+      </ModalManager>
+    );
+    const opener = screen.getByText('open');
+    opener.focus();
+    fireEvent.click(opener);
+    await waitFor(() =>
+      expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(
+        true
+      )
+    );
+    fireEvent.click(screen.getByLabelText('Close'));
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it('closes only the confirm on Escape over a focus-trapping modal', async () => {
+    renderManager();
+    open({ title: 'Settings', children: <div>settings</div> });
+    act(() => {
+      areYouSure();
+    });
+    await screen.findByRole('alertdialog');
+    escape();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(screen.getByText('settings')).toBeTruthy();
+    expect(popups().length).toBe(1);
+  });
+
+  it('still opens a modal that does not trap the focus', () => {
+    renderManager();
+    open({ trapFocus: false, size: '80%', children: <div>design</div> });
+    expect(screen.getByRole('dialog').textContent).toContain('design');
+    escape();
+    expect(popups().length).toBe(0);
+  });
+
   it('applies the size, the destructive border and hides the X', () => {
     renderManager();
     open({

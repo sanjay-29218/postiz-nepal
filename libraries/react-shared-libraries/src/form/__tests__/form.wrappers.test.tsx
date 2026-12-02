@@ -6,7 +6,15 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { Button } from '@gitroom/react/form/button';
 import { Input } from '@gitroom/react/form/input';
 import { Select } from '@gitroom/react/form/select';
+import { Checkbox } from '@gitroom/react/form/checkbox';
+import { Slider } from '@gitroom/react/form/slider';
+import { Textarea } from '@gitroom/react/form/textarea';
 import { cn } from '@gitroom/frontend/components/ui/utils';
+
+// jsdom has no PointerEvent, Base UI's checkbox and switch create one on a press
+if (!window.PointerEvent) {
+  window.PointerEvent = MouseEvent as typeof PointerEvent;
+}
 
 afterEach(cleanup);
 
@@ -16,7 +24,10 @@ const Form: FC<{
   onSubmit?: (values: Record<string, string>) => void;
 }> = ({ children, error, onSubmit = () => {} }) => {
   const form = useForm<Record<string, string>>({
-    defaultValues: { name: '', role: 'ADMIN' },
+    defaultValues: { name: '', role: 'ADMIN', notes: '' } as Record<
+      string,
+      any
+    >,
   });
   useEffect(() => {
     if (error) {
@@ -130,6 +141,86 @@ describe('Select', () => {
     fireEvent.click(screen.getByText('submit'));
     return vi.waitFor(() =>
       expect(onSubmit.mock.calls[0][0]).toMatchObject({ role: 'USER' })
+    );
+  });
+});
+
+describe('Checkbox', () => {
+  it('toggles its form value and reports the change', async () => {
+    const onSubmit = vi.fn();
+    const onChange = vi.fn();
+    render(
+      <Form onSubmit={onSubmit}>
+        <Checkbox name="active" label="Active" onChange={onChange} />
+      </Form>
+    );
+    const checkbox = screen.getByRole('checkbox');
+    expect(checkbox.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(checkbox);
+    expect(onChange).toHaveBeenCalledWith({
+      target: { name: 'active', value: true },
+    });
+    await vi.waitFor(() =>
+      expect(screen.getByRole('checkbox').getAttribute('aria-checked')).toBe(
+        'true'
+      )
+    );
+    fireEvent.click(screen.getByText('submit'));
+    await vi.waitFor(() =>
+      expect(onSubmit.mock.calls[0][0]).toMatchObject({ active: true })
+    );
+  });
+
+  it('works outside a form with disableForm', () => {
+    const onChange = vi.fn();
+    render(
+      <Form>
+        <Checkbox disableForm={true} checked={true} onChange={onChange} />
+      </Form>
+    );
+    expect(screen.getByRole('checkbox').getAttribute('aria-checked')).toBe(
+      'true'
+    );
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(onChange).toHaveBeenCalledWith({
+      target: { name: undefined, value: false },
+    });
+  });
+});
+
+describe('Slider', () => {
+  it('is a switch that flips between on and off', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<Slider value="off" onChange={onChange} />);
+    const toggle = screen.getByRole('switch');
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(toggle);
+    expect(onChange).toHaveBeenCalledWith('on');
+
+    rerender(<Slider value="on" onChange={onChange} />);
+    expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe(
+      'true'
+    );
+    fireEvent.click(screen.getByRole('switch'));
+    expect(onChange).toHaveBeenLastCalledWith('off');
+  });
+});
+
+describe('Textarea', () => {
+  it('registers in the form, shows the error and keeps its height class', async () => {
+    const onSubmit = vi.fn();
+    render(
+      <Form onSubmit={onSubmit}>
+        <Textarea label="Notes" name="notes" className="h-[300px]" />
+      </Form>
+    );
+    const textarea = screen.getByLabelText('Notes');
+    expect(textarea.tagName).toBe('TEXTAREA');
+    expect(textarea.className).toContain('h-[300px]');
+    fireEvent.change(textarea, { target: { value: 'hello' } });
+    fireEvent.click(screen.getByText('submit'));
+    await vi.waitFor(() =>
+      expect(onSubmit.mock.calls[0][0]).toMatchObject({ notes: 'hello' })
     );
   });
 });
