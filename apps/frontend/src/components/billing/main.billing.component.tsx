@@ -9,6 +9,13 @@ import ReactLoading from '@gitroom/frontend/components/layout/loading';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import clsx from 'clsx';
+import { focusRing } from '@gitroom/frontend/components/ui/utils';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from '@gitroom/frontend/components/ui/tabs';
+import { Badge } from '@gitroom/frontend/components/ui/badge';
 import { capitalize } from 'lodash';
 import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
 import { FAQComponent } from '@gitroom/frontend/components/billing/faq.component';
@@ -153,7 +160,7 @@ const BillingCycle: FC<{
 
   return (
     <div className="flex items-center gap-[16px] rounded-[12px] border border-newTableBorder bg-newBgColorInner shadow-previewShadow px-[24px] py-[20px] mobile:flex-col mobile:items-stretch mobile:p-[16px]">
-      <div className="w-[48px] h-[48px] rounded-full bg-[#612bd3]/10 text-[#612bd3] flex items-center justify-center shrink-0 mobile:hidden">
+      <div className="w-[48px] h-[48px] rounded-full bg-primary-soft text-primary-text flex items-center justify-center shrink-0 mobile:hidden">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="24"
@@ -223,10 +230,11 @@ type PlanAction = {
 };
 
 const planButton = {
-  primary: 'bg-btnPrimary text-white hover:bg-[#5023b8]',
-  simple: 'bg-btnSimple text-btnText hover:opacity-80',
-  current: 'bg-newBgLineColor text-textItemBlur',
-  danger: 'bg-red-500 text-white hover:bg-red-600',
+  primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
+  simple:
+    'border border-input bg-card text-foreground shadow-sm hover:bg-accent',
+  current: 'bg-secondary text-muted-foreground',
+  danger: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
 };
 
 const PlanCard: FC<{
@@ -247,10 +255,8 @@ const PlanCard: FC<{
   return (
     <div
       className={clsx(
-        'relative flex flex-col gap-[20px] rounded-[12px] border p-[24px] mobile:p-[20px]',
-        current
-          ? 'border-transparent bg-gradient-to-b from-seventh to-btnPrimary text-white shadow-lg shadow-purple-500/25'
-          : 'border-newTableBorder bg-newBgColorInner shadow-previewShadow'
+        'relative flex flex-col gap-5 rounded-lg border bg-card text-card-foreground p-6 mobile:p-[20px]',
+        current ? 'border-primary ring-1 ring-primary' : 'border-border'
       )}
     >
       {[
@@ -264,31 +270,24 @@ const PlanCard: FC<{
           className={clsx(
             'absolute w-[8px] h-[8px] rounded-full border pointer-events-none',
             position,
-            current
-              ? 'border-white/25 bg-white/10'
-              : 'border-newTableBorder bg-newBgColor'
+            'border-border bg-background'
           )}
         />
       ))}
       <div className="flex items-center justify-between gap-[8px] min-h-[26px]">
-        <div className="text-[18px] font-[600]">{capitalize(name)}</div>
+        <div className="text-lg font-semibold">{capitalize(name)}</div>
         {current && (
-          <div className="flex items-center gap-[6px] h-[26px] px-[10px] rounded-full bg-white/15 text-[12px] font-[600] uppercase whitespace-nowrap">
-            <span className="w-[6px] h-[6px] rounded-full bg-[#32D583]" />
+          <div className="inline-flex items-center gap-[6px] h-5 px-2 rounded-full bg-success/10 text-success text-xs font-medium whitespace-nowrap">
+            <span className="w-[6px] h-[6px] rounded-full bg-success" />
             {t('active', 'Active')}
           </div>
         )}
       </div>
       <div className="flex items-baseline gap-[6px]">
-        <div className="text-[40px] leading-[48px] font-[600] tracking-tight">
+        <div className="text-[36px] leading-[40px] font-semibold tracking-[-0.02em] tabular-nums">
           ${price}
         </div>
-        <div
-          className={clsx(
-            'text-[14px]',
-            current ? 'text-white/70' : 'text-textItemBlur'
-          )}
-        >
+        <div className={clsx('text-sm text-muted-foreground')}>
           {yearly
             ? t('billing_per_year', '/ year')
             : t('billing_per_month', '/ month')}
@@ -300,12 +299,9 @@ const PlanCard: FC<{
           onClick={action.onClick}
           disabled={disabled}
           className={clsx(
-            'h-[44px] px-[16px] rounded-[8px] text-[15px] font-[600] flex items-center justify-center transition-all',
-            current
-              ? action.variant === 'current'
-                ? 'bg-white/15 text-white'
-                : 'bg-white text-btnPrimary hover:bg-white/90'
-              : planButton[action.variant],
+            'h-10 px-5 rounded-md text-sm font-medium flex items-center justify-center transition-colors',
+            focusRing,
+            planButton[action.variant],
             disabled ? 'cursor-default' : 'cursor-pointer',
             disabled && action.variant !== 'current' && 'opacity-50'
           )}
@@ -325,27 +321,19 @@ const PlanCard: FC<{
           <div
             className={clsx(
               'absolute top-full inset-x-0 h-[28px] flex items-center justify-center text-[12px]',
-              current ? 'text-white/70' : 'text-textItemBlur'
+              'text-muted-foreground'
             )}
           >
             {note}
           </div>
         )}
       </div>
-      <div
-        className={clsx(
-          'h-[1px]',
-          current ? 'bg-white/15' : 'bg-newTableBorder'
-        )}
-      />
+      <div className={clsx('h-[1px]', 'bg-border')} />
       <div className="flex flex-col gap-[12px] text-[14px] leading-[20px]">
         {features.map((feature) => (
           <div
             key={feature.key}
-            className={clsx(
-              'flex gap-[10px]',
-              current ? 'text-white' : 'text-newTextColor/90'
-            )}
+            className={clsx('flex gap-[10px]', 'text-foreground')}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -353,10 +341,7 @@ const PlanCard: FC<{
               height="20"
               viewBox="0 0 20 20"
               fill="none"
-              className={clsx(
-                'shrink-0',
-                current ? 'text-white/75' : 'text-[#8b5cf6]'
-              )}
+              className={clsx('shrink-0', 'text-success')}
             >
               <circle
                 cx="10"
@@ -412,7 +397,7 @@ const Accept: FC<{ resolve: (res: boolean) => void }> = ({ resolve }) => {
         <Button loading={loading} onClick={apply}>
           Apply 50% discount for 3 months
         </Button>
-        <Button onClick={() => resolve(false)} className="!bg-red-800">
+        <Button onClick={() => resolve(false)} variant="destructive">
           Cancel my subscription
         </Button>
       </div>
@@ -835,43 +820,34 @@ export const MainBillingComponent: FC<{
       )}
       <div className="flex items-center gap-[16px] mobile:flex-col mobile:items-stretch">
         <div className="flex-1 flex flex-col gap-[4px]">
-          <div className="text-[20px] font-[600]">
+          <div className="text-xl font-semibold">
             {t('billing_and_subscription', 'Billing & Subscription')}
           </div>
-          <div className="text-[14px] text-textItemBlur">
+          <div className="text-sm text-muted-foreground">
             {t(
               'billing_and_subscription_description',
               'Keep track of your subscription, update your payment method and download your invoices'
             )}
           </div>
         </div>
-        <div className="flex p-[4px] border border-newTableBorder rounded-[8px] text-[14px] font-[500] select-none">
-          <div
-            onClick={() => setMonthlyOrYearly('off')}
-            className={clsx(
-              'h-[34px] px-[16px] rounded-[6px] flex items-center justify-center mobile:flex-1',
-              !yearly ? 'bg-boxFocused text-textItemFocused' : 'cursor-pointer'
-            )}
-          >
-            {t('billing_monthly', 'Monthly')}
-          </div>
-          <div
-            onClick={() => setMonthlyOrYearly('on')}
-            className={clsx(
-              'h-[34px] px-[16px] rounded-[6px] flex items-center justify-center gap-[8px] mobile:flex-1',
-              yearly ? 'bg-boxFocused text-textItemFocused' : 'cursor-pointer'
-            )}
-          >
-            {t('billing_yearly', 'Yearly')}
-            <div className="bg-[#AA0FA4] text-white text-[12px] px-[6px] rounded-[4px]">
-              {t('billing_20_percent_off', '20% Off')}
-            </div>
-          </div>
-        </div>
+        <Tabs
+          value={yearly ? 'on' : 'off'}
+          onValueChange={(value) => setMonthlyOrYearly(value)}
+        >
+          <TabsList className="mobile:w-full">
+            <TabsTrigger value="off" className="mobile:flex-1">
+              {t('billing_monthly', 'Monthly')}
+            </TabsTrigger>
+            <TabsTrigger value="on" className="mobile:flex-1">
+              {t('billing_yearly', 'Yearly')}
+              <Badge>{t('billing_20_percent_off', '20% Off')}</Badge>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
       {subscription?.cancelAt && isGeneral && (
-        <div className="flex items-center gap-[12px] rounded-[12px] border border-[#FFAC30]/30 bg-[#FFAC30]/10 px-[16px] py-[12px] text-[14px]">
-          <div className="w-[8px] h-[8px] rounded-full bg-[#FFAC30] shrink-0" />
+        <div className="flex items-center gap-[12px] rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
+          <div className="w-[8px] h-[8px] rounded-full bg-warning shrink-0" />
           <div>
             {t(
               'your_subscription_will_be_canceled_at',
@@ -936,7 +912,7 @@ export const MainBillingComponent: FC<{
       )}
       {!!subscription?.id && (
         <div className="flex items-center gap-[16px] rounded-[12px] border border-newTableBorder bg-newBgColorInner shadow-previewShadow px-[24px] py-[20px] mobile:flex-col mobile:items-stretch mobile:p-[16px]">
-          <div className="w-[48px] h-[48px] rounded-full bg-[#612bd3]/10 text-[#612bd3] flex items-center justify-center shrink-0 mobile:hidden">
+          <div className="w-[48px] h-[48px] rounded-full bg-primary-soft text-primary-text flex items-center justify-center shrink-0 mobile:hidden">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="24"
@@ -972,7 +948,7 @@ export const MainBillingComponent: FC<{
                   setClicked('CANCEL');
                   moveToCheckout('FREE')();
                 }}
-                className="h-[44px] px-[16px] rounded-[8px] border border-red-500/40 text-red-500 text-[14px] font-[500] flex items-center justify-center hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                className="h-[44px] px-[16px] rounded-md border border-destructive/40 text-destructive text-[14px] font-[500] flex items-center justify-center hover:bg-destructive/10 transition-colors disabled:opacity-50"
               >
                 {loading && clicked === 'CANCEL' ? (
                   <ReactLoading
