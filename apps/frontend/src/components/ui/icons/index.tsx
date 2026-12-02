@@ -397,6 +397,27 @@ export const CheckmarkIcon: FC<IconProps> = ({ className, ...props }) => (
   </svg>
 );
 
+// Minus Icon (indeterminate checkbox)
+export const MinusIcon: FC<IconProps> = ({ size = 16, className, ...props }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 16 16"
+    fill="none"
+    className={className}
+    {...props}
+  >
+    <path
+      d="M3.33398 7.99967H12.6673"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 // Global/Planet Icon
 export const GlobalIcon: FC<IconProps> = ({
   size = 20,
