@@ -9,7 +9,12 @@ import {
 const menuItem =
   'relative flex h-8 w-full cursor-default select-none items-center gap-2 rounded-md px-2 text-[13px] outline-none data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0';
 
-export const DropdownMenu = Menu.Root;
+// not modal, like the menus before: the page keeps scrolling and the first
+// press outside both closes the menu and reaches what it lands on
+export const DropdownMenu: FC<Menu.Root.Props> = ({
+  modal = false,
+  ...props
+}) => <Menu.Root modal={modal} {...props} />;
 export const DropdownMenuTrigger = Menu.Trigger;
 export const DropdownMenuGroup = Menu.Group;
 export const DropdownMenuSub = Menu.SubmenuRoot;

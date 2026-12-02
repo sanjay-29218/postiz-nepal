@@ -870,6 +870,8 @@ export const MultiMediaComponent: FC<{
         askClose: false,
         title: t('design_media', 'Design Media'),
         size: '80%',
+        // the Polotno editor opens its popups outside the modal
+        trapFocus: false,
         children: (close) => (
           <Polonto setMedia={changeMedia} closeModal={close} />
         ),

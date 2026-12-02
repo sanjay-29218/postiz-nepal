@@ -47,6 +47,9 @@ interface OpenModalInterface {
   id?: string;
   // renders as an alert dialog (the decision modal of areYouSure)
   alert?: boolean;
+  // false when the content opens its own popups outside the modal (like the
+  // Polotno editor), full screen modals never trap the focus
+  trapFocus?: boolean;
 }
 
 interface ModalManagerStoreInterface {
@@ -224,7 +227,9 @@ export const Component: FC<{
     <CurrentModalContext.Provider value={{ id: modal.id }}>
       <Parts.Root
         open
-        modal={modal.fullScreen ? false : 'trap-focus'}
+        modal={
+          modal.fullScreen || modal.trapFocus === false ? false : 'trap-focus'
+        }
         onOpenChange={onOpenChange}
       >
         <Parts.Portal>
