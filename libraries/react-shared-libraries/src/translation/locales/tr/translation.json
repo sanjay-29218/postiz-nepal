@@ -770,7 +770,7 @@
   "connector_onboarding_description": "En hızlı yol: {{- brandName}}'i tek tıkla ekleyin, giriş yapmanız istenecektir",
   "official_connector": "Resmi bağlayıcı",
   "connector_self_hosted_description": "Resmi bağlayıcı, kendi sunucunuzda barındırdığınız {{- brandName}} ile de çalışır. Giriş yapmanız istendiğinde \"Use self-hosted\" seçeneğini seçin ve API anahtarınızla birlikte {{url}} adresini girin.",
-  "mcp_onboarding_description": "Ajanınıza gönderi oluşturma, zamanlama ve yönetme araçları verin",
+  "mcp_onboarding_description": "Ajanınıza gönderi oluşturma, zamanlama ve yönetme için {{- brandName}} araçları verin",
   "cli_onboarding_description": "{{- brandName}} CLI ve ajanınıza bunun nasıl kullanılacağını öğreten beceriyi kurun",
   "agent_settings_later": "Daha fazla ajan ve tüm talimatlara Ayarlar > Ajanlar / Geliştirici bölümünden ulaşabilirsiniz.",
   "agents": "Ajanlar",
