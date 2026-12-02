@@ -439,14 +439,16 @@ export const DecisionModal: FC<{
 
 export const decisionModalEmitter = new EventEmitter();
 
-export const areYouSure = ({
+// resolves true or false for the two buttons, and undefined when the question
+// is dismissed (Escape or the X) without an answer
+export const askDecision = ({
   title = 'Are you sure?',
   description = 'Are you sure you want to close this modal?' as any,
   approveLabel = 'Yes',
   cancelLabel = 'No',
   destructive = false,
-} = {}): Promise<boolean> => {
-  return new Promise<boolean>((newRes) => {
+} = {}): Promise<boolean | undefined> => {
+  return new Promise<boolean | undefined>((newRes) => {
     decisionModalEmitter.emit('open', {
       title,
       description,
@@ -454,8 +456,16 @@ export const areYouSure = ({
       cancelLabel,
       destructive,
       newRes,
+      dismissed: () => newRes(undefined),
     });
   });
+};
+
+// a dismissed question counts as a "No"
+export const areYouSure = (
+  params: Parameters<typeof askDecision>[0] = {}
+): Promise<boolean> => {
+  return askDecision(params).then((value) => !!value);
 };
 
 export const DecisionEverywhere: FC = () => {
@@ -480,6 +490,7 @@ export const useDecisionModal = () => {
       cancelLabel = 'No',
       destructive = false,
       newRes = undefined as any,
+      dismissed = undefined as undefined | (() => void),
     } = {}) => {
       return new Promise<boolean>((res) => {
         modals.openModal({
@@ -488,7 +499,7 @@ export const useDecisionModal = () => {
           askClose: false,
           destructive,
           // dismissed with Escape or the X, the promise still settles
-          onClose: () => (newRes ? newRes(false) : res(false)),
+          onClose: () => (dismissed ? dismissed() : res(false)),
           children: (
             <DecisionModal
               onlyApprove={onlyApprove}

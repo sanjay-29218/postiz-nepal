@@ -11,6 +11,7 @@ import {
 } from '@testing-library/react';
 import {
   areYouSure,
+  askDecision,
   DecisionEverywhere,
   ModalManager,
   useModals,
@@ -116,6 +117,24 @@ describe('ModalManager', () => {
     await screen.findByRole('alertdialog');
     escape();
     await expect(answer!).resolves.toBe(false);
+  });
+
+  it('tells a dismissed askDecision apart from No', async () => {
+    renderManager();
+    let dismissedAnswer: Promise<boolean | undefined>;
+    act(() => {
+      dismissedAnswer = askDecision({ cancelLabel: 'No, original URLs' });
+    });
+    await screen.findByRole('alertdialog');
+    escape();
+    await expect(dismissedAnswer!).resolves.toBeUndefined();
+
+    let noAnswer: Promise<boolean | undefined>;
+    act(() => {
+      noAnswer = askDecision({ cancelLabel: 'No, original URLs' });
+    });
+    fireEvent.click(await screen.findByText('No, original URLs'));
+    await expect(noAnswer!).resolves.toBe(false);
   });
 
   it('resolves areYouSure with true on approve, with a destructive confirm', async () => {

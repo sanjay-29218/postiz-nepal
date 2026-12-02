@@ -40,7 +40,10 @@ import { useToaster } from '@gitroom/react/toaster/toaster';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
+import {
+  useModals,
+  askDecision,
+} from '@gitroom/frontend/components/layout/new-modal';
 import { capitalize, sortBy } from 'lodash';
 import { SelectCustomer } from '@gitroom/frontend/components/launches/select.customer';
 import { CopilotPopup } from '@copilotkit/react-ui';
@@ -856,16 +859,21 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
             // Automatically shortlink without asking
             shortLink = true;
           } else {
-            // ASK: Show the dialog
-            shortLink = await deleteDialog(
-              t(
+            // ASK: Show the dialog, dismissing it cancels the schedule
+            const answer = await askDecision({
+              title: t('are_you_sure', 'Are you sure?'),
+              description: t(
                 'shortlink_urls_question',
                 'Do you want to shortlink the URLs? it will let you get statistics over clicks'
               ),
-              t('yes_shortlink_it', 'Yes, shortlink it!'),
-              undefined,
-              t('no_original_urls', 'No, original URLs')
-            );
+              approveLabel: t('yes_shortlink_it', 'Yes, shortlink it!'),
+              cancelLabel: t('no_original_urls', 'No, original URLs'),
+            });
+            if (answer === undefined) {
+              setLoading(false);
+              return;
+            }
+            shortLink = answer;
           }
         }
       }
