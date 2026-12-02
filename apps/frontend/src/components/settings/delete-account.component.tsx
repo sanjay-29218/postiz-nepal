@@ -120,7 +120,7 @@ const DeleteAccountComponent: FC<{ isLink?: boolean }> = ({ isLink }) => {
       <>
         {loadingOverlay}
         <div
-          className="cursor-pointer flex items-center gap-[8px] text-red-400 hover:text-red-500 text-[14px]"
+          className="cursor-pointer flex items-center gap-[8px] text-destructive hover:text-destructive/80 text-[14px]"
           onClick={deleteAccount}
         >
           <TrashIcon size={16} />
@@ -146,11 +146,7 @@ const DeleteAccountComponent: FC<{ isLink?: boolean }> = ({ isLink }) => {
             )}
           </div>
         </div>
-        <Button
-          className="!bg-red-800"
-          loading={loading}
-          onClick={deleteAccount}
-        >
+        <Button variant="destructive" loading={loading} onClick={deleteAccount}>
           {t('delete_account', 'Delete Account')}
         </Button>
       </div>

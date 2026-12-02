@@ -95,7 +95,7 @@ export const Plugs = () => {
       </div>
       {!sortedIntegrations.length ? (
         <div className="bg-sixth border-fifth border rounded-[4px] p-[24px] flex flex-col gap-[16px] items-start">
-          <div className="text-customColor18">
+          <div className="text-muted-foreground">
             {t(
               'there_are_not_plugs_matching_your_channels',
               'There are not plugs matching your channels'
@@ -149,7 +149,7 @@ export const Plugs = () => {
                   {(integration.inBetweenSteps ||
                     integration.refreshNeeded) && (
                     <div className="absolute start-0 top-0 w-[36px] h-[36px] cursor-pointer">
-                      <div className="bg-red-500 w-[15px] h-[15px] rounded-full start-0 -top-[5px] absolute z-[200] text-[10px] flex justify-center items-center">
+                      <div className="bg-destructive text-destructive-foreground w-[15px] h-[15px] rounded-full start-0 -top-[5px] absolute z-[200] text-[10px] flex justify-center items-center">
                         !
                       </div>
                       <div className="bg-background/60 w-[36px] h-[36px] start-0 top-0 absolute rounded-full z-[199]" />
