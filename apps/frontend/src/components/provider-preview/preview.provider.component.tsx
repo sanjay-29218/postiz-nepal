@@ -144,10 +144,9 @@ export const ProviderPreviewComponent: FC<ProviderPreviewProps> = ({
   useEffect(() => {
     if (!controlRef) return;
     const resolveAdditionalSettings = (): unknown[] => {
-      const additional = (integration?.additionalSettings as
-        | string
-        | unknown[]
-        | undefined) ?? '[]';
+      const additional =
+        (integration?.additionalSettings as string | unknown[] | undefined) ??
+        '[]';
       if (Array.isArray(additional)) return additional;
       try {
         const parsed = JSON.parse(additional || '[]');
@@ -201,7 +200,7 @@ export const ProviderPreviewComponent: FC<ProviderPreviewProps> = ({
       allIntegrations: [],
       value: [],
     }),
-    [provider, integration],
+    [provider, integration]
   );
 
   if (!meta) {
@@ -222,7 +221,7 @@ export const ProviderPreviewComponent: FC<ProviderPreviewProps> = ({
       <FormProvider {...form}>
         <div className="flex flex-col text-white p-[10px]">
           {errors && errors.length > 0 && (
-            <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
+            <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
               <ul className="list-disc ps-5">
                 {errors.map((e, i) => (
                   <li key={i}>{e}</li>

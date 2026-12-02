@@ -51,7 +51,10 @@ const Meter: FC<{ breakdown: AnalyticsBreakdownItem }> = ({ breakdown }) => {
             className="flex items-center gap-[8px] text-[14px]"
           >
             <div
-              className={clsx('w-[8px] h-[8px] rounded-full shrink-0', part.color)}
+              className={clsx(
+                'w-[8px] h-[8px] rounded-full shrink-0',
+                part.color
+              )}
             />
             <div className="flex-1 truncate">{part.label}</div>
             <div className="tabular-nums" title={exact(part.total)}>
@@ -84,7 +87,7 @@ const BarList: FC<{ breakdown: AnalyticsBreakdownItem }> = ({ breakdown }) => {
           className="relative flex items-center justify-between gap-[12px] h-[32px] px-[10px] text-[14px]"
         >
           <div
-            className="absolute inset-y-0 start-0 rounded-[6px] bg-[#612bd3]/15"
+            className="absolute inset-y-0 start-0 rounded-[6px] bg-primary/15"
             style={{ width: `${Math.max((part.total / max) * 100, 2)}%` }}
           />
           <div className="relative truncate">{part.label}</div>
@@ -173,7 +176,9 @@ export const BreakdownPanels: FC<{ metrics: AnalyticsMetric[] }> = ({
       {panels.map(([label, items]) => (
         <div
           key={label}
-          className={clsx(panels.length === 1 && 'col-span-2 mobile:col-span-1')}
+          className={clsx(
+            panels.length === 1 && 'col-span-2 mobile:col-span-1'
+          )}
         >
           <BreakdownPanel label={label} items={items} />
         </div>

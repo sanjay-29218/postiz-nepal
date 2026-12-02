@@ -121,7 +121,7 @@ function RootError({ error }: ErrorComponentProps) {
     Sentry.captureException(error);
   }, [error]);
   return (
-    <div className="fixed start-0 top-0 w-full h-full flex justify-center items-center text-[14px]">
+    <div className="fixed start-0 top-0 w-full h-full flex justify-center items-center bg-background text-sm text-muted-foreground">
       Application error: a client-side exception has occurred (see the browser
       console for more information).
     </div>
@@ -130,8 +130,8 @@ function RootError({ error }: ErrorComponentProps) {
 
 function NotFound() {
   return (
-    <div className="fixed start-0 top-0 w-full h-full flex justify-center items-center text-[14px] gap-[20px]">
-      <div className="text-[24px] font-[500] pe-[20px] border-e border-current">
+    <div className="fixed start-0 top-0 w-full h-full flex justify-center items-center bg-background text-sm text-muted-foreground gap-5">
+      <div className="text-2xl font-semibold text-foreground tabular-nums pe-5 border-e border-border">
         404
       </div>
       <div>This page could not be found.</div>
