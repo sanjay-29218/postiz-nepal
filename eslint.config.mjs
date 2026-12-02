@@ -71,6 +71,16 @@ const eslintConfig = [
           ],
           paths: [
             {
+              name: '@mantine/core',
+              message:
+                'Use the components in apps/frontend/src/components/ui instead.',
+            },
+            {
+              name: '@mantine/dates',
+              message:
+                'Use Calendar from apps/frontend/src/components/ui/calendar or DatePicker instead.',
+            },
+            {
               name: 'vaul',
               message:
                 'Use Dialog from apps/frontend/src/components/ui/dialog or the BottomSheet component instead.',

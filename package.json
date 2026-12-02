@@ -62,8 +62,6 @@
     "@langchain/langgraph": "^1.2.8",
     "@langchain/openai": "^1.4.3",
     "@langchain/tavily": "^1.2.0",
-    "@mantine/core": "^5.10.5",
-    "@mantine/dates": "^5.10.5",
     "@mantine/hooks": "^5.10.5",
     "@mastra/client-js": "1.46.0",
     "@mastra/core": "^1.67.0",

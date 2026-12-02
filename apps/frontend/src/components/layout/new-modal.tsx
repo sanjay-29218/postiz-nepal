@@ -12,9 +12,20 @@ import React, {
   useMemo,
 } from 'react';
 import { Button } from '@gitroom/react/form/button';
-import { useHotkeys } from 'react-hotkeys-hook';
 import clsx from 'clsx';
 import { EventEmitter } from 'events';
+import { Dialog as BaseDialog } from '@base-ui/react/dialog';
+import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
+import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import { cn } from '@gitroom/frontend/components/ui/utils';
+import {
+  DialogCloseButton,
+  DialogFooter,
+  dialogDescription,
+  dialogOverlay,
+  dialogPopup,
+  dialogTitle,
+} from '@gitroom/frontend/components/ui/dialog';
 
 interface OpenModalInterface {
   title?: any;
@@ -35,6 +46,8 @@ interface OpenModalInterface {
   maxSize?: string | number;
   height?: string | number;
   id?: string;
+  // renders as an alert dialog (the decision modal of areYouSure)
+  alert?: boolean;
 }
 
 interface ModalManagerStoreInterface {
@@ -96,12 +109,25 @@ export const useModals = () => {
   } satisfies ModalManagerInterface;
 };
 
+// Base UI never closes a manager modal by itself, the store does: Escape
+// closes the top modal (not while typing in a field, like before), and a
+// click on the backdrop is handled by the viewport below
+const isTypingTarget = (target: EventTarget | null) => {
+  const element = target as HTMLElement | null;
+  return (
+    !!element &&
+    (['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName) ||
+      element.isContentEditable)
+  );
+};
+
 export const Component: FC<{
   closeModal: (id: string) => void;
   zIndex: number;
   isLast: boolean;
   modal: { id: string } & OpenModalInterface;
 }> = memo(({ isLast, modal, closeModal, zIndex }) => {
+  const t = useT();
   const decision = useDecisionModal();
   const closeModalFunction = useCallback(async () => {
     if (modal.askClose) {
@@ -120,148 +146,172 @@ export const Component: FC<{
       : modal.children;
   }, [modal, closeModalFunction]);
 
-  useHotkeys(
-    'Escape',
-    () => {
-      if (isLast) {
+  const onOpenChange = useCallback(
+    (open: boolean, details: BaseDialog.Root.ChangeEventDetails) => {
+      if (open) {
+        return;
+      }
+      details.cancel();
+      details.allowPropagation();
+      if (
+        details.reason === 'escape-key' &&
+        isLast &&
+        !isTypingTarget(details.event.target)
+      ) {
         closeModalFunction();
       }
     },
     [isLast, closeModalFunction]
   );
 
+  // closeOnClickOutside, closeOnEscape and classNames are part of the
+  // interface but were never applied, they are still not, so every modal
+  // behaves like before
+  const Parts = modal.alert ? BaseAlertDialog : BaseDialog;
+
   if (modal.removeLayout) {
     return (
-      <div
-        style={{ zIndex }}
-        className={clsx(
-          !modal.fullScreen
-            ? 'pb-[50px] min-w-full min-h-full'
-            : 'w-full h-full mobile:block',
-          'fixed flex left-0 top-0 bg-popup transition-all animate-fadeIn overflow-y-auto text-newTextColor',
-          !isLast && '!overflow-hidden'
-        )}
-      >
-        <div
-          className={clsx(
-            modal.fullScreen && 'flex mobile:min-h-full',
-            'relative flex-1 mobile:min-w-0'
-          )}
-        >
-          <div
+      <Parts.Root open modal={false} onOpenChange={onOpenChange}>
+        <Parts.Portal>
+          <Parts.Backdrop style={{ zIndex }} className={dialogOverlay} />
+          <Parts.Viewport
+            style={{ zIndex }}
             className={clsx(
-              modal.fullScreen
-                ? 'flex flex-1 mobile:min-w-0'
-                : 'absolute top-0 left-0 min-w-full min-h-full'
+              !modal.fullScreen
+                ? 'pb-[50px] min-w-full min-h-full'
+                : 'w-full h-full mobile:block',
+              'fixed flex left-0 top-0 overflow-y-auto text-foreground',
+              !isLast && '!overflow-hidden'
             )}
           >
             <div
               className={clsx(
-                modal.fullScreen
-                  ? 'w-full h-full flex-1 mobile:min-w-0 mobile:h-auto'
-                  : 'mx-auto py-[48px] mobile:max-w-[100vw] mobile:py-[16px]'
+                modal.fullScreen && 'flex mobile:min-h-full',
+                'relative flex-1 mobile:min-w-0'
               )}
-              {...(modal.size && { style: { width: modal.size } })}
             >
-              {typeof modal.children === 'function'
-                ? modal.children(closeModalFunction)
-                : modal.children}
+              <div
+                className={clsx(
+                  modal.fullScreen
+                    ? 'flex flex-1 mobile:min-w-0'
+                    : 'absolute top-0 left-0 min-w-full min-h-full'
+                )}
+              >
+                <Parts.Popup
+                  className={clsx(
+                    'outline-none',
+                    modal.fullScreen
+                      ? 'w-full h-full flex-1 mobile:min-w-0 mobile:h-auto'
+                      : 'mx-auto py-[48px] mobile:max-w-[100vw] mobile:py-[16px]'
+                  )}
+                  {...(modal.size && { style: { width: modal.size } })}
+                >
+                  {typeof modal.children === 'function'
+                    ? modal.children(closeModalFunction)
+                    : modal.children}
+                </Parts.Popup>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
+          </Parts.Viewport>
+        </Parts.Portal>
+      </Parts.Root>
     );
   }
 
+  const withCloseButton =
+    typeof modal.withCloseButton === 'undefined' || modal.withCloseButton;
+
   return (
     <CurrentModalContext.Provider value={{ id: modal.id }}>
-      <div
-        onClick={closeModalFunction}
-        style={{ zIndex }}
-        className={clsx(
-          'fixed flex left-0 top-0 min-w-full min-h-full bg-popup transition-all animate-fadeIn overflow-y-auto text-newTextColor',
-          !modal.fullScreen && 'pb-[50px]'
-        )}
+      <Parts.Root
+        open
+        modal={modal.fullScreen ? false : 'trap-focus'}
+        onOpenChange={onOpenChange}
       >
-        <div className="relative flex-1">
-          <div
-            style={
-              modal.top
-                ? { paddingTop: modal.top, paddingBottom: modal.top }
-                : {}
-            }
+        <Parts.Portal>
+          <Parts.Backdrop style={{ zIndex }} className={dialogOverlay} />
+          <Parts.Viewport
+            onClick={closeModalFunction}
+            style={{ zIndex }}
             className={clsx(
-              'absolute min-w-full mobile:w-full',
-              !modal.fullScreen
-                ? modal.top
-                  ? ''
-                  : 'min-h-full pt-[100px] pb-[100px] mobile:pt-[24px] mobile:pb-[24px] mobile:px-[8px]'
-                : 'h-screen mobile:h-dvh',
-              modal.size && modal.height
-                ? 'flex justify-center items-center'
-                : 'top-0 left-0'
+              'fixed flex left-0 top-0 min-w-full min-h-full overflow-y-auto text-foreground',
+              !modal.fullScreen && 'pb-[50px]'
             )}
           >
-            <div
-              className={clsx(
-                !modal.removeLayout &&
-                  'gap-[40px] p-[32px] mobile:gap-[24px] mobile:p-[16px]',
-                'bg-newBgColorInner mx-auto flex flex-col w-fit rounded-[24px] mobile:rounded-[16px] relative mobile:!max-w-full',
-                modal.destructive && 'border-2 border-red-700',
-                modal.size ? '' : 'min-w-[600px] mobile:min-w-0 mobile:w-full',
-                modal.fullScreen && 'h-full'
-              )}
-              {...((!!modal.size || !!modal.height || !!modal.maxSize) && {
-                style: {
-                  ...(modal.size ? { width: modal.size } : {}),
-                  ...(modal.height ? { height: modal.height } : {}),
-                  ...(modal.maxSize ? { maxWidth: modal.maxSize } : {}),
-                },
-              })}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center">
-                <div className="text-[24px] mobile:text-[20px] mobile:pe-[28px] font-[600] flex-1">
-                  {modal.title}
-                </div>
-                {typeof modal.withCloseButton === 'undefined' ||
-                modal.withCloseButton ? (
-                  <div className="cursor-pointer">
-                    <button
-                      className="outline-none absolute end-[20px] top-[20px] mobile:end-[12px] mobile:top-[12px] mantine-UnstyledButton-root mantine-ActionIcon-root hover:bg-tableBorder cursor-pointer mantine-Modal-close mantine-1dcetaa"
-                      type="button"
-                      onClick={closeModalFunction}
-                    >
-                      <svg
-                        viewBox="0 0 15 15"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                      >
-                        <path
-                          d="M11.7816 4.03157C12.0062 3.80702 12.0062 3.44295 11.7816 3.2184C11.5571 2.99385 11.193 2.99385 10.9685 3.2184L7.50005 6.68682L4.03164 3.2184C3.80708 2.99385 3.44301 2.99385 3.21846 3.2184C2.99391 3.44295 2.99391 3.80702 3.21846 4.03157L6.68688 7.49999L3.21846 10.9684C2.99391 11.193 2.99391 11.557 3.21846 11.7816C3.44301 12.0061 3.80708 12.0061 4.03164 11.7816L7.50005 8.31316L10.9685 11.7816C11.193 12.0061 11.5571 12.0061 11.7816 11.7816C12.0062 11.557 12.0062 11.193 11.7816 10.9684L8.31322 7.49999L11.7816 4.03157Z"
-                          fill="currentColor"
-                          fillRule="evenodd"
-                          clipRule="evenodd"
-                        ></path>
-                      </svg>
-                    </button>
-                  </div>
-                ) : null}
-              </div>
+            <div className="relative flex-1">
               <div
+                style={
+                  modal.top
+                    ? { paddingTop: modal.top, paddingBottom: modal.top }
+                    : {}
+                }
                 className={clsx(
-                  'whitespace-pre-line',
-                  !!modal.height && !!modal.size && 'flex flex-1 flex-col'
+                  'absolute min-w-full mobile:w-full',
+                  !modal.fullScreen
+                    ? modal.top
+                      ? ''
+                      : 'min-h-full pt-[100px] pb-[100px] mobile:pt-[24px] mobile:pb-[24px] mobile:px-[8px]'
+                    : 'h-screen mobile:h-dvh',
+                  modal.size && modal.height
+                    ? 'flex justify-center items-center'
+                    : 'top-0 left-0'
                 )}
               >
-                {RenderComponent}
+                <Parts.Popup
+                  className={cn(
+                    dialogPopup,
+                    'mx-auto w-fit mobile:!max-w-full',
+                    modal.alert && 'max-w-[420px]',
+                    modal.destructive && 'border-destructive',
+                    modal.size
+                      ? ''
+                      : modal.alert
+                      ? 'min-w-[360px] mobile:min-w-0 mobile:w-full'
+                      : 'min-w-[600px] mobile:min-w-0 mobile:w-full',
+                    modal.fullScreen && 'h-full'
+                  )}
+                  {...((!!modal.size || !!modal.height || !!modal.maxSize) && {
+                    style: {
+                      ...(modal.size ? { width: modal.size } : {}),
+                      ...(modal.height ? { height: modal.height } : {}),
+                      ...(modal.maxSize ? { maxWidth: modal.maxSize } : {}),
+                    },
+                  })}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {(!!modal.title || withCloseButton) && (
+                    <div className="flex items-center">
+                      <Parts.Title
+                        className={clsx(
+                          dialogTitle,
+                          'flex-1',
+                          withCloseButton && 'pe-8'
+                        )}
+                      >
+                        {modal.title}
+                      </Parts.Title>
+                      {withCloseButton && (
+                        <DialogCloseButton
+                          aria-label={t('close', 'Close')}
+                          onClick={closeModalFunction}
+                        />
+                      )}
+                    </div>
+                  )}
+                  <div
+                    className={clsx(
+                      'whitespace-pre-line',
+                      !!modal.height && !!modal.size && 'flex flex-1 flex-col'
+                    )}
+                  >
+                    {RenderComponent}
+                  </div>
+                </Parts.Popup>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
+          </Parts.Viewport>
+        </Parts.Portal>
+      </Parts.Root>
     </CurrentModalContext.Provider>
   );
 });
@@ -358,20 +408,14 @@ export const DecisionModal: FC<{
 }) => {
   const { closeCurrent } = useModals();
   return (
-    <div className="flex flex-col">
-      <div className="max-w-[600px]">{description}</div>
-      <div className="flex gap-[12px] mt-[16px]">
-        <Button
-          className={destructive ? '!bg-red-800' : undefined}
-          onClick={() => {
-            resolution(true);
-            closeCurrent();
-          }}
-        >
-          {approveLabel}
-        </Button>
+    <div className="flex flex-col gap-4">
+      <div className={clsx(dialogDescription, 'max-w-[600px]')}>
+        {description}
+      </div>
+      <DialogFooter>
         {!onlyApprove && (
           <Button
+            variant="outline"
             onClick={() => {
               resolution(false);
               closeCurrent();
@@ -380,7 +424,16 @@ export const DecisionModal: FC<{
             {cancelLabel}
           </Button>
         )}
-      </div>
+        <Button
+          variant={destructive ? 'destructive' : 'default'}
+          onClick={() => {
+            resolution(true);
+            closeCurrent();
+          }}
+        >
+          {approveLabel}
+        </Button>
+      </DialogFooter>
     </div>
   );
 };
@@ -410,6 +463,9 @@ export const DecisionEverywhere: FC = () => {
   const decision = useDecisionModal();
   useEffect(() => {
     decisionModalEmitter.on('open', decision.open);
+    return () => {
+      decisionModalEmitter.off('open', decision.open);
+    };
   }, []);
   return null;
 };
@@ -429,9 +485,11 @@ export const useDecisionModal = () => {
       return new Promise<boolean>((res) => {
         modals.openModal({
           title,
+          alert: true,
           askClose: false,
           destructive,
-          onClose: () => res(false),
+          // dismissed with Escape or the X, the promise still settles
+          onClose: () => (newRes ? newRes(false) : res(false)),
           children: (
             <DecisionModal
               onlyApprove={onlyApprove}
