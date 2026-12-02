@@ -163,11 +163,11 @@ export function RegisterAfter({
       <form className="flex-1 flex" onSubmit={form.handleSubmit(onSubmit)}>
         <div className="flex flex-col flex-1">
           <div>
-            <h1 className="text-[40px] font-[500] -tracking-[0.8px] text-start cursor-pointer">
+            <h1 className="text-2xl font-semibold tracking-[-0.01em] text-start">
               {t('sign_up', 'Sign Up')}
             </h1>
           </div>
-          <div className="text-[14px] mt-[32px] mb-[12px]">
+          <div className="text-sm text-muted-foreground mt-6 mb-3">
             {t('continue_with', 'Continue With')}
           </div>
           <div className="flex flex-col text-[14px]">
@@ -187,20 +187,18 @@ export function RegisterAfter({
                 </div>
               ))}
             {!isAfterProvider && (
-              <div className="h-[20px] mb-[24px] mt-[24px] relative">
-                <div className="absolute w-full h-[1px] bg-fifth top-[50%] -translate-y-[50%]" />
-                <div
-                  className={`absolute z-[1] justify-center items-center w-full start-0 -top-[4px] flex`}
-                >
-                  <div className="px-[16px]">{t('or', 'or')}</div>
-                </div>
+              <div className="my-6 flex items-center gap-4 text-xs text-muted-foreground">
+                <div className="h-px flex-1 bg-border" />
+                {t('or', 'or')}
+                <div className="h-px flex-1 bg-border" />
               </div>
             )}
             <div className="flex flex-col gap-[12px]">
-              <div className="text-textColor">
+              <div>
                 {!isAfterProvider && (
                   <>
                     <Input
+                      className="h-10"
                       label="Email"
                       translationKey="label_email"
                       {...form.register('email')}
@@ -208,6 +206,7 @@ export function RegisterAfter({
                       placeholder={t('email_address', 'Email Address')}
                     />
                     <Input
+                      className="h-10"
                       label="Password"
                       translationKey="label_password"
                       {...form.register('password')}
@@ -218,6 +217,7 @@ export function RegisterAfter({
                   </>
                 )}
                 <Input
+                  className="h-10"
                   label="Company"
                   translationKey="label_company"
                   {...form.register('company')}
@@ -236,7 +236,7 @@ export function RegisterAfter({
                   {!!termsUrl && (
                     <a
                       href={termsUrl}
-                      className="underline hover:font-bold"
+                      className="text-primary-text underline-offset-4 hover:underline"
                       rel="nofollow"
                     >
                       {t('terms_of_service', 'Terms of Service')}
@@ -249,7 +249,7 @@ export function RegisterAfter({
                     <a
                       href={privacyUrl}
                       rel="nofollow"
-                      className="underline hover:font-bold"
+                      className="text-primary-text underline-offset-4 hover:underline"
                     >
                       {t('privacy_policy', 'Privacy Policy')}
                     </a>
@@ -261,18 +261,19 @@ export function RegisterAfter({
                 <div className="w-full flex">
                   <Button
                     type="submit"
-                    className="flex-1 rounded-[10px] !h-[52px]"
+                    size="lg"
+                    className="flex-1"
                     loading={loading}
                   >
                     {t('create_account', 'Create Account')}
                   </Button>
                 </div>
-                <p className="mt-4 text-sm">
+                <p className="mt-4 text-sm text-muted-foreground">
                   {t('already_have_an_account', 'Already Have An Account?')}
                   &nbsp;
                   <Link
                     href="/auth/login"
-                    className="underline  cursor-pointer"
+                    className="text-primary-text font-medium underline-offset-4 hover:underline cursor-pointer"
                   >
                     {t('sign_in', 'Sign In')}
                   </Link>
