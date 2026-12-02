@@ -3,7 +3,7 @@ import { AdminErrorsComponent } from '@gitroom/frontend/components/admin/admin-e
 import { pageTitle } from '@gitroom/frontend/components/layout/page.title';
 
 export const Route = createFileRoute('/_app/_site/admin/errors')({
-  head: pageTitle((isGeneral) => `${isGeneral ? 'Postiz' : 'Gitroom'} Admin Errors`),
+  head: pageTitle((brandName) => `${brandName} Admin Errors`),
   component: Page,
 });
 

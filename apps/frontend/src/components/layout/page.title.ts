@@ -8,17 +8,19 @@ export const rootConfig = (matches: HeadMatches) =>
     | AppConfig
     | undefined;
 
-// Builds a route `head` with the page title, the brand depends on IS_GENERAL
-// which the root route loads from the server
+// Builds a route `head` with the page title, the brand name comes from the
+// environment which the root route loads from the server
 export const pageTitle =
-  (title: string | ((isGeneral: boolean) => string), description?: string) =>
+  (title: string | ((brandName: string) => string), description?: string) =>
   ({ matches }: { matches: HeadMatches }) => {
     const config = rootConfig(matches);
     return {
       meta: [
         {
           title:
-            typeof title === 'string' ? title : title(!!config?.isGeneral),
+            typeof title === 'string'
+              ? title
+              : title(config?.brandName || 'Your Brand'),
         },
         ...(description ? [{ name: 'description', content: description }] : []),
       ],

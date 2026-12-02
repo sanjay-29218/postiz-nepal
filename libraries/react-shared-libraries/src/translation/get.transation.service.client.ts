@@ -20,20 +20,31 @@ export function useTranslationSettings() {
 // server render gets its own instance in the request language (the shared one
 // is never switched, requests in different languages don't leak into each
 // other). The browser keeps the shared instance.
+// The brand name is a default variable of every translation, the texts use it
+// unescaped ({{- brandName}}) because React already escapes them (it comes
+// from the environment of this instance, also where a text is rendered as html).
 export function TranslationProvider({
   language,
+  brandName,
   children,
 }: {
   language: string;
+  brandName: string;
   children: ReactNode;
 }) {
-  const i18n = useMemo(
-    () =>
-      typeof window === 'undefined'
-        ? i18next.cloneInstance({ lng: language, initAsync: false })
-        : i18next,
-    [language]
-  );
+  const i18n = useMemo(() => {
+    const defaultVariables = { brandName };
+    if (typeof window === 'undefined') {
+      return i18next.cloneInstance({
+        lng: language,
+        initAsync: false,
+        interpolation: { ...i18next.options.interpolation, defaultVariables },
+      });
+    }
+    // i18next reads its options on every t() call, the browser has one brand
+    i18next.options.interpolation!.defaultVariables = defaultVariables;
+    return i18next;
+  }, [language, brandName]);
 
   return createElement(I18nextProvider, { i18n }, children);
 }

@@ -3,7 +3,7 @@ import { AdminStatsComponent } from '@gitroom/frontend/components/admin/admin-st
 import { pageTitle } from '@gitroom/frontend/components/layout/page.title';
 
 export const Route = createFileRoute('/_app/_site/admin/stats')({
-  head: pageTitle((isGeneral) => `${isGeneral ? 'Postiz' : 'Gitroom'} Admin Stats`),
+  head: pageTitle((brandName) => `${brandName} Admin Stats`),
   component: Page,
 });
 
