@@ -13,7 +13,7 @@ import { pageTitle } from '@gitroom/frontend/components/layout/page.title';
 import { getPublicPost } from '@gitroom/frontend/server/app.config';
 
 export const Route = createFileRoute('/_app/_preview/p/$id')({
-  head: pageTitle((isGeneral) => `${isGeneral ? 'Postiz' : 'Gitroom'} Preview`),
+  head: pageTitle((brandName) => `${brandName} Preview`),
   loader: ({ params }) => getPublicPost({ data: params.id }),
   component: Page,
 });

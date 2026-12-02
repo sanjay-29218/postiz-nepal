@@ -3,7 +3,7 @@ import { PlatformAnalytics } from '@gitroom/frontend/components/platform-analyti
 import { pageTitle } from '@gitroom/frontend/components/layout/page.title';
 
 export const Route = createFileRoute('/_app/_site/analytics')({
-  head: pageTitle((isGeneral) => `${isGeneral ? 'Postiz' : 'Gitroom'} Analytics`),
+  head: pageTitle((brandName) => `${brandName} Analytics`),
   component: Page,
 });
 

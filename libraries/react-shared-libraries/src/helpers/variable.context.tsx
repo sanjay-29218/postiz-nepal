@@ -34,6 +34,18 @@ interface VariableContextInterface {
   googleAdsId?: string;
   googleAdsTrialTracking?: string;
   recaptchaSiteKey?: string;
+  brandName: string;
+  brandShortName: string;
+  brandDescription: string;
+  brandLogoUrl: string;
+  brandLogoTextUrl: string;
+  brandFaviconUrl: string;
+  brandOgImageUrl: string;
+  supportEmail: string;
+  docsUrl: string;
+  termsUrl: string;
+  privacyUrl: string;
+  sourceCodeUrl: string;
 }
 const VariableContext = createContext({
   stripeClient: '',
@@ -67,6 +79,18 @@ const VariableContext = createContext({
   sentryDsn: '',
   extensionId: '',
   recaptchaSiteKey: '',
+  brandName: 'Your Brand',
+  brandShortName: 'Your Brand',
+  brandDescription: '',
+  brandLogoUrl: '',
+  brandLogoTextUrl: '',
+  brandFaviconUrl: '/favicon.ico',
+  brandOgImageUrl: '',
+  supportEmail: '',
+  docsUrl: '',
+  termsUrl: '',
+  privacyUrl: '',
+  sourceCodeUrl: '',
 } as VariableContextInterface);
 export const VariableContextComponent: FC<
   VariableContextInterface & {
