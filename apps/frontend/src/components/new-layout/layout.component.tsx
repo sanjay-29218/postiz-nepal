@@ -176,8 +176,6 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           </div>
                           <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
                           <LanguageComponent />
-                          <div className="contents mobile:hidden">
-                          </div>
                           <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
                           <div className="contents mobile:hidden">
                             <AttachToFeedbackIcon />

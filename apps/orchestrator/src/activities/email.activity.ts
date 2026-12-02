@@ -19,8 +19,8 @@ export class EmailActivity {
 
   @ActivityMethod()
   async sendEmailAsync(to: string, subject: string, html: string, sendTo: 'top' | 'bottom', replyTo?: string) {
-    // the digest workflow (it can't change) prefixes its subject with
-    // "[Postiz]", it gets the brand name here
+    // digestEmailWorkflow (digest.email.workflow.ts, it can't change)
+    // prefixes its subject with "[Postiz]", it gets the brand name here
     const brandedSubject = subject.replace(
       /^\[Postiz\]/,
       `[${getBrand().shortName}]`

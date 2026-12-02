@@ -83,7 +83,7 @@ const VariableContext = createContext({
   recaptchaSiteKey: '',
   brandName: 'Your Brand',
   brandShortName: 'Your Brand',
-  brandDescription: '',
+  brandDescription: 'Schedule and publish your social media posts',
   brandLogoUrl: '',
   brandLogoTextUrl: '',
   brandFaviconUrl: '/favicon.ico',

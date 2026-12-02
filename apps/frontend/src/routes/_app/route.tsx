@@ -18,7 +18,7 @@ export const Route = createFileRoute('/_app')({
     const config = rootConfig(matches as Parameters<typeof rootConfig>[0]);
     return {
       scripts: [
-        ...(config?.datafastWebsiteId
+        ...(config?.datafastWebsiteId && URL.canParse(config.frontEndUrl)
           ? [
               {
                 defer: true,

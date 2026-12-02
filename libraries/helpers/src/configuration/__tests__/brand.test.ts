@@ -1,19 +1,25 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getBrand } from '@gitroom/helpers/configuration/brand';
 
-const keys = [
-  'BRAND_NAME',
-  'BRAND_SHORT_NAME',
-  'BRAND_FAVICON_URL',
+const urls = [
+  'SUPPORT_EMAIL',
   'DOCS_URL',
+  'TERMS_URL',
+  'PRIVACY_URL',
   'SOURCE_CODE_URL',
 ];
 
 describe('getBrand', () => {
-  afterEach(() => {
-    for (const key of keys) {
-      delete process.env[key];
+  const env = { ...process.env };
+  beforeEach(() => {
+    for (const key of Object.keys(process.env)) {
+      if (key.startsWith('BRAND_') || urls.includes(key)) {
+        delete process.env[key];
+      }
     }
+  });
+  afterEach(() => {
+    process.env = { ...env };
   });
 
   it('uses the placeholder brand when nothing is set', () => {

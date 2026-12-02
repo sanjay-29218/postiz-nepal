@@ -35,7 +35,7 @@ export const Logo = () => {
       {brandLogoUrl ? (
         <img
           src={brandLogoUrl}
-          alt={brandName}
+          alt=""
           className="w-full h-full object-contain"
         />
       ) : (
