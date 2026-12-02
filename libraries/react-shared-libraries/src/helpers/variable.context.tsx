@@ -29,6 +29,10 @@ interface VariableContextInterface {
   language: string;
   dub: boolean;
   dubReferDomain: string;
+  mcpClaudeDirectoryUrl: string;
+  mcpChatgptDirectoryUrl: string;
+  mcpCursorDirectoryUrl: string;
+  mcpGrokDirectoryUrl: string;
   mediaProcessing: boolean;
   sentryDsn: string;
   extensionId: string;
@@ -77,6 +81,10 @@ const VariableContext = createContext({
   language: '',
   dub: false,
   dubReferDomain: '',
+  mcpClaudeDirectoryUrl: '',
+  mcpChatgptDirectoryUrl: '',
+  mcpCursorDirectoryUrl: '',
+  mcpGrokDirectoryUrl: '',
   mediaProcessing: false,
   sentryDsn: '',
   extensionId: '',

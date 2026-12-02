@@ -25,7 +25,7 @@ import {
   McpAuth,
   McpClient,
   mcpClients,
-  mcpConnectorUrls,
+  useMcpConnectorUrls,
 } from '@gitroom/frontend/components/public-api/public.component';
 import { McpClientIcon } from '@gitroom/frontend/components/public-api/mcp.client.icons';
 
@@ -303,6 +303,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
   const mcpBase = mcpUrl || backendUrl;
   const apiKey = user?.publicApi || '';
   const available = !!apiKey && !!user?.tier?.public_api;
+  const connectorUrls = useMcpConnectorUrls();
   // the official connectors work for self-hosted installs too
   const officialConnectors = billingEnabled || isSelfHosted;
 
@@ -320,24 +321,26 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
         );
 
   const connector =
-    agent === 'Claude' && officialConnectors
+    agent === 'Claude' && officialConnectors && !!connectorUrls.Claude
       ? {
-          href: mcpConnectorUrls.Claude,
+          href: connectorUrls.Claude,
           label: t('add_to_claude', 'Add to Claude'),
         }
-      : agent === 'ChatGPT' && officialConnectors
+      : agent === 'ChatGPT' && officialConnectors && !!connectorUrls.ChatGPT
       ? {
-          href: mcpConnectorUrls.ChatGPT,
+          href: connectorUrls.ChatGPT,
           label: t('add_to_chatgpt', 'Add to ChatGPT'),
         }
-      : agent === 'Cursor' && officialConnectors
+      : agent === 'Cursor' && officialConnectors && !!connectorUrls.Cursor
       ? {
-          href: mcpConnectorUrls.Cursor,
+          href: connectorUrls.Cursor,
           label: t('add_to_cursor', 'Add to Cursor'),
         }
-      : agent === 'Grok Bot' && officialConnectors
+      : agent === 'Grok Bot' &&
+        officialConnectors &&
+        !!connectorUrls['Grok Bot']
       ? {
-          href: mcpConnectorUrls['Grok Bot'],
+          href: connectorUrls['Grok Bot'],
           label: t('add_to_grok_bot', 'Add to Grok Bot'),
         }
       : null;
@@ -401,14 +404,14 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
           </div>
         </div>
         {!!docsUrl && (
-            <a
-              className="cursor-pointer px-[24px] h-[44px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[14px] font-[600] flex items-center gap-[8px] shrink-0"
-              href={`${docsUrl}/public-api/introduction`}
-              target="_blank"
-            >
-              <McpClientIcon client={apiTab} size={18} />
-              {t('read_the_api_docs', 'Read the API docs')}
-            </a>
+          <a
+            className="cursor-pointer px-[24px] h-[44px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[14px] font-[600] flex items-center gap-[8px] shrink-0"
+            href={`${docsUrl}/public-api/introduction`}
+            target="_blank"
+          >
+            <McpClientIcon client={apiTab} size={18} />
+            {t('read_the_api_docs', 'Read the API docs')}
+          </a>
         )}
       </div>
       <div className="bg-newBgColorInnerInner rounded-[12px] border border-newBorder overflow-hidden">
