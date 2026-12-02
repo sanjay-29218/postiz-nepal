@@ -1,10 +1,11 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router';
-import { TestimonialComponent } from '@gitroom/frontend/components/auth/testimonial.component';
 import { AttributionComponent } from '@gitroom/frontend/components/auth/attribution.component';
 import { LogoTextComponent } from '@gitroom/frontend/components/ui/logo-text.component';
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
 import { Toaster } from '@gitroom/react/toaster/toaster';
 import { dynamic } from '@gitroom/frontend/components/helpers/dynamic';
+import { useVariables } from '@gitroom/react/helpers/variable.context';
+import { BrandFooter } from '@gitroom/frontend/components/layout/brand.footer.component';
 const ReturnUrlComponent = dynamic(
   () => import('@gitroom/frontend/components/auth/return.url.component')
 );
@@ -14,6 +15,7 @@ export const Route = createFileRoute('/_app/auth')({
 });
 
 function AuthLayout() {
+  const { brandName, brandDescription } = useVariables();
   return (
     <MantineWrapper>
       <Toaster />
@@ -22,21 +24,20 @@ function AuthLayout() {
         <ReturnUrlComponent />
         <AttributionComponent />
         <div className="flex flex-col py-[40px] px-[20px] flex-1 lg:w-[600px] lg:flex-none rounded-[12px] text-white p-[12px] bg-[#1A1919]">
-          <div className="w-full max-w-[440px] mx-auto justify-center gap-[20px] h-full flex flex-col text-white">
+          <div className="w-full max-w-[440px] mx-auto justify-center gap-[20px] flex-1 flex flex-col text-white">
             <LogoTextComponent />
             <div className="flex">
               <Outlet />
             </div>
           </div>
+          <BrandFooter className="w-full max-w-[440px] mx-auto mt-[24px] justify-center" />
         </div>
         <div className="text-[36px] flex-1 pt-[88px] hidden lg:flex flex-col items-center">
-          <div className="text-center">
-            Over <span className="text-[42px] text-[#FC69FF]">20,000+</span>{' '}
-            Entrepreneurs use
+          <div className="text-center max-w-[560px]">
+            <span className="text-[42px] text-brandAccent">{brandName}</span>
             <br />
-            Postiz To Grow Their Social Presence
+            {brandDescription}
           </div>
-          <TestimonialComponent />
         </div>
       </div>
     </MantineWrapper>

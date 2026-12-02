@@ -53,6 +53,8 @@ export const getAppConfig = createServerFn({ method: 'GET' }).handler(
         !!process.env.RUNPOD_API_KEY &&
         !!process.env.RUNPOD_ENDPOINT_ID,
       datafastWebsiteId: process.env.DATAFAST_WEBSITE_ID || '',
+      plausibleDomain: process.env.PLAUSIBLE_DOMAIN || '',
+      dubReferDomain: process.env.DUB_REFER_DOMAIN || '',
       brandName: brand.name,
       brandShortName: brand.shortName,
       brandDescription: brand.description,

@@ -19,6 +19,7 @@ import { useSWRConfig } from 'swr';
 import clsx from 'clsx';
 import { TeamsComponent } from '@gitroom/frontend/components/settings/teams.component';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
+import { BrandFooter } from '@gitroom/frontend/components/layout/brand.footer.component';
 import { LogoutComponent } from '@gitroom/frontend/components/layout/logout.component';
 import { useSearchParams } from '@gitroom/helpers/utils/navigation';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
@@ -155,6 +156,7 @@ export const SettingsPopup: FC<{
               <LogoutComponent />
             </div>
           )}
+          <BrandFooter className="mt-[16px] mobile:hidden" />
         </div>
       </div>
       <div className="bg-newBgColorInner flex-1 min-w-0 flex-col flex p-[20px] mobile:p-[12px] gap-[12px]">

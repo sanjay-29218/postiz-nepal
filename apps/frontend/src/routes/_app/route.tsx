@@ -23,19 +23,19 @@ export const Route = createFileRoute('/_app')({
               {
                 defer: true,
                 'data-website-id': config.datafastWebsiteId,
-                'data-domain': 'postiz.com',
+                'data-domain': new URL(config.frontEndUrl).hostname,
                 src: 'https://datafa.st/js/script.js',
               },
             ]
           : []),
-        // plausible only runs on the hosted version (billing enabled) and in
+        // plausible only runs with its own site (PLAUSIBLE_DOMAIN) and in
         // production, like next-plausible did
-        ...(config?.billingEnabled && config.environment === 'production'
+        ...(config?.plausibleDomain && config.environment === 'production'
           ? [
               {
                 async: true,
                 defer: true,
-                'data-domain': config.isGeneral ? 'postiz.com' : 'gitroom.com',
+                'data-domain': config.plausibleDomain,
                 src: 'https://plausible.io/js/script.js',
               },
               {
@@ -50,9 +50,13 @@ export const Route = createFileRoute('/_app')({
 });
 
 function AppLayout() {
-  const { datafastWebsiteId, ...config } = rootRoute.useLoaderData();
+  const { datafastWebsiteId, plausibleDomain, ...config } =
+    rootRoute.useLoaderData();
   return (
-    <TranslationProvider language={config.language}>
+    <TranslationProvider
+      language={config.language}
+      brandName={config.brandName}
+    >
       <ChangeDirClient />
       <VariableContextComponent {...config}>
         <SentryComponent>

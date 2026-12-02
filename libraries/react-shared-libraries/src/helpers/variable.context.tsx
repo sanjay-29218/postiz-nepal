@@ -28,6 +28,7 @@ interface VariableContextInterface {
   disableXAnalytics: boolean;
   language: string;
   dub: boolean;
+  dubReferDomain: string;
   mediaProcessing: boolean;
   sentryDsn: string;
   extensionId: string;
@@ -75,6 +76,7 @@ const VariableContext = createContext({
   disableXAnalytics: false,
   language: '',
   dub: false,
+  dubReferDomain: '',
   mediaProcessing: false,
   sentryDsn: '',
   extensionId: '',
