@@ -162,7 +162,7 @@ const OnboardingStep1: FC<{ onNext: () => void; onSkip: () => void }> = ({
         <div className="text-[24px] font-semibold">
           {t('connect_your_channels', 'Connect Your Channels')}
         </div>
-        <div className="text-[14px] text-customColor18">
+        <div className="text-[14px] text-muted-foreground">
           {t(
             'connect_social_media_to_start',
             'Connect your social media accounts to start scheduling posts'
@@ -181,7 +181,7 @@ const OnboardingStep1: FC<{ onNext: () => void; onSkip: () => void }> = ({
             {sortedIntegrations.map((integration: any) => (
               <div
                 key={integration.id}
-                className="flex items-center gap-[8px] bg-customColor47/30 rounded-[8px] px-[12px] py-[8px]"
+                className="flex items-center gap-[8px] bg-muted/30 rounded-[8px] px-[12px] py-[8px]"
               >
                 {/* a brand mark is bigger than this avatar: it sits next to
                     it, on the chip (see isBrandMark) */}
@@ -237,7 +237,7 @@ const OnboardingStep1: FC<{ onNext: () => void; onSkip: () => void }> = ({
       <div className="flex justify-end pt-[24px] mt-[8px]">
         <button
           onClick={onNext}
-          className="group flex items-center gap-[12px] bg-gradient-to-r from-[#622aff] to-[#8b5cf6] hover:from-[#7c3aff] hover:to-[#9d6eff] text-white font-semibold px-[32px] py-[14px] rounded-[12px] text-[16px] transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40"
+          className="group flex items-center gap-[12px] bg-gradient-to-r from-primary to-primary/70 hover:from-primary/90 hover:to-primary/60 text-white font-semibold px-[32px] py-[14px] rounded-[12px] text-[16px] transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40"
         >
           {sortedIntegrations.length > 0
             ? t('continue', 'Continue')
@@ -351,7 +351,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
     <div className="bg-newBgColorInnerInner rounded-[12px] border border-newBorder overflow-hidden">
       <div className="bg-newBgColorInner px-[20px] py-[14px] border-b border-newBorder">
         <div className="text-[15px] font-[600]">{t('chat', 'Chat')}</div>
-        <div className="text-[13px] text-customColor18 mt-[2px]">
+        <div className="text-[13px] text-muted-foreground mt-[2px]">
           {t(
             'chat_onboarding_description',
             'No MCP or CLI settings needed. Paste this into the chat, the agent installs the {{- brandName}} CLI and asks you for your API key.'
@@ -368,7 +368,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
           </div>
         </div>
         <div className="flex flex-col gap-[8px]">
-          <div className="text-[13px] font-[600] text-customColor18">
+          <div className="text-[13px] font-[600] text-muted-foreground">
             {t('api_key', 'API Key')}
           </div>
           <pre className="bg-newBgColorInner border border-newBorder rounded-[8px] p-[12px] text-[12px] whitespace-pre-wrap break-all overflow-x-auto leading-[1.5]">
@@ -396,7 +396,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
           <div className="text-[15px] font-[600]">
             {t('documentation', 'Documentation')}
           </div>
-          <div className="text-[13px] text-customColor18 mt-[2px]">
+          <div className="text-[13px] text-muted-foreground mt-[2px]">
             {t(
               'api_onboarding_description',
               'Use the {{- brandName}} API from your own code, n8n or any other automation'
@@ -405,7 +405,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
         </div>
         {!!docsUrl && (
           <a
-            className="cursor-pointer px-[24px] h-[44px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[14px] font-[600] flex items-center gap-[8px] shrink-0"
+            className="cursor-pointer px-[24px] h-[44px] bg-primary hover:bg-primary/90 text-white transition-colors rounded-[8px] text-[14px] font-[600] flex items-center gap-[8px] shrink-0"
             href={`${docsUrl}/public-api/introduction`}
             target="_blank"
           >
@@ -419,7 +419,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
           <div className="text-[15px] font-[600]">
             {t('api_key', 'API Key')}
           </div>
-          <div className="text-[13px] text-customColor18 mt-[2px]">
+          <div className="text-[13px] text-muted-foreground mt-[2px]">
             {t(
               'api_key_onboarding_description',
               'Send it as the Authorization header on every request'
@@ -451,7 +451,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
         <div className="text-[15px] font-[600]">
           {t('connector', 'Connector')}
         </div>
-        <div className="text-[13px] text-customColor18 mt-[2px]">
+        <div className="text-[13px] text-muted-foreground mt-[2px]">
           {isSelfHosted
             ? t(
                 'connector_self_hosted_description',
@@ -465,7 +465,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
         </div>
       </div>
       <a
-        className="cursor-pointer px-[24px] h-[44px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[14px] font-[600] flex items-center gap-[8px] shrink-0"
+        className="cursor-pointer px-[24px] h-[44px] bg-primary hover:bg-primary/90 text-white transition-colors rounded-[8px] text-[14px] font-[600] flex items-center gap-[8px] shrink-0"
         href={connector.href}
         target="_blank"
       >
@@ -479,7 +479,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
     <div className="bg-newBgColorInnerInner rounded-[12px] border border-newBorder overflow-hidden flex flex-col">
       <div className="bg-newBgColorInner px-[20px] py-[14px] border-b border-newBorder">
         <div className="text-[15px] font-[600]">{t('mcp', 'MCP')}</div>
-        <div className="text-[13px] text-customColor18 mt-[2px]">
+        <div className="text-[13px] text-muted-foreground mt-[2px]">
           {t(
             'mcp_onboarding_description',
             'Give your agent {{- brandName}} tools to create, schedule and manage posts'
@@ -488,7 +488,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
       </div>
       <div className="p-[20px] flex flex-col gap-[16px] flex-1">
         <div className="flex flex-col gap-[6px]">
-          <div className="text-[13px] font-[600] text-customColor18">
+          <div className="text-[13px] font-[600] text-muted-foreground">
             {t('auth_method', 'Authentication')}
           </div>
           <div className="flex gap-[6px]">
@@ -499,8 +499,8 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
                 className={clsx(
                   'cursor-pointer px-[14px] h-[36px] text-[13px] font-[500] rounded-[8px] transition-colors',
                   auth === m
-                    ? 'bg-[#612BD3] text-white'
-                    : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
+                    ? 'bg-primary text-white'
+                    : 'bg-btnSimple text-muted-foreground hover:bg-boxHover hover:text-textColor'
                 )}
                 onClick={() => setAuth(m)}
               >
@@ -515,7 +515,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
           </div>
         </div>
         <div className="flex flex-col gap-[8px]">
-          <div className="text-[12px] text-customColor18 font-[500]">
+          <div className="text-[12px] text-muted-foreground font-[500]">
             {hint}
             {auth === 'oauth' &&
               ` ${t(
@@ -547,7 +547,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
     <div className="bg-newBgColorInnerInner rounded-[12px] border border-newBorder overflow-hidden flex flex-col">
       <div className="bg-newBgColorInner px-[20px] py-[14px] border-b border-newBorder">
         <div className="text-[15px] font-[600]">{t('cli', 'CLI')}</div>
-        <div className="text-[13px] text-customColor18 mt-[2px]">
+        <div className="text-[13px] text-muted-foreground mt-[2px]">
           {t(
             'cli_onboarding_description',
             'Install the {{- brandName}} CLI and the skill that teaches your agent how to use it'
@@ -574,7 +574,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
         <div className="text-[24px] font-semibold">
           {t('connect_your_ai_agent', 'Connect Your AI Agent')}
         </div>
-        <div className="text-[14px] text-customColor18">
+        <div className="text-[14px] text-muted-foreground">
           {t(
             'connect_agent_description',
             'Pick the agent you use and let it create and schedule posts for you'
@@ -592,10 +592,10 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
                 className={clsx(
                   'cursor-pointer px-[14px] h-[36px] text-[13px] font-[500] rounded-[8px] transition-colors flex items-center gap-[8px]',
                   tab === item
-                    ? 'bg-[#612BD3] text-white'
+                    ? 'bg-primary text-white'
                     : item === apiTab
-                    ? 'bg-btnSimple text-[#a78bfa] hover:bg-boxHover hover:text-[#c4b5fd]'
-                    : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
+                    ? 'bg-btnSimple text-primary-text hover:bg-boxHover hover:text-primary-text/80'
+                    : 'bg-btnSimple text-muted-foreground hover:bg-boxHover hover:text-textColor'
                 )}
                 onClick={() => setTab(item)}
               >
@@ -613,8 +613,8 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
                   className={clsx(
                     'cursor-pointer px-[12px] h-[32px] text-[12px] font-[500] rounded-[8px] transition-colors flex items-center gap-[6px]',
                     otherAgent === item
-                      ? 'bg-[#612BD3] text-white'
-                      : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
+                      ? 'bg-primary text-white'
+                      : 'bg-btnSimple text-muted-foreground hover:bg-boxHover hover:text-textColor'
                   )}
                   onClick={() => setOtherAgent(item)}
                 >
@@ -643,7 +643,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
           )}
         </div>
       ) : (
-        <div className="bg-newTableHeader rounded-[8px] p-[16px] text-[14px] text-customColor18 text-center w-full max-w-[860px] mx-auto">
+        <div className="bg-newTableHeader rounded-[8px] p-[16px] text-[14px] text-muted-foreground text-center w-full max-w-[860px] mx-auto">
           {t(
             'agent_access_unavailable',
             'Agent access is not available for your current plan or role. You can set it up later under Settings > Agents / Dev.'
@@ -674,7 +674,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
           </svg>
           {t('back', 'Back')}
         </button>
-        <div className="text-[13px] text-customColor18 text-center">
+        <div className="text-[13px] text-muted-foreground text-center">
           {t(
             'agent_settings_later',
             'More agents and full instructions are available under Settings > Agents / Dev'
@@ -682,7 +682,7 @@ const OnboardingStep2: FC<{ onBack: () => void; onNext: () => void }> = ({
         </div>
         <button
           onClick={onNext}
-          className="group flex items-center gap-[12px] bg-gradient-to-r from-[#622aff] to-[#8b5cf6] hover:from-[#7c3aff] hover:to-[#9d6eff] text-white font-semibold px-[32px] py-[14px] rounded-[12px] text-[16px] transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40"
+          className="group flex items-center gap-[12px] bg-gradient-to-r from-primary to-primary/70 hover:from-primary/90 hover:to-primary/60 text-white font-semibold px-[32px] py-[14px] rounded-[12px] text-[16px] transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40"
         >
           {t('continue_skip', 'Continue / Skip')}
           <svg
