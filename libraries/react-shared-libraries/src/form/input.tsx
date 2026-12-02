@@ -6,11 +6,14 @@ import {
   InputHTMLAttributes,
   ReactNode,
   useEffect,
+  useId,
   useMemo,
 } from 'react';
 import { clsx } from 'clsx';
-import { useFormContext, useWatch } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
 import { TranslatedLabel } from '../translation/translated-label';
+import { cn } from '@gitroom/frontend/components/ui/utils';
+import { Label } from '@gitroom/frontend/components/ui/label';
 
 export const Input: FC<
   DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement> & {
@@ -37,6 +40,8 @@ export const Input: FC<
     translationParams,
     ...rest
   } = props;
+  const generatedId = useId();
+  const id = rest.id || generatedId;
   const form = useFormContext();
   const err = useMemo(() => {
     if (error) return error;
@@ -50,34 +55,40 @@ export const Input: FC<
     }
   }, [watch]);
   return (
-    <div className="flex flex-col gap-[6px]">
+    <div className="flex flex-col gap-2">
       {!!label && (
-        <div className={`text-[14px]`}>
+        <Label htmlFor={id}>
           <TranslatedLabel
             label={label}
             translationKey={translationKey}
             translationParams={translationParams}
           />
-        </div>
+        </Label>
       )}
       <div
-        className={clsx(
-          'bg-newBgColorInner h-[42px] border-newTableBorder border rounded-[8px] text-textColor placeholder-textColor flex items-center justify-center',
+        className={cn(
+          'flex h-9 items-center rounded-md border border-input bg-card text-foreground shadow-sm transition-[color,box-shadow,border-color] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25 has-[:disabled]:opacity-50',
+          !!err &&
+            'border-destructive ring-2 ring-destructive/20 focus-within:border-destructive focus-within:ring-destructive/20',
           className
         )}
       >
-        {icon && <div className="ps-[16px]">{icon}</div>}
+        {icon && <div className="ps-3 text-muted-foreground">{icon}</div>}
         <input
+          id={id}
+          aria-invalid={!!err || undefined}
           className={clsx(
-            'h-full bg-transparent outline-none flex-1 text-[14px] text-textColor',
-            icon ? 'pl-[8px] pe-[16px]' : 'px-[16px]'
+            'h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed',
+            icon ? 'ps-2 pe-3' : 'px-3'
           )}
           {...(disableForm ? {} : form.register(props.name))}
           {...rest}
         />
       </div>
       {!removeError && (
-        <div className="text-red-400 text-[12px]">{err || <>&nbsp;</>}</div>
+        <div className="min-h-[18px] text-[13px] leading-[18px] text-destructive">
+          {err || <>&nbsp;</>}
+        </div>
       )}
     </div>
   );

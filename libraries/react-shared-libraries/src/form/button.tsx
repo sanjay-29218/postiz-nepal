@@ -1,30 +1,12 @@
 'use client';
 
-import {
-  ButtonHTMLAttributes,
-  DetailedHTMLProps,
-  FC,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { ButtonHTMLAttributes, DetailedHTMLProps, FC } from 'react';
 import { clsx } from 'clsx';
-const ReactLoading = ({ color = '#fff', width = 20, height = 20 }: { type?: string; color?: string; width?: number; height?: number }) => {
-  const size = Math.min(width, height);
-  const borderWidth = Math.max(2, Math.round(size / 8));
-  return (
-    <div
-      style={{
-        width: size,
-        height: size,
-        border: `${borderWidth}px solid transparent`,
-        borderTopColor: color,
-        borderRadius: '50%',
-        animation: 'spin 0.8s linear infinite',
-      }}
-    />
-  );
-};
+import {
+  Button as UiButton,
+  ButtonVariantProps,
+} from '@gitroom/frontend/components/ui/button';
+
 export const Button: FC<
   DetailedHTMLProps<
     ButtonHTMLAttributes<HTMLButtonElement>,
@@ -33,45 +15,42 @@ export const Button: FC<
     secondary?: boolean;
     loading?: boolean;
     innerClassName?: string;
+    variant?: ButtonVariantProps['variant'];
+    size?: ButtonVariantProps['size'];
   }
-> = ({ children, loading, innerClassName, secondary, ...props }) => {
-  const ref = useRef<HTMLButtonElement | null>(null);
-  const [height, setHeight] = useState<number | null>(null);
-  useEffect(() => {
-    setHeight(ref.current?.offsetHeight || 40);
-  }, []);
+> = ({
+  children,
+  loading,
+  innerClassName,
+  secondary,
+  variant,
+  size,
+  disabled,
+  ...props
+}) => {
   return (
-    <button
+    <UiButton
       {...props}
-      type={props.type || 'button'}
-      ref={ref}
-      className={clsx(
-        (props.disabled || loading) && 'opacity-50 pointer-events-none',
-        `${
-          secondary ? 'bg-third' : 'bg-forth text-white'
-        } px-[24px] h-[40px] cursor-pointer items-center justify-center flex relative`,
-        props?.className
-      )}
+      variant={variant || (secondary ? 'secondary' : 'default')}
+      size={size}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={clsx('relative cursor-pointer', props.className)}
     >
       {loading && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <ReactLoading
-            type="spin"
-            color="#fff"
-            width={height! / 2}
-            height={height! / 2}
-          />
-        </div>
+        <span className="absolute inset-0 flex items-center justify-center">
+          <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        </span>
       )}
-      <div
+      <span
         className={clsx(
           innerClassName,
-          'flex-1 items-center justify-center flex',
+          'flex flex-1 items-center justify-center gap-2',
           loading && 'invisible'
         )}
       >
         {children}
-      </div>
-    </button>
+      </span>
+    </UiButton>
   );
 };

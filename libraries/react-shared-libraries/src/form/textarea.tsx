@@ -1,9 +1,18 @@
 'use client';
 
-import { DetailedHTMLProps, FC, InputHTMLAttributes, useMemo } from 'react';
+import {
+  DetailedHTMLProps,
+  FC,
+  InputHTMLAttributes,
+  useId,
+  useMemo,
+} from 'react';
 import clsx from 'clsx';
 import { useFormContext } from 'react-hook-form';
 import { TranslatedLabel } from '../translation/translated-label';
+import { Textarea as UiTextarea } from '@gitroom/frontend/components/ui/textarea';
+import { Label } from '@gitroom/frontend/components/ui/label';
+import { cn } from '@gitroom/frontend/components/ui/utils';
 
 export const Textarea: FC<
   DetailedHTMLProps<
@@ -27,6 +36,8 @@ export const Textarea: FC<
     translationParams,
     ...rest
   } = props;
+  const generatedId = useId();
+  const id = rest.id || generatedId;
   const form = useFormContext();
   const err = useMemo(() => {
     if (error) return error;
@@ -35,27 +46,25 @@ export const Textarea: FC<
   }, [form?.formState?.errors?.[props?.name!]?.message, error]);
   return (
     <div
-      className={clsx(
-        'flex flex-col gap-[6px]',
-        props.disabled && 'opacity-50'
-      )}
+      className={clsx('flex flex-col gap-2', props.disabled && 'opacity-50')}
     >
-      <div className={`text-[14px]`}>
+      <Label htmlFor={id}>
         <TranslatedLabel
           label={label}
           translationKey={translationKey}
           translationParams={translationParams}
         />
-      </div>
-      <textarea
+      </Label>
+      <UiTextarea
+        id={id}
+        aria-invalid={!!err || undefined}
         {...(disableForm ? {} : form.register(props.name))}
-        className={clsx(
-          'bg-muted min-h-[150px] p-[16px] outline-none border-fifth border rounded-[4px] text-inputText placeholder-inputText',
-          className
-        )}
+        className={cn('min-h-[150px]', className)}
         {...rest}
       />
-      <div className="text-red-400 text-[12px]">{err || <>&nbsp;</>}</div>
+      <div className="min-h-[18px] text-[13px] leading-[18px] text-destructive">
+        {err || <>&nbsp;</>}
+      </div>
     </div>
   );
 };
