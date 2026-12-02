@@ -188,6 +188,7 @@ export const TagsComponentInner: FC<{
         const confirmed: boolean = await new Promise((resolve) => {
           modals.openModal({
             title: t('delete_tag', 'Delete Tag'),
+            onClose: () => resolve(false),
             children: (close) => (
               <ConfirmDeleteModal
                 tagName={tag.name}
