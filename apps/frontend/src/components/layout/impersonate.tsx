@@ -249,7 +249,8 @@ const ApplyCouponModal: FC<{ close: () => void }> = ({ close }) => {
                 <Button
                   onClick={handleCancelCoupon}
                   loading={cancelling}
-                  className="!bg-red-700 rounded-[4px] !h-[24px] !px-[10px] text-[12px]"
+                  variant="destructive"
+                  className="!h-[24px] !px-[10px] text-[12px]"
                 >
                   {t('cancel', 'Cancel')}
                 </Button>
@@ -555,7 +556,7 @@ const ChargesModal: FC<{ close: () => void }> = ({ close }) => {
         <Button
           onClick={handleCancel}
           loading={cancelling}
-          className="!bg-red-700 rounded-[4px]"
+          variant="destructive"
         >
           {t('cancel_subscription', 'Cancel Subscription')}
         </Button>
@@ -1253,15 +1254,15 @@ const SwitchUser = () => {
       {!!mapData?.length && !selected && (
         <>
           <div
-            className="bg-background/80 fixed start-0 top-0 w-full h-full z-[998]"
+            className="bg-black/60 fixed start-0 top-0 w-full h-full z-[998]"
             onClick={() => setName('')}
           />
-          <div className="absolute top-[100%] start-0 w-max min-w-full max-w-[90vw] bg-sixth border border-customColor6 text-textColor z-[999]">
+          <div className="absolute top-[100%] start-0 w-max min-w-full max-w-[90vw] bg-popover border border-border rounded-lg shadow-popover text-popover-foreground text-[13px] overflow-hidden z-[999]">
             {mapData.map((item: any) => (
               <div
                 onClick={pick(item)}
                 key={item?.id}
-                className="p-[10px] border-b border-customColor6 hover:bg-tableBorder cursor-pointer whitespace-nowrap truncate"
+                className="p-[10px] border-b border-border last:border-b-0 hover:bg-accent cursor-pointer whitespace-nowrap truncate"
               >
                 {t('user_1', 'user:')}
                 {item?.id?.split('-')?.at(-1)} -{' '}
@@ -1340,7 +1341,7 @@ export const Impersonate = () => {
   }, [data]);
   return (
     <div>
-      <div className="bg-forth h-[52px] mobile:h-auto mobile:py-[8px] mobile:px-[8px] flex justify-center items-center border-input border rounded-[8px] text-white">
+      <div className="bg-warning/10 text-warning h-[52px] mobile:h-auto mobile:py-[8px] mobile:px-[8px] flex justify-center items-center border-warning/30 border rounded-lg text-sm font-medium">
         <div
           className={`relative flex flex-col ${
             user?.impersonate ? 'w-full px-[20px] mobile:px-0' : 'w-[600px] mobile:w-full'
@@ -1354,7 +1355,7 @@ export const Impersonate = () => {
                 </div>
                 <div>
                   <div
-                    className="px-[10px] rounded-[4px] bg-red-500 text-white cursor-pointer"
+                    className="px-[10px] rounded-sm bg-destructive text-destructive-foreground cursor-pointer"
                     onClick={stopImpersonating}
                   >
                     X
@@ -1390,15 +1391,15 @@ export const Impersonate = () => {
           {!!data?.length && (
             <>
               <div
-                className="bg-background/80 fixed start-0 top-0 w-full h-full z-[998]"
+                className="bg-black/60 fixed start-0 top-0 w-full h-full z-[998]"
                 onClick={() => setName('')}
               />
-              <div className="absolute top-[100%] w-max min-w-full max-w-[90vw] start-0 bg-sixth border border-customColor6 text-textColor z-[999]">
+              <div className="absolute top-[100%] w-max min-w-full max-w-[90vw] start-0 bg-popover border border-border rounded-lg shadow-popover text-popover-foreground text-[13px] overflow-hidden z-[999]">
                 {mapData?.map((user: any) => (
                   <div
                     onClick={setUser(user?.id)}
                     key={user?.id}
-                    className="p-[10px] border-b border-customColor6 hover:bg-tableBorder cursor-pointer whitespace-nowrap truncate"
+                    className="p-[10px] border-b border-border last:border-b-0 hover:bg-accent cursor-pointer whitespace-nowrap truncate"
                   >
                     {t('user_1', 'user:')}
                     {user?.id?.split('-')?.at(-1)} - {user?.name} - {user?.email}{' '}

@@ -3,6 +3,7 @@
 import React, { FC } from 'react';
 import clsx from 'clsx';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 // The AGPL-3.0 attribution and the link to the source code that runs this
 // instance. It is a license notice, so it is not translated.
@@ -10,7 +11,7 @@ const upstreamUrl = 'https://github.com/gitroomhq/postiz-app';
 const licenseUrl = 'https://www.gnu.org/licenses/agpl-3.0.html';
 const attribution = 'Based on Postiz, open source under AGPL-3.0';
 const linkClassName =
-  'underline underline-offset-[2px] hover:text-newTextColor transition-colors';
+  'underline underline-offset-[2px] hover:text-foreground transition-colors';
 
 const CodeIcon = () => (
   <svg
@@ -52,30 +53,30 @@ export const BrandFooter: FC<{ compact?: boolean; className?: string }> = ({
 
   if (compact) {
     return (
-      <div
-        className={clsx(
-          'flex flex-col items-center gap-[6px] text-center text-[10px] custom:text-[9px] leading-[1.3] text-newTextColor/60',
-          className
-        )}
-        data-tooltip-id="tooltip"
-        data-tooltip-content={attribution}
-      >
-        <div className="w-[24px] h-[1px] bg-blockSeparator" />
-        {!!sourceCodeUrl && (
-          <ExternalLink href={sourceCodeUrl}>Source code</ExternalLink>
-        )}
-        <span>
-          Based on <ExternalLink href={upstreamUrl}>Postiz</ExternalLink>
-        </span>
-        <ExternalLink href={licenseUrl}>AGPL-3.0</ExternalLink>
-      </div>
+      <WithTooltip content={attribution}>
+        <div
+          className={clsx(
+            'flex flex-col items-center gap-[6px] text-center text-[10px] custom:text-[9px] leading-[1.3] text-muted-foreground',
+            className
+          )}
+        >
+          <div className="w-[24px] h-px bg-border" />
+          {!!sourceCodeUrl && (
+            <ExternalLink href={sourceCodeUrl}>Source code</ExternalLink>
+          )}
+          <span>
+            Based on <ExternalLink href={upstreamUrl}>Postiz</ExternalLink>
+          </span>
+          <ExternalLink href={licenseUrl}>AGPL-3.0</ExternalLink>
+        </div>
+      </WithTooltip>
     );
   }
 
   return (
     <div
       className={clsx(
-        'flex flex-wrap items-center gap-x-[12px] gap-y-[4px] text-[12px] leading-[1.5] text-newTextColor/60',
+        'flex flex-wrap items-center gap-x-[12px] gap-y-[4px] text-[12px] leading-[1.5] text-muted-foreground',
         className
       )}
     >
