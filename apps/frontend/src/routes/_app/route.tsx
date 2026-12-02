@@ -16,14 +16,20 @@ const rootRoute = getRouteApi('__root__');
 export const Route = createFileRoute('/_app')({
   head: ({ matches }) => {
     const config = rootConfig(matches as Parameters<typeof rootConfig>[0]);
+    // DataFast counts the visits of our own domain, the script is left out
+    // when FRONTEND_URL is not a valid url
+    let frontEndHost = '';
+    try {
+      frontEndHost = new URL(config?.frontEndUrl || '').hostname;
+    } catch {}
     return {
       scripts: [
-        ...(config?.datafastWebsiteId && URL.canParse(config.frontEndUrl)
+        ...(config?.datafastWebsiteId && frontEndHost
           ? [
               {
                 defer: true,
                 'data-website-id': config.datafastWebsiteId,
-                'data-domain': new URL(config.frontEndUrl).hostname,
+                'data-domain': frontEndHost,
                 src: 'https://datafa.st/js/script.js',
               },
             ]
