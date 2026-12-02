@@ -494,9 +494,6 @@ importers:
       react-tag-autocomplete:
         specifier: ^7.2.0
         version: 7.5.1(react@19.2.4)
-      react-tooltip:
-        specifier: ^5.26.2
-        version: 5.30.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       react-use-cookie:
         specifier: ^1.6.1
         version: 1.6.1(react@19.2.4)
@@ -13184,12 +13181,6 @@ packages:
     engines: {node: '>= 16.12.0'}
     peerDependencies:
       react: 19.2.4
-
-  react-tooltip@5.30.0:
-    resolution: {integrity: sha512-Yn8PfbgQ/wmqnL7oBpz1QiDaLKrzZMdSUUdk7nVeGTwzbxCAJiJzR4VSYW+eIO42F1INt57sPUmpgKv0KwJKtg==}
-    peerDependencies:
-      react: 19.2.4
-      react-dom: 19.2.4
 
   react-transition-group@4.4.5:
     resolution: {integrity: sha512-pZcd1MCJoiKiBR2NRxeCRg13uCXbydPnmB4EOeRrY7480qNWO8IIgQG6zlDkm6uRMsURXPuKq0GWtiM59a5Q6g==}
@@ -31682,13 +31673,6 @@ snapshots:
   react-tag-autocomplete@7.5.1(react@19.2.4):
     dependencies:
       react: 19.2.4
-
-  react-tooltip@5.30.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4):
-    dependencies:
-      '@floating-ui/dom': 1.7.6
-      classnames: 2.5.1
-      react: 19.2.4
-      react-dom: 19.2.4(react@19.2.4)
 
   react-transition-group@4.4.5(react-dom@19.2.4(react@19.2.4))(react@19.2.4):
     dependencies:

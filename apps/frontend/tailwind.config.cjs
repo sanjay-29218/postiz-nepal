@@ -209,9 +209,6 @@ module.exports = {
         marqueeDown: 'marquee-down 100s linear infinite',
       },
       boxShadow: {
-        yellow: '0 0 60px 20px #6b6237',
-        yellowToast: '0px 0px 50px rgba(252, 186, 3, 0.3)',
-        greenToast: '0px 0px 50px rgba(60, 124, 90, 0.3)',
         menu: 'var(--menu-shadow)',
         popover: 'var(--shadow-popover)',
         dialog: 'var(--shadow-dialog)',

@@ -81,6 +81,11 @@ const eslintConfig = [
                 'Use Calendar from apps/frontend/src/components/ui/calendar or DatePicker instead.',
             },
             {
+              name: 'react-tooltip',
+              message:
+                'Use WithTooltip or Tooltip from apps/frontend/src/components/ui/tooltip instead.',
+            },
+            {
               name: 'vaul',
               message:
                 'Use Dialog from apps/frontend/src/components/ui/dialog or the BottomSheet component instead.',

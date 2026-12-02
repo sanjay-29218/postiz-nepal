@@ -190,10 +190,9 @@ const NotificationComponent = () => {
               cx="17.0625"
               cy="5"
               r="4"
-              fill="var(--destructive)"
               stroke="currentColor"
               strokeWidth="2"
-              className="text-card"
+              className="fill-destructive text-card"
             />
           )}
         </svg>

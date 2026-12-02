@@ -141,7 +141,7 @@ export const PostSelector: FC<{
                   </div>
                   <button
                     onClick={onCloseWithEmptyString}
-                    className="outline-none absolute end-[20px] top-[20px] mantine-UnstyledButton-root mantine-ActionIcon-root bg-background hover:bg-tableBorder cursor-pointer mantine-Modal-close mantine-1dcetaa"
+                    className="absolute end-[20px] top-[20px] inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     type="button"
                   >
                     <svg
