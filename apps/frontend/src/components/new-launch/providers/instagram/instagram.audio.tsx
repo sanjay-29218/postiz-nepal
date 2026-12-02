@@ -6,6 +6,7 @@ import { useCustomProviderFunction } from '@gitroom/frontend/components/launches
 import { Select } from '@gitroom/react/form/select';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import clsx from 'clsx';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 interface AudioResult {
   id: string;
@@ -27,10 +28,7 @@ interface SelectedAudio {
 
 const formatDuration = (ms: number) => {
   const seconds = Math.floor(ms / 1000);
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(
-    2,
-    '0'
-  )}`;
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 };
 
 export const InstagramAudioSelector: FC<{
@@ -175,16 +173,16 @@ export const InstagramAudioSelector: FC<{
       <div className="flex flex-col gap-[6px]">
         <div className="text-[14px]">{label}</div>
         <div>
-          <div
-            data-tooltip-id="tooltip"
-            data-tooltip-content={t(
+          <WithTooltip
+            content={t(
               'instagram_audio_facebook_login_only',
               'Only available on Instagram with Facebook Login'
             )}
-            className="h-[42px] px-[16px] inline-flex items-center cursor-not-allowed opacity-50 bg-newBgColorInner border-newTableBorder border rounded-[8px] text-[14px]"
           >
-            {t('instagram_add_audio', 'Add audio')}
-          </div>
+            <div className="h-[42px] px-[16px] inline-flex items-center cursor-not-allowed opacity-50 bg-newBgColorInner border-newTableBorder border rounded-[8px] text-[14px]">
+              {t('instagram_add_audio', 'Add audio')}
+            </div>
+          </WithTooltip>
         </div>
       </div>
     );
@@ -194,28 +192,30 @@ export const InstagramAudioSelector: FC<{
     <div className="flex flex-col gap-[6px]">
       <div className="flex items-center gap-[6px] text-[14px]">
         {label}
-        <svg
-          data-tooltip-id="tooltip"
-          data-tooltip-class-name="!max-w-[400px] break-words"
-          data-tooltip-content={t(
+        <WithTooltip
+          content={t(
             'instagram_original_sound_not_linked',
             'Instagram links a Reel to the sound\'s page only for music. Reels published with an original sound are labeled "Original audio" under your account.'
           )}
-          className="cursor-help text-[#A3A3A3]"
-          xmlns="http://www.w3.org/2000/svg"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          className="!max-w-[400px] break-words"
         >
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 16v-4" />
-          <path d="M12 8h.01" />
-        </svg>
+          <svg
+            className="cursor-help text-muted-foreground"
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+        </WithTooltip>
       </div>
       {value?.id ? (
         <div className="flex flex-col gap-[12px] bg-newBgColorInner border-newTableBorder border rounded-[8px] p-[12px]">
@@ -250,9 +250,7 @@ export const InstagramAudioSelector: FC<{
                 min={0}
                 max={100}
                 value={value.audio_volume ?? 100}
-                onChange={(e) =>
-                  changeVolume('audio_volume', +e.target.value)
-                }
+                onChange={(e) => changeVolume('audio_volume', +e.target.value)}
               />
             </div>
             <div className="flex-1 flex flex-col gap-[6px]">
@@ -265,9 +263,7 @@ export const InstagramAudioSelector: FC<{
                 min={0}
                 max={100}
                 value={value.video_volume ?? 100}
-                onChange={(e) =>
-                  changeVolume('video_volume', +e.target.value)
-                }
+                onChange={(e) => changeVolume('video_volume', +e.target.value)}
               />
             </div>
           </div>

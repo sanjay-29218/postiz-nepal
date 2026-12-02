@@ -12,6 +12,7 @@ import {
   isBrandMark,
   PlatformIcon,
 } from '@gitroom/frontend/components/ui/platform.icon.component';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 const PlatformBadge: FC<{ integration: Integrations; inactive?: boolean }> = ({
   integration,
@@ -150,50 +151,48 @@ export const PicksSocialsComponent: FC<{
         <div className="innerComponent flex-1 flex">
           <div className="flex flex-wrap gap-[12px] flex-1">
             {availableIntegrations.map((integration) => (
-              <div
+              <WithTooltip
                 key={integration.id}
-                className="flex gap-[8px] items-center"
-                {...(toolTip && {
-                  'data-tooltip-id': 'tooltip',
-                  'data-tooltip-content': integration.name,
-                })}
+                content={toolTip ? integration.name : undefined}
               >
-                <div
-                  onClick={toggleIntegration(integration)}
-                  className={clsx(
-                    'cursor-pointer border-[2px] relative rounded-full flex justify-center items-center bg-fifth filter transition-all duration-500',
-                    selectedIntegrations.findIndex(
-                      (p) => p.integration.id === integration.id
-                    ) === -1
-                      ? 'border-transparent'
-                      : 'border-[#622FF6]',
-                    !isBrandMark(integration.identifier) &&
-                      dimChannel(integration)
-                  )}
-                >
-                  <ImageWithFallback
-                    fallbackSrc="/no-picture.jpg"
-                    src={integration.picture || '/no-picture.jpg'}
+                <div className="flex gap-[8px] items-center">
+                  <div
+                    onClick={toggleIntegration(integration)}
                     className={clsx(
-                      'rounded-full transition-all min-w-[42px] border-[1.5px] min-h-[42px]',
+                      'cursor-pointer border-[2px] relative rounded-full flex justify-center items-center bg-fifth filter transition-all duration-500',
                       selectedIntegrations.findIndex(
                         (p) => p.integration.id === integration.id
                       ) === -1
                         ? 'border-transparent'
-                        : 'border-[#000]',
-                      isBrandMark(integration.identifier) &&
+                        : 'border-primary',
+                      !isBrandMark(integration.identifier) &&
                         dimChannel(integration)
                     )}
-                    alt={integration.identifier}
-                    width={42}
-                    height={42}
-                  />
-                  <PlatformBadge
-                    integration={integration}
-                    inactive={!!dimChannel(integration)}
-                  />
+                  >
+                    <ImageWithFallback
+                      fallbackSrc="/no-picture.jpg"
+                      src={integration.picture || '/no-picture.jpg'}
+                      className={clsx(
+                        'rounded-full transition-all min-w-[42px] border-[1.5px] min-h-[42px]',
+                        selectedIntegrations.findIndex(
+                          (p) => p.integration.id === integration.id
+                        ) === -1
+                          ? 'border-transparent'
+                          : 'border-[#000]',
+                        isBrandMark(integration.identifier) &&
+                          dimChannel(integration)
+                      )}
+                      alt={integration.identifier}
+                      width={42}
+                      height={42}
+                    />
+                    <PlatformBadge
+                      integration={integration}
+                      inactive={!!dimChannel(integration)}
+                    />
+                  </div>
                 </div>
-              </div>
+              </WithTooltip>
             ))}
           </div>
         </div>

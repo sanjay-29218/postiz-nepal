@@ -17,7 +17,7 @@ export const BottomSheetHeader: FC<{
         <div className="flex-1 text-[20px] font-[600]">{title}</div>
         <div
           onClick={onClose}
-          className="w-[32px] h-[32px] flex justify-end items-center cursor-pointer text-[#A3A3A3]"
+          className="w-[32px] h-[32px] flex justify-end items-center cursor-pointer text-muted-foreground"
         >
           <CloseIcon />
         </div>
@@ -66,7 +66,7 @@ export const BottomSheet: FC<{
         onClick={onClose}
         className="absolute inset-0 bg-popup backdrop-blur-[8px] animate-fadeIn touch-none"
       />
-      <div className="relative max-h-[90%] flex flex-col bg-newBgColorInner rounded-t-[24px] pt-[8px] pb-[24px] animate-fade">
+      <div className="relative max-h-[90%] flex flex-col bg-card text-card-foreground rounded-t-xl border-t border-border pt-[8px] pb-[24px] animate-fade">
         <BottomSheetHeader title={title} onClose={onClose} />
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-[16px] scrollbar scrollbar-thumb-newColColor scrollbar-track-newBgColorInner">
           {children}
@@ -87,9 +87,12 @@ export const BottomSheetRow: FC<{
       onClick={onClick}
       className="flex items-center gap-[12px] py-[8px] cursor-pointer select-none"
     >
-      <div className="text-[#A3A3A3]">{icon}</div>
+      <div className="text-muted-foreground">{icon}</div>
       <div className="flex-1 text-[15px] font-[600]">{label}</div>
-      <ChevronRightIcon size={20} className="text-[#A3A3A3] rtl:rotate-180" />
+      <ChevronRightIcon
+        size={20}
+        className="text-muted-foreground rtl:rotate-180"
+      />
     </div>
   );
 };
