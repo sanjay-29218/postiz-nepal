@@ -12,7 +12,6 @@ import React, {
   useMemo,
 } from 'react';
 import { Button } from '@gitroom/react/form/button';
-import clsx from 'clsx';
 import { EventEmitter } from 'events';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
@@ -176,7 +175,7 @@ export const Component: FC<{
           <Parts.Backdrop style={{ zIndex }} className={dialogOverlay} />
           <Parts.Viewport
             style={{ zIndex }}
-            className={clsx(
+            className={cn(
               !modal.fullScreen
                 ? 'pb-[50px] min-w-full min-h-full'
                 : 'w-full h-full mobile:block',
@@ -185,20 +184,20 @@ export const Component: FC<{
             )}
           >
             <div
-              className={clsx(
+              className={cn(
                 modal.fullScreen && 'flex mobile:min-h-full',
                 'relative flex-1 mobile:min-w-0'
               )}
             >
               <div
-                className={clsx(
+                className={cn(
                   modal.fullScreen
                     ? 'flex flex-1 mobile:min-w-0'
                     : 'absolute top-0 left-0 min-w-full min-h-full'
                 )}
               >
                 <Parts.Popup
-                  className={clsx(
+                  className={cn(
                     'outline-none',
                     modal.fullScreen
                       ? 'w-full h-full flex-1 mobile:min-w-0 mobile:h-auto'
@@ -233,7 +232,7 @@ export const Component: FC<{
           <Parts.Viewport
             onClick={closeModalFunction}
             style={{ zIndex }}
-            className={clsx(
+            className={cn(
               'fixed flex left-0 top-0 min-w-full min-h-full overflow-y-auto text-foreground',
               !modal.fullScreen && 'pb-[50px]'
             )}
@@ -245,7 +244,7 @@ export const Component: FC<{
                     ? { paddingTop: modal.top, paddingBottom: modal.top }
                     : {}
                 }
-                className={clsx(
+                className={cn(
                   'absolute min-w-full mobile:w-full',
                   !modal.fullScreen
                     ? modal.top
@@ -282,7 +281,7 @@ export const Component: FC<{
                   {(!!modal.title || withCloseButton) && (
                     <div className="flex items-center">
                       <Parts.Title
-                        className={clsx(
+                        className={cn(
                           dialogTitle,
                           'flex-1',
                           withCloseButton && 'pe-8'
@@ -299,7 +298,7 @@ export const Component: FC<{
                     </div>
                   )}
                   <div
-                    className={clsx(
+                    className={cn(
                       'whitespace-pre-line',
                       !!modal.height && !!modal.size && 'flex flex-1 flex-col'
                     )}
@@ -409,7 +408,7 @@ export const DecisionModal: FC<{
   const { closeCurrent } = useModals();
   return (
     <div className="flex flex-col gap-4">
-      <div className={clsx(dialogDescription, 'max-w-[600px]')}>
+      <div className={cn(dialogDescription, 'max-w-[600px]')}>
         {description}
       </div>
       <DialogFooter>

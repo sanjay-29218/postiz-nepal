@@ -7,12 +7,11 @@ import {
   useId,
   useMemo,
 } from 'react';
-import clsx from 'clsx';
 import { useFormContext } from 'react-hook-form';
 import { TranslatedLabel } from '../translation/translated-label';
 import { Textarea as UiTextarea } from '@gitroom/frontend/components/ui/textarea';
 import { Label } from '@gitroom/frontend/components/ui/label';
-import { cn } from '@gitroom/frontend/components/ui/utils';
+import { cn, fieldError } from '@gitroom/frontend/components/ui/utils';
 
 export const Textarea: FC<
   DetailedHTMLProps<
@@ -45,9 +44,7 @@ export const Textarea: FC<
     return form?.formState?.errors?.[props?.name!]?.message! as string;
   }, [form?.formState?.errors?.[props?.name!]?.message, error]);
   return (
-    <div
-      className={clsx('flex flex-col gap-2', props.disabled && 'opacity-50')}
-    >
+    <div className={cn('flex flex-col gap-2', props.disabled && 'opacity-50')}>
       <Label htmlFor={id}>
         <TranslatedLabel
           label={label}
@@ -62,9 +59,7 @@ export const Textarea: FC<
         className={cn('min-h-[150px]', className)}
         {...rest}
       />
-      <div className="min-h-[18px] text-[13px] leading-[18px] text-destructive">
-        {err || <>&nbsp;</>}
-      </div>
+      <div className={fieldError}>{err || <>&nbsp;</>}</div>
     </div>
   );
 };

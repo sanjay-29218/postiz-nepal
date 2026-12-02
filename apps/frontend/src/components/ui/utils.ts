@@ -24,3 +24,8 @@ export const popupSurface =
 // text entry controls show a solid brand border on focus, with a soft halo
 export const fieldControl =
   'w-full min-w-0 rounded-md border border-input bg-card text-sm text-foreground shadow-sm transition-[color,box-shadow,border-color] placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 read-only:bg-muted focus:border-ring focus:ring-2 focus:ring-ring/25 aria-[invalid=true]:border-destructive aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-destructive/20';
+
+// the error line under a form field, it keeps its height when empty so the
+// form doesn't jump
+export const fieldError =
+  'min-h-[18px] text-[13px] leading-[18px] text-destructive';

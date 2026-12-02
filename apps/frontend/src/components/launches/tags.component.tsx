@@ -341,12 +341,10 @@ export const TagsComponentInner: FC<{
             )}
           </div>
         ))}
-        <div
+        <button
+          type="button"
           onClick={addTag}
-          className={cn(
-            buttonVariants({ size: 'sm' }),
-            'mt-1 w-full cursor-pointer'
-          )}
+          className={cn(buttonVariants({ size: 'sm' }), 'mt-1 w-full')}
         >
           <div>
             <PlusIcon />
@@ -354,7 +352,7 @@ export const TagsComponentInner: FC<{
           <div className="text-[13px] font-[600]">
             {t('add_new_tag', 'Add New Tag')}
           </div>
-        </div>
+        </button>
       </PopoverContent>
     </Popover>
   );

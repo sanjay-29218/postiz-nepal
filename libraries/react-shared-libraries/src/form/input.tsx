@@ -9,10 +9,9 @@ import {
   useId,
   useMemo,
 } from 'react';
-import { clsx } from 'clsx';
 import { useFormContext } from 'react-hook-form';
 import { TranslatedLabel } from '../translation/translated-label';
-import { cn } from '@gitroom/frontend/components/ui/utils';
+import { cn, fieldError } from '@gitroom/frontend/components/ui/utils';
 import { Label } from '@gitroom/frontend/components/ui/label';
 
 export const Input: FC<
@@ -77,7 +76,7 @@ export const Input: FC<
         <input
           id={id}
           aria-invalid={!!err || undefined}
-          className={clsx(
+          className={cn(
             'h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed',
             icon ? 'ps-2 pe-3' : 'px-3'
           )}
@@ -85,11 +84,7 @@ export const Input: FC<
           {...rest}
         />
       </div>
-      {!removeError && (
-        <div className="min-h-[18px] text-[13px] leading-[18px] text-destructive">
-          {err || <>&nbsp;</>}
-        </div>
-      )}
+      {!removeError && <div className={fieldError}>{err || <>&nbsp;</>}</div>}
     </div>
   );
 };

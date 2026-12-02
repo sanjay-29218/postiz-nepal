@@ -9,7 +9,8 @@ import ReactLoading from '@gitroom/frontend/components/layout/loading';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import clsx from 'clsx';
-import { focusRing } from '@gitroom/frontend/components/ui/utils';
+import { cn } from '@gitroom/frontend/components/ui/utils';
+import { buttonVariants } from '@gitroom/frontend/components/ui/button';
 import {
   Tabs,
   TabsList,
@@ -230,11 +231,13 @@ type PlanAction = {
 };
 
 const planButton = {
-  primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
-  simple:
-    'border border-input bg-card text-foreground shadow-sm hover:bg-accent',
-  current: 'bg-secondary text-muted-foreground',
-  danger: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+  primary: buttonVariants({ size: 'lg' }),
+  simple: buttonVariants({ variant: 'outline', size: 'lg' }),
+  current: cn(
+    buttonVariants({ variant: 'secondary', size: 'lg' }),
+    'text-muted-foreground'
+  ),
+  danger: buttonVariants({ variant: 'destructive', size: 'lg' }),
 };
 
 const PlanCard: FC<{
@@ -299,8 +302,6 @@ const PlanCard: FC<{
           onClick={action.onClick}
           disabled={disabled}
           className={clsx(
-            'h-10 px-5 rounded-md text-sm font-medium flex items-center justify-center transition-colors',
-            focusRing,
             planButton[action.variant],
             disabled ? 'cursor-default' : 'cursor-pointer',
             disabled && action.variant !== 'current' && 'opacity-50'
@@ -318,30 +319,22 @@ const PlanCard: FC<{
           )}
         </button>
         {!!note && (
-          <div
-            className={clsx(
-              'absolute top-full inset-x-0 h-[28px] flex items-center justify-center text-[12px]',
-              'text-muted-foreground'
-            )}
-          >
+          <div className="absolute top-full inset-x-0 h-[28px] flex items-center justify-center text-[12px] text-muted-foreground">
             {note}
           </div>
         )}
       </div>
-      <div className={clsx('h-[1px]', 'bg-border')} />
+      <div className="h-[1px] bg-border" />
       <div className="flex flex-col gap-[12px] text-[14px] leading-[20px]">
         {features.map((feature) => (
-          <div
-            key={feature.key}
-            className={clsx('flex gap-[10px]', 'text-foreground')}
-          >
+          <div key={feature.key} className="flex gap-[10px] text-foreground">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="20"
               height="20"
               viewBox="0 0 20 20"
               fill="none"
-              className={clsx('shrink-0', 'text-success')}
+              className="shrink-0 text-success"
             >
               <circle
                 cx="10"

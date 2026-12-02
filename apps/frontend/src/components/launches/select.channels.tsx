@@ -1,7 +1,6 @@
 'use client';
 
 import React, { FC, useCallback, useMemo, useState } from 'react';
-import clsx from 'clsx';
 import { uniqBy } from 'lodash';
 import {
   DropdownMenu,

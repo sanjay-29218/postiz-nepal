@@ -5,7 +5,7 @@ import { useFormContext } from 'react-hook-form';
 import { TranslatedLabel } from '../translation/translated-label';
 import { Label } from '@gitroom/frontend/components/ui/label';
 import { Checkbox } from '@gitroom/frontend/components/ui/checkbox';
-import { cn } from '@gitroom/frontend/components/ui/utils';
+import { cn, fieldError } from '@gitroom/frontend/components/ui/utils';
 
 export interface MultiSelectOption {
   label: string;
@@ -85,11 +85,7 @@ export const MultiSelect: FC<{
           </label>
         ))}
       </div>
-      {!hideErrors && (
-        <div className="min-h-[18px] text-[13px] leading-[18px] text-destructive">
-          {err || <>&nbsp;</>}
-        </div>
-      )}
+      {!hideErrors && <div className={fieldError}>{err || <>&nbsp;</>}</div>}
     </div>
   );
 };

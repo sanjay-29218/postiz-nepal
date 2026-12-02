@@ -29,7 +29,7 @@ export const EmbeddedBilling: FC<{
 }> = ({ stripe, secret, showCoupon = false, autoApplyCoupon }) => {
   const [saveSecret, setSaveSecret] = useState(secret);
   const [loading, setLoading] = useState(false);
-  const [mode, setMode] = useCookie('mode', 'dark');
+  const [, setMode] = useCookie('mode', 'dark');
 
   useEffect(() => {
     modeEmitter.on('mode', (value) => {

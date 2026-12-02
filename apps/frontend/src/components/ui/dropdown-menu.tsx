@@ -74,11 +74,11 @@ export const DropdownMenuCheckboxItem: FC<Menu.CheckboxItem.Props> = ({
   </Menu.CheckboxItem>
 );
 
-export const DropdownMenuLabel: FC<Menu.GroupLabel.Props> = ({
+export const DropdownMenuLabel: FC<ComponentProps<'div'>> = ({
   className,
   ...props
 }) => (
-  <Menu.GroupLabel
+  <div
     className={cn(
       'px-2 py-1.5 text-xs font-medium text-muted-foreground',
       className

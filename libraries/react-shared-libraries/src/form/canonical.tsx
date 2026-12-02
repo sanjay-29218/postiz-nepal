@@ -12,7 +12,11 @@ import dayjs from 'dayjs';
 import { useShowPostSelector } from '../../../../apps/frontend/src/components/post-url-selector/post.url.selector';
 import { TranslatedLabel } from '../translation/translated-label';
 import { Label } from '@gitroom/frontend/components/ui/label';
-import { cn, fieldControl } from '@gitroom/frontend/components/ui/utils';
+import {
+  cn,
+  fieldControl,
+  fieldError,
+} from '@gitroom/frontend/components/ui/utils';
 
 export const Canonical: FC<
   DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement> & {
@@ -89,9 +93,7 @@ export const Canonical: FC<
         className={cn('flex h-9 px-3 py-1', fieldControl, className)}
         {...rest}
       />
-      <div className="min-h-[18px] text-[13px] leading-[18px] text-destructive">
-        {err || <>&nbsp;</>}
-      </div>
+      <div className={fieldError}>{err || <>&nbsp;</>}</div>
     </div>
   );
 };

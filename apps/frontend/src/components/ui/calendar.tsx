@@ -1,5 +1,3 @@
-'use client';
-
 import { FC, KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { cn, focusRing } from '@gitroom/frontend/components/ui/utils';

@@ -1,6 +1,5 @@
 import { FC, useCallback, useState } from 'react';
 import dayjs from 'dayjs';
-import { Button } from '@gitroom/react/form/button';
 import { isUSCitizen } from './isuscitizen.utils';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import {
@@ -26,7 +25,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@gitroom/frontend/components/ui/tabs';
-import { buttonVariants } from '@gitroom/frontend/components/ui/button';
+import { Button, buttonVariants } from '@gitroom/frontend/components/ui/button';
 import { cn, fieldControl } from '@gitroom/frontend/components/ui/utils';
 
 // one part of the time in the mobile sheet, typed or stepped with the arrows

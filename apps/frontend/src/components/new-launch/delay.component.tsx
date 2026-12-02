@@ -14,7 +14,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@gitroom/frontend/components/ui/popover';
-import { focusRing } from '@gitroom/frontend/components/ui/utils';
+import { cn, focusRing } from '@gitroom/frontend/components/ui/utils';
+import { buttonVariants } from '@gitroom/frontend/components/ui/button';
 import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 const delayOptions = [
@@ -141,7 +142,10 @@ export const DelayComponent: FC<{
                   setCustomValue('');
                 }
               }}
-              className="h-[32px] px-[10px] rounded-[4px] bg-primary text-white text-[12px] font-[600] hover:bg-primary/80"
+              className={cn(
+                buttonVariants({ size: 'sm' }),
+                'h-[32px] px-[10px] text-[12px]'
+              )}
             >
               Set
             </button>
@@ -149,8 +153,12 @@ export const DelayComponent: FC<{
         </div>
         {currentDelay > 0 && (
           <button
+            type="button"
             onClick={() => handleSelectDelay(0)}
-            className="mt-[8px] h-[32px] w-full rounded-[4px] text-[13px] text-red-400 hover:bg-red-400/10"
+            className={cn(
+              buttonVariants({ variant: 'destructive-ghost', size: 'sm' }),
+              'mt-[8px] w-full'
+            )}
           >
             Remove delay
           </button>

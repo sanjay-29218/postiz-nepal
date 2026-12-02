@@ -81,7 +81,6 @@ import {
   DropdownMenuTrigger,
 } from '@gitroom/frontend/components/ui/dropdown-menu';
 import { cn } from '@gitroom/frontend/components/ui/utils';
-import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 import {
   MediaSettingsSection,
   useMediaSettingsValues,
@@ -1327,30 +1326,22 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
             )}
             {!addEditSets && (
               <div className="flex">
-                <WithTooltip
-                  content={
-                    selectedIntegrations.length === 0
-                      ? t('check_circles_above', 'Check the circles above')
-                      : undefined
+                <Button
+                  size="lg"
+                  loading={loading}
+                  disabled={
+                    selectedIntegrations.length === 0 || loading || locked
                   }
+                  onClick={schedule('schedule')}
+                  className={clsx(
+                    'h-[44px] min-w-[180px]',
+                    !dummy && 'rounded-e-none'
+                  )}
                 >
-                  <Button
-                    size="lg"
-                    loading={loading}
-                    disabled={
-                      selectedIntegrations.length === 0 || loading || locked
-                    }
-                    onClick={schedule('schedule')}
-                    className={clsx(
-                      'h-[44px] min-w-[180px]',
-                      !dummy && 'rounded-e-none'
-                    )}
-                  >
-                    {selectedIntegrations.length === 0
-                      ? t('check_circles_above', 'Check the circles above')
-                      : scheduleLabel}
-                  </Button>
-                </WithTooltip>
+                  {selectedIntegrations.length === 0
+                    ? t('check_circles_above', 'Check the circles above')
+                    : scheduleLabel}
+                </Button>
                 {!dummy && (
                   <DropdownMenu
                     open={showPostNow}

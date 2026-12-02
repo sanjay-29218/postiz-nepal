@@ -14,6 +14,7 @@ import { RegisterOptions } from 'react-hook-form';
 import { TranslatedLabel } from '../translation/translated-label';
 import { NativeSelect } from '@gitroom/frontend/components/ui/native-select';
 import { Label } from '@gitroom/frontend/components/ui/label';
+import { fieldError } from '@gitroom/frontend/components/ui/utils';
 
 export const Select: FC<
   DetailedHTMLProps<
@@ -68,11 +69,7 @@ export const Select: FC<
         className={className}
         {...rest}
       />
-      {!hideErrors && (
-        <div className="min-h-[18px] text-[13px] leading-[18px] text-destructive">
-          {err || <>&nbsp;</>}
-        </div>
-      )}
+      {!hideErrors && <div className={fieldError}>{err || <>&nbsp;</>}</div>}
     </div>
   );
 });
