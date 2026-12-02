@@ -58,6 +58,31 @@ const eslintConfig = [
       '@typescript-eslint/no-unused-expressions': 'warn',
       // the server code and the config files load some modules with require()
       '@typescript-eslint/no-require-imports': 'off',
+      // the UI is shadcn/ui on Base UI, these libraries are not used anymore
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@radix-ui/*'],
+              message:
+                'Use the Base UI components in apps/frontend/src/components/ui (shadcn/ui on @base-ui/react), never Radix.',
+            },
+          ],
+          paths: [
+            {
+              name: 'vaul',
+              message:
+                'Use Dialog from apps/frontend/src/components/ui/dialog or the BottomSheet component instead.',
+            },
+            {
+              name: 'cmdk',
+              message:
+                'Use Select or DropdownMenu from apps/frontend/src/components/ui instead.',
+            },
+          ],
+        },
+      ],
     },
   },
 ];

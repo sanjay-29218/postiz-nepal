@@ -105,7 +105,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="font-jakarta dark text-primary !bg-primary">
+      <body className="font-jakarta dark text-foreground !bg-background">
         {children}
         <Scripts />
       </body>

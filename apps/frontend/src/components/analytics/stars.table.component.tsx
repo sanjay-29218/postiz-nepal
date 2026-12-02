@@ -201,7 +201,7 @@ export const StarsTableComponent = () => {
           )}
         </div>
       </div>
-      <div className="flex-1 bg-secondary">
+      <div className="flex-1 bg-card">
         {stars?.stars?.length ? (
           <table className={`table1`}>
             <thead>

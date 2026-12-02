@@ -676,7 +676,7 @@ const AddAnnouncementModal: FC<{ close: () => void }> = ({ close }) => {
           {t('announcement_description', 'Description')}
         </label>
         <textarea
-          className="bg-input border border-tableBorder rounded-[8px] p-[10px] text-newTextColor min-h-[120px] outline-none resize-y"
+          className="bg-muted border border-tableBorder rounded-[8px] p-[10px] text-newTextColor min-h-[120px] outline-none resize-y"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder={t(
@@ -1253,7 +1253,7 @@ const SwitchUser = () => {
       {!!mapData?.length && !selected && (
         <>
           <div
-            className="bg-primary/80 fixed start-0 top-0 w-full h-full z-[998]"
+            className="bg-background/80 fixed start-0 top-0 w-full h-full z-[998]"
             onClick={() => setName('')}
           />
           <div className="absolute top-[100%] start-0 w-max min-w-full max-w-[90vw] bg-sixth border border-customColor6 text-textColor z-[999]">
@@ -1390,7 +1390,7 @@ export const Impersonate = () => {
           {!!data?.length && (
             <>
               <div
-                className="bg-primary/80 fixed start-0 top-0 w-full h-full z-[998]"
+                className="bg-background/80 fixed start-0 top-0 w-full h-full z-[998]"
                 onClick={() => setName('')}
               />
               <div className="absolute top-[100%] w-max min-w-full max-w-[90vw] start-0 bg-sixth border border-customColor6 text-textColor z-[999]">

@@ -12,12 +12,22 @@
 }
 
 body {
-  background: var(--new-bgColor) !important;
-  color: var(--new-btn-text);
+  background: var(--background) !important;
+  color: var(--foreground);
+  // Base UI backdrops cover the whole page on iOS Safari
+  position: relative;
 }
 
+// focus indicators are box-shadow rings (focus-visible:ring-*)
 body * {
   outline: none !important;
+}
+
+// forced colors drop box-shadows, give the focused control an outline back
+@media (forced-colors: active) {
+  body *:focus-visible {
+    outline: 2px solid CanvasText !important;
+  }
 }
 
 .box {
@@ -45,7 +55,7 @@ body * {
 }
 
 .showbox {
-  @apply text-primary;
+  @apply text-background;
 }
 .showbox:after {
   @apply bg-textColor;
@@ -74,7 +84,7 @@ body * {
 }
 
 .swal2-modal {
-  @apply bg-primary #{!important};
+  @apply bg-background #{!important};
   @apply border-b-[2px] border-b-sixth;
 }
 
@@ -83,7 +93,7 @@ body * {
 }
 
 .swal2-icon {
-  @apply text-textColor bg-primary #{!important};
+  @apply text-textColor bg-background #{!important};
 }
 
 .swal2-cancel {
@@ -197,7 +207,7 @@ body * {
 }
 
 .react-tags__tag:hover::after {
-  @apply bg-primary;
+  @apply bg-background;
 }
 
 .react-tags__combobox {
@@ -236,7 +246,7 @@ body * {
   right: -2px;
   max-height: 12.5rem;
   overflow-y: auto;
-  @apply bg-input border border-customColor54;
+  @apply bg-muted border border-customColor54;
   border-radius: 6px;
   box-shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -4px,
     rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
@@ -278,7 +288,7 @@ body * {
 /*    display: none;*/
 /*}*/
 .w-md-editor {
-  @apply bg-input #{!important};
+  @apply bg-muted #{!important};
   border: 0 !important;
   box-shadow: none !important;
   border-radius: 8px !important;
@@ -287,7 +297,7 @@ body * {
 }
 
 .w-md-editor-toolbar {
-  @apply bg-input border-fifth #{!important};
+  @apply bg-muted border-fifth #{!important};
   height: 40px !important;
   min-height: 40px !important;
   padding: 0 8px !important;
@@ -687,8 +697,8 @@ html[dir='rtl'] [dir='ltr'] {
 .repeated-strip {
   background: repeating-linear-gradient(
     135deg,
-    var(--new-bgColorInner),
-    var(--new-bgColorInner) 4px,
+    var(--card),
+    var(--card) 4px,
     var(--new-big-strips) 4px,
     var(--new-big-strips) 8px
   );

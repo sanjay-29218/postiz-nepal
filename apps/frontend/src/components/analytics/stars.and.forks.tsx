@@ -13,7 +13,7 @@ export const StarsAndForks: FC<StarsAndForksInterface> = (props) => {
     <>
       {list.map((item) => (
         <div className="flex gap-[24px] h-[272px]" key={item.login}>
-          <div className="flex-1 bg-secondary py-[10px] px-[16px] flex flex-col">
+          <div className="flex-1 bg-card py-[10px] px-[16px] flex flex-col">
             <div className="flex items-center gap-[14px]">
               <div className="bg-fifth p-[8px]">
                 <svg
@@ -56,7 +56,7 @@ export const StarsAndForks: FC<StarsAndForksInterface> = (props) => {
             </div>
           </div>
 
-          <div className="flex-1 bg-secondary py-[10px] px-[16px] flex flex-col">
+          <div className="flex-1 bg-card py-[10px] px-[16px] flex flex-col">
             <div className="flex items-center gap-[14px]">
               <div className="bg-fifth p-[8px]">
                 <svg
@@ -104,7 +104,7 @@ export const StarsAndForks: FC<StarsAndForksInterface> = (props) => {
         {[0, 1].map((p) => (
           <div
             key={p}
-            className="flex-1 bg-secondary py-[24px] px-[16px] gap-[16px] flex flex-col"
+            className="flex-1 bg-card py-[24px] px-[16px] gap-[16px] flex flex-col"
           >
             <div className="flex items-center gap-[14px]">
               <div className="p-[8px] bg-fifth">

@@ -101,7 +101,7 @@ const DeleteAccountComponent: FC<{ isLink?: boolean }> = ({ isLink }) => {
   }, [isSecured]);
 
   const loadingOverlay = loading && (
-    <div className="text-textColor fixed start-0 top-0 bg-primary/80 z-[500] w-full h-full animate-fade flex flex-col items-center justify-center gap-[24px]">
+    <div className="text-textColor fixed start-0 top-0 bg-background/80 z-[500] w-full h-full animate-fade flex flex-col items-center justify-center gap-[24px]">
       <div className="w-[48px] h-[48px] border-[3px] border-forth border-t-transparent rounded-full animate-spin" />
       <div className="text-[20px] font-semibold">
         {t('deleting_your_account', 'Deleting your account...')}
