@@ -174,6 +174,7 @@ export const InstagramAudioSelector: FC<{
         <div className="text-[14px]">{label}</div>
         <div>
           <WithTooltip
+            openOnTap
             content={t(
               'instagram_audio_facebook_login_only',
               'Only available on Instagram with Facebook Login'
@@ -193,6 +194,7 @@ export const InstagramAudioSelector: FC<{
       <div className="flex items-center gap-[6px] text-[14px]">
         {label}
         <WithTooltip
+          openOnTap
           content={t(
             'instagram_original_sound_not_linked',
             'Instagram links a Reel to the sound\'s page only for music. Reels published with an original sound are labeled "Original audio" under your account.'

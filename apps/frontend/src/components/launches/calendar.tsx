@@ -1304,6 +1304,7 @@ const CalendarItem: FC<{
     >
       {state === 'ERROR' && (
         <WithTooltip
+          openOnTap
           content={post.error || 'An error occurred while publishing this post'}
           className="!max-w-[400px] break-words"
         >

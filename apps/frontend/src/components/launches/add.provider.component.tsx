@@ -247,7 +247,7 @@ export const CustomVariables: FC<{
                 <div className="flex flex-col gap-[6px]">
                   <div className="text-[14px] flex items-center gap-[6px]">
                     <span>{variable.label}</span>
-                    <WithTooltip content={variable.hint}>
+                    <WithTooltip openOnTap content={variable.hint}>
                       <span className="w-[16px] h-[16px] rounded-full border border-textColor/60 text-textColor/60 flex items-center justify-center text-[11px] leading-none cursor-help select-none">
                         i
                       </span>

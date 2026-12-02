@@ -1046,6 +1046,7 @@ const GrantCredits = () => {
         <div className="flex items-center gap-[8px]">
           {t('ai_credits', 'AI Credits')}
           <WithTooltip
+            openOnTap
             content={t(
               'granted_credits_one_off',
               'Granted credits are one-off: they count only in the current billing period.\nWhatever is unused stops counting when the next period starts, and only the plan credits renew.'

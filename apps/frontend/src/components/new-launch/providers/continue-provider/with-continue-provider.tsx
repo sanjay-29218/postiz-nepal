@@ -173,6 +173,7 @@ export function withContinueProvider<TItem, TSelection>(
                       {t(disabled.caption.key, disabled.caption.text)}
                     </span>
                     <WithTooltip
+                      openOnTap
                       content={t(disabled.tooltip.key, disabled.tooltip.text)}
                       side="bottom"
                     >

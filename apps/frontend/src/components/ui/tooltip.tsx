@@ -1,4 +1,4 @@
-import { FC, ReactElement, ReactNode } from 'react';
+import { FC, ReactElement, ReactNode, useCallback, useState } from 'react';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { cn } from '@gitroom/frontend/components/ui/utils';
 
@@ -35,20 +35,41 @@ export const TooltipContent: FC<
 );
 
 // shows `content` on hover and focus of its only child, the child element is
-// the trigger itself (refs are merged), so no wrapper element is added
+// the trigger itself (refs are merged), so no wrapper element is added.
+// openOnTap also opens it on a click or a tap, for touch screens, when the
+// tooltip is the only way to read its text; a press outside closes it
 export const WithTooltip: FC<{
   content?: ReactNode;
   side?: BaseTooltip.Positioner.Props['side'];
   className?: string;
+  openOnTap?: boolean;
   children: ReactElement;
-}> = ({ content, side, className, children }) => {
+}> = ({ content, side, className, openOnTap, children }) => {
+  const [open, setOpen] = useState(false);
+
+  const onOpenChange = useCallback(
+    (next: boolean, details: BaseTooltip.Root.ChangeEventDetails) => {
+      if (openOnTap && !next && details.reason === 'trigger-press') {
+        details.cancel();
+        return;
+      }
+      setOpen(next);
+    },
+    [openOnTap]
+  );
+
   if (!content) {
     return children;
   }
 
   return (
-    <Tooltip>
-      <TooltipTrigger delay={300} closeDelay={0} render={children} />
+    <Tooltip open={open} onOpenChange={onOpenChange}>
+      <TooltipTrigger
+        delay={300}
+        closeDelay={0}
+        render={children}
+        {...(openOnTap ? { onClick: () => setOpen(true) } : {})}
+      />
       <TooltipContent side={side} className={className}>
         {content}
       </TooltipContent>
