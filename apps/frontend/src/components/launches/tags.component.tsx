@@ -70,7 +70,8 @@ export const TagsComponentInner: FC<{
   const t = useT();
   const fetch = useFetch();
   const [isOpen, setIsOpen] = useState(false);
-  // stays open while a tag is edited or deleted in a modal
+  // the list steps aside while one of its tags is edited or deleted in a
+  // modal, so it can't stack a second modal, and comes back after
   const [allowClose, setAllowClose] = useState(true);
   const [tagValue, setTagValue] = useState<any[]>(
     (initial?.slice(0) || []).map((p: any) => {
@@ -267,15 +268,7 @@ export const TagsComponentInner: FC<{
   }
 
   return (
-    <Popover
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open && !allowClose) {
-          return;
-        }
-        setIsOpen(open);
-      }}
-    >
+    <Popover open={isOpen && allowClose} onOpenChange={setIsOpen}>
       <PopoverTrigger
         className={cn(
           buttonVariants({ variant: 'outline', size: 'lg' }),
