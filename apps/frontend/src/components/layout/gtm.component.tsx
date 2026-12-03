@@ -1,6 +1,5 @@
 'use client';
 
-import Script from 'next/script';
 import { FC, useEffect } from 'react';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
@@ -37,21 +36,25 @@ export const TrialTracker: FC = () => {
 export const GoogleTagManagerComponent: FC<{ gtmId?: string }> = ({
   gtmId,
 }) => {
-  if (!gtmId) {
-    return null;
-  }
-  return (
-    <>
-      <Script src="/g.js" strategy="afterInteractive" />
+  // loaded after the page is interactive, like next/script did
+  useEffect(() => {
+    if (!gtmId || document.getElementById('google-ads-gtag')) {
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = '/g.js';
+    document.body.appendChild(script);
 
-      <Script id="google-ads-gtag" strategy="afterInteractive">
-        {`
+    const inline = document.createElement('script');
+    inline.id = 'google-ads-gtag';
+    inline.innerHTML = `
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', '${gtmId}');
-  `}
-      </Script>
-    </>
-  );
+  `;
+    document.body.appendChild(inline);
+  }, [gtmId]);
+
+  return null;
 };
