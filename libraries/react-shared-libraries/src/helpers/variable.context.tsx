@@ -28,12 +28,29 @@ interface VariableContextInterface {
   disableXAnalytics: boolean;
   language: string;
   dub: boolean;
+  dubReferDomain: string;
+  mcpClaudeDirectoryUrl: string;
+  mcpChatgptDirectoryUrl: string;
+  mcpCursorDirectoryUrl: string;
+  mcpGrokDirectoryUrl: string;
   mediaProcessing: boolean;
   sentryDsn: string;
   extensionId: string;
   googleAdsId?: string;
   googleAdsTrialTracking?: string;
   recaptchaSiteKey?: string;
+  brandName: string;
+  brandShortName: string;
+  brandDescription: string;
+  brandLogoUrl: string;
+  brandLogoTextUrl: string;
+  brandFaviconUrl: string;
+  brandOgImageUrl: string;
+  supportEmail: string;
+  docsUrl: string;
+  termsUrl: string;
+  privacyUrl: string;
+  sourceCodeUrl: string;
 }
 const VariableContext = createContext({
   stripeClient: '',
@@ -63,10 +80,27 @@ const VariableContext = createContext({
   disableXAnalytics: false,
   language: '',
   dub: false,
+  dubReferDomain: '',
+  mcpClaudeDirectoryUrl: '',
+  mcpChatgptDirectoryUrl: '',
+  mcpCursorDirectoryUrl: '',
+  mcpGrokDirectoryUrl: '',
   mediaProcessing: false,
   sentryDsn: '',
   extensionId: '',
   recaptchaSiteKey: '',
+  brandName: 'Your Brand',
+  brandShortName: 'Your Brand',
+  brandDescription: 'Schedule and publish your social media posts',
+  brandLogoUrl: '',
+  brandLogoTextUrl: '',
+  brandFaviconUrl: '/favicon.ico',
+  brandOgImageUrl: '',
+  supportEmail: '',
+  docsUrl: '',
+  termsUrl: '',
+  privacyUrl: '',
+  sourceCodeUrl: '',
 } as VariableContextInterface);
 export const VariableContextComponent: FC<
   VariableContextInterface & {

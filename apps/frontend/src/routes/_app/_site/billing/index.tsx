@@ -3,7 +3,7 @@ import { BillingComponent } from '@gitroom/frontend/components/billing/billing.c
 import { pageTitle } from '@gitroom/frontend/components/layout/page.title';
 
 export const Route = createFileRoute('/_app/_site/billing/')({
-  head: pageTitle((isGeneral) => `${isGeneral ? 'Postiz' : 'Gitroom'} Billing`),
+  head: pageTitle((brandName) => `${brandName} Billing`),
   component: Page,
 });
 

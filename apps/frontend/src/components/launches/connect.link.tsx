@@ -7,6 +7,8 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { PlatformIcon } from '@gitroom/frontend/components/ui/platform.icon.component';
 import { LogoTextComponent } from '@gitroom/frontend/components/ui/logo-text.component';
+import { BrandMonogram } from '@gitroom/frontend/components/new-layout/logo';
+import { useVariables } from '@gitroom/react/helpers/variable.context';
 
 interface ConnectLinkDetails {
   identifier: string;
@@ -64,6 +66,7 @@ const Row: FC<{ icon: ReactNode; children: ReactNode }> = ({
 
 export const ConnectLink: FC<{ token: string }> = ({ token }) => {
   const t = useT();
+  const { brandName, brandLogoUrl } = useVariables();
   const fetch = useFetch();
   const { data, error, isLoading, mutate } = useConnectLink(token);
   const [submitting, setSubmitting] = useState(false);
@@ -152,11 +155,15 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
             <div className="absolute -bottom-[90px] right-0 w-[240px] h-[200px] bg-[#FC69FF] rounded-full blur-[70px] opacity-60" />
             <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.22)_1px,transparent_1px)] bg-[length:7px_7px]" />
             <div className="relative w-[72px] h-[72px] rounded-[18px] bg-[#0B0A0A] border-[2px] border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-center">
-              <img
-                src="/postiz.svg"
-                alt="Postiz"
-                className="w-[40px] h-[44px]"
-              />
+              {brandLogoUrl ? (
+                <img
+                  src={brandLogoUrl}
+                  alt={brandName}
+                  className="w-[44px] h-[44px] object-contain"
+                />
+              ) : (
+                <BrandMonogram />
+              )}
             </div>
             <div className="relative w-[36px] h-[36px] rounded-[10px] bg-[#1A1919] border border-[#2A2929] flex items-center justify-center">
               <svg
@@ -187,7 +194,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
             <h1 className="text-[24px] leading-[32px] font-semibold text-center">
               {t(
                 'connect_link_title',
-                'Postiz wants to connect to your {{platform}}',
+                '{{- brandName}} wants to connect to your {{platform}}',
                 values
               )}
             </h1>
@@ -208,7 +215,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
               >
                 {t(
                   'connect_link_automate',
-                  'Postiz will automate your {{platform}} account: it can schedule and publish posts on your behalf',
+                  '{{- brandName}} will automate your {{platform}} account: it can schedule and publish posts on your behalf',
                   values
                 )}
               </Row>
@@ -223,7 +230,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
               >
                 {t(
                   'connect_link_system',
-                  'Everything goes through the Postiz system: your account is added to a Postiz workspace and managed from there'
+                  'Everything goes through the {{- brandName}} system: your account is added to a {{- brandName}} workspace and managed from there'
                 )}
               </Row>
               {!!data.redirectTo && (
@@ -238,7 +245,7 @@ export const ConnectLink: FC<{ token: string }> = ({ token }) => {
                 >
                   {t(
                     'connect_link_redirect',
-                    'When you are done you will be sent to {{site}}, a website outside of Postiz',
+                    'When you are done you will be sent to {{site}}, a website outside of {{- brandName}}',
                     values
                   )}
                 </Row>

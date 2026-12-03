@@ -3,7 +3,7 @@ import { MediaLayoutComponent } from '@gitroom/frontend/components/new-layout/la
 import { pageTitle } from '@gitroom/frontend/components/layout/page.title';
 
 export const Route = createFileRoute('/_app/_site/media')({
-  head: pageTitle((isGeneral) => `${isGeneral ? 'Postiz' : 'Gitroom'} Media`),
+  head: pageTitle((brandName) => `${brandName} Media`),
   component: Page,
 });
 

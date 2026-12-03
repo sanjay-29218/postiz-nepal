@@ -29,6 +29,7 @@ import { getSsrfSafeDispatcher } from '@gitroom/nestjs-libraries/dtos/webhooks/s
 import { ThrottlerRealIpGuard } from '@gitroom/nestjs-libraries/throttler/throttler.provider';
 import { PermissionsService } from '@gitroom/backend/services/auth/permissions/permissions.service';
 import { isPrepaidBillingConfigured } from '@gitroom/nestjs-libraries/services/payment/payment.providers';
+import { getBrand } from '@gitroom/helpers/configuration/brand';
 
 @ApiTags('Integrations')
 @Controller('/integrations')
@@ -421,7 +422,9 @@ export class NoAuthIntegrationsController {
     );
     if (!ability.can(AuthorizationActions.Create, Sections.CHANNEL)) {
       throw new HttpException(
-        'This Postiz workspace reached the channel limit of its plan, it has to be upgraded before another channel can be added',
+        `This ${
+          getBrand().name
+        } workspace reached the channel limit of its plan, it has to be upgraded before another channel can be added`,
         400
       );
     }

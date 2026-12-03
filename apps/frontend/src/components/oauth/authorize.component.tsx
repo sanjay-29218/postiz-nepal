@@ -5,6 +5,8 @@ import { useSearchParams } from '@gitroom/helpers/utils/navigation';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { Logo } from '@gitroom/frontend/components/new-layout/logo';
 import { OAuthSelfHosted } from '@gitroom/frontend/components/oauth/self.hosted.component';
+import { useVariables } from '@gitroom/react/helpers/variable.context';
+import { BrandFooter } from '@gitroom/frontend/components/layout/brand.footer.component';
 import useSWR from 'swr';
 
 const useCurrentUser = (logged: boolean) => {
@@ -31,6 +33,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [selfHosted, setSelfHosted] = useState(false);
+  const { brandName } = useVariables();
 
   const clientId = searchParams.get('client_id');
   const responseType = searchParams.get('response_type');
@@ -146,8 +149,8 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
     return (
       <div className="flex flex-1 items-center justify-center text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-30">
-          <div className="absolute top-[20%] left-[10%] w-[300px] h-[300px] bg-[#612BD3] rounded-full blur-[120px]" />
-          <div className="absolute bottom-[20%] right-[10%] w-[250px] h-[250px] bg-[#FC69FF] rounded-full blur-[120px]" />
+          <div className="absolute top-[20%] left-[10%] w-[300px] h-[300px] bg-brandPrimary rounded-full blur-[120px]" />
+          <div className="absolute bottom-[20%] right-[10%] w-[250px] h-[250px] bg-brandAccent rounded-full blur-[120px]" />
         </div>
         <div className="relative z-10 text-center">
           <div className="flex justify-center mb-[24px]">
@@ -157,7 +160,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
             Please wait...
           </div>
           <div className="mt-[32px] flex justify-center">
-            <div className="w-[48px] h-[48px] border-[3px] border-[#612BD3] border-t-transparent rounded-full animate-spin" />
+            <div className="w-[48px] h-[48px] border-[3px] border-brandPrimary border-t-transparent rounded-full animate-spin" />
           </div>
         </div>
       </div>
@@ -168,8 +171,8 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
     return (
       <div className="flex flex-1 items-center justify-center text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-30">
-          <div className="absolute top-[20%] left-[10%] w-[300px] h-[300px] bg-[#612BD3] rounded-full blur-[120px]" />
-          <div className="absolute bottom-[20%] right-[10%] w-[250px] h-[250px] bg-[#FC69FF] rounded-full blur-[120px]" />
+          <div className="absolute top-[20%] left-[10%] w-[300px] h-[300px] bg-brandPrimary rounded-full blur-[120px]" />
+          <div className="absolute bottom-[20%] right-[10%] w-[250px] h-[250px] bg-brandAccent rounded-full blur-[120px]" />
         </div>
         <div className="relative z-10 text-center">
           <div className="flex justify-center mb-[24px]">
@@ -194,6 +197,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
           <div className="text-[16px] text-gray-400 max-w-[400px]">
             {error}
           </div>
+          <BrandFooter className="mt-[20px] justify-center" />
         </div>
       </div>
     );
@@ -206,8 +210,8 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
   return (
     <div className="flex flex-1 items-center justify-center text-white relative overflow-hidden">
       <div className="absolute inset-0 opacity-30">
-        <div className="absolute top-[20%] left-[10%] w-[300px] h-[300px] bg-[#612BD3] rounded-full blur-[120px]" />
-        <div className="absolute bottom-[20%] right-[10%] w-[250px] h-[250px] bg-[#FC69FF] rounded-full blur-[120px]" />
+        <div className="absolute top-[20%] left-[10%] w-[300px] h-[300px] bg-brandPrimary rounded-full blur-[120px]" />
+        <div className="absolute bottom-[20%] right-[10%] w-[250px] h-[250px] bg-brandAccent rounded-full blur-[120px]" />
       </div>
 
       <div className="relative z-10 w-full max-w-[500px] mx-auto px-[20px]">
@@ -256,7 +260,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
             <>
               <div className="border-t border-[#2A2929] pt-[16px]">
                 <div className="text-[14px] text-gray-400 mb-[12px]">
-                  This application is requesting access to your Postiz
+                  This application is requesting access to your {brandName}{' '}
                   account. It will be able to:
                 </div>
                 <ul className="text-[14px] list-disc list-inside space-y-[4px]">
@@ -280,7 +284,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
                   <button
                     onClick={() => handleAction('approve')}
                     disabled={submitting || !organization}
-                    className="flex-1 bg-[#612BD3] hover:bg-[#7B3FF2] disabled:opacity-50 text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
+                    className="flex-1 bg-brandPrimary hover:bg-[#7B3FF2] disabled:opacity-50 text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
                   >
                     Authorize
                   </button>
@@ -295,9 +299,9 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
               ) : (
                 <button
                   onClick={signIn}
-                  className="bg-[#612BD3] hover:bg-[#7B3FF2] text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
+                  className="bg-brandPrimary hover:bg-[#7B3FF2] text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
                 >
-                  Sign in to Postiz
+                  Sign in to {brandName}
                 </button>
               )}
 
@@ -313,6 +317,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
             </>
           )}
         </div>
+        <BrandFooter className="mt-[20px] justify-center" />
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import { Organization, ShortLinkPreference, User } from '@prisma/client';
 import { AutopostService } from '@gitroom/nestjs-libraries/database/prisma/autopost/autopost.service';
 import { isPrepaidBillingConfigured } from '@gitroom/nestjs-libraries/services/payment/payment.providers';
+import { getBrand } from '@gitroom/helpers/configuration/brand';
 
 @Injectable()
 export class OrganizationService {
@@ -146,7 +147,10 @@ export class OrganizationService {
       body.email
     );
     if (!users.length) {
-      throw new HttpException('No Postiz account found for this email', 400);
+      throw new HttpException(
+        `No ${getBrand().name} account found for this email`,
+        400
+      );
     }
 
     if (users.length > 1) {

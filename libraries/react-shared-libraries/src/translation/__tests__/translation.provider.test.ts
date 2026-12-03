@@ -12,10 +12,27 @@ const SignIn = () => {
   return createElement('span', null, t('sign_in', 'Sign In'));
 };
 
+const BackToBrand = () => {
+  const t = useT();
+  return createElement(
+    'span',
+    null,
+    t('back_to_postiz', 'Back to {{- brandName}}')
+  );
+};
+
 // streamed like the server render, so it waits for the locale to load
-const render = async (language: string) => {
+const render = async (
+  language: string,
+  brandName = 'Your Brand',
+  component = SignIn
+) => {
   const { prelude } = await prerender(
-    createElement(TranslationProvider, { language }, createElement(SignIn))
+    createElement(
+      TranslationProvider,
+      { language, brandName },
+      createElement(component)
+    )
   );
   return new Response(prelude).text();
 };
@@ -29,6 +46,23 @@ describe('TranslationProvider', () => {
 
   it('falls back to english for an unknown language', async () => {
     expect(await render('xx')).toBe('<span>Sign In</span>');
+  });
+
+  it('puts the brand name in the texts of every language', async () => {
+    const [en, de] = await Promise.all([
+      render('en', 'Acme Social', BackToBrand),
+      render('de', 'Acme Social', BackToBrand),
+    ]);
+    expect(en).toBe('<span>Back to Acme Social</span>');
+    expect(de).toContain('Acme Social');
+    expect(de).not.toContain('brandName');
+  });
+
+  it('keeps an ampersand of the brand name as it is', async () => {
+    // React escapes it once, i18next must not escape it before
+    expect(await render('en', 'A & B', BackToBrand)).toBe(
+      '<span>Back to A &amp; B</span>'
+    );
   });
 
   it('never switches the shared instance', async () => {

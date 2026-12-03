@@ -60,6 +60,8 @@ describe('proxy middleware', () => {
       '/api/uploads/a.png',
       '/favicon.ico',
       '/postiz.svg',
+      '/favicon.svg',
+      '/apple-touch-icon.png',
       '/g.js',
       '/assets/main-123.js',
       '/auth/bg-login.png',

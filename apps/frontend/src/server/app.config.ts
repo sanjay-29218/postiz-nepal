@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getCookie } from '@tanstack/react-start/server';
 import { internalFetch } from '@gitroom/helpers/utils/internal.fetch';
+import { getBrand } from '@gitroom/helpers/configuration/brand';
 import { sanitizePostContent } from '@gitroom/helpers/utils/sanitize.post.content';
 import {
   cookieName,
@@ -14,6 +15,7 @@ import {
 // middleware: add createCsrfMiddleware there before adding one that writes.
 export const getAppConfig = createServerFn({ method: 'GET' }).handler(
   async () => {
+    const brand = getBrand();
     return {
       language: getCookie(cookieName) || fallbackLng,
       storageProvider: process.env.STORAGE_PROVIDER! as 'local' | 'cloudflare',
@@ -51,6 +53,24 @@ export const getAppConfig = createServerFn({ method: 'GET' }).handler(
         !!process.env.RUNPOD_API_KEY &&
         !!process.env.RUNPOD_ENDPOINT_ID,
       datafastWebsiteId: process.env.DATAFAST_WEBSITE_ID || '',
+      plausibleDomain: process.env.PLAUSIBLE_DOMAIN || '',
+      dubReferDomain: process.env.DUB_REFER_DOMAIN || '',
+      mcpClaudeDirectoryUrl: process.env.MCP_CLAUDE_DIRECTORY_URL || '',
+      mcpChatgptDirectoryUrl: process.env.MCP_CHATGPT_DIRECTORY_URL || '',
+      mcpCursorDirectoryUrl: process.env.MCP_CURSOR_DIRECTORY_URL || '',
+      mcpGrokDirectoryUrl: process.env.MCP_GROK_DIRECTORY_URL || '',
+      brandName: brand.name,
+      brandShortName: brand.shortName,
+      brandDescription: brand.description,
+      brandLogoUrl: brand.logoUrl,
+      brandLogoTextUrl: brand.logoTextUrl,
+      brandFaviconUrl: brand.faviconUrl,
+      brandOgImageUrl: brand.ogImageUrl,
+      supportEmail: brand.supportEmail,
+      docsUrl: brand.docsUrl,
+      termsUrl: brand.termsUrl,
+      privacyUrl: brand.privacyUrl,
+      sourceCodeUrl: brand.sourceCodeUrl,
     };
   }
 );
@@ -72,7 +92,10 @@ export const getPublicPost = createServerFn({ method: 'GET' })
         return [];
       }
       // sanitized on the server, the page renders the same html in the browser
-      return posts.map((p) => ({ ...p, content: sanitizePostContent(p.content) }));
+      return posts.map((p) => ({
+        ...p,
+        content: sanitizePostContent(p.content),
+      }));
     } catch {
       return [];
     }

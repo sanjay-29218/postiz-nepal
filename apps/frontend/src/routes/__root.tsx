@@ -23,19 +23,55 @@ export const Route = createRootRoute({
   // app is open
   staleTime: Infinity,
   shouldReload: false,
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-    ],
-    links: [
-      { rel: 'icon', href: '/favicon.ico', sizes: 'any' },
-      { rel: 'stylesheet', href: fontsCss },
-      { rel: 'stylesheet', href: globalCss },
-      { rel: 'stylesheet', href: tooltipCss },
-      { rel: 'stylesheet', href: copilotCss },
-    ],
-  }),
+  // the default title and the share meta of every page, routes override the
+  // title with pageTitle
+  head: ({ loaderData }) => {
+    const favicon = loaderData?.brandFaviconUrl || '/favicon.ico';
+    return {
+      meta: [
+        { charSet: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        ...(loaderData
+          ? [
+              { title: loaderData.brandName },
+              { name: 'description', content: loaderData.brandDescription },
+              { property: 'og:title', content: loaderData.brandName },
+              {
+                property: 'og:description',
+                content: loaderData.brandDescription,
+              },
+              { property: 'og:site_name', content: loaderData.brandName },
+              ...(loaderData.brandOgImageUrl
+                ? [
+                    {
+                      property: 'og:image',
+                      content: loaderData.brandOgImageUrl,
+                    },
+                  ]
+                : []),
+              {
+                name: 'twitter:card',
+                content: loaderData.brandOgImageUrl
+                  ? 'summary_large_image'
+                  : 'summary',
+              },
+            ]
+          : []),
+      ],
+      links: [
+        { rel: 'icon', href: favicon, sizes: 'any' },
+        // a custom favicon is used as the home screen icon too
+        {
+          rel: 'apple-touch-icon',
+          href: favicon === '/favicon.ico' ? '/apple-touch-icon.png' : favicon,
+        },
+        { rel: 'stylesheet', href: fontsCss },
+        { rel: 'stylesheet', href: globalCss },
+        { rel: 'stylesheet', href: tooltipCss },
+        { rel: 'stylesheet', href: copilotCss },
+      ],
+    };
+  },
   component: RootComponent,
   errorComponent: RootError,
   notFoundComponent: NotFound,
