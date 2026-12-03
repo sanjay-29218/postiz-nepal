@@ -146,15 +146,24 @@ const tabbableSelector = [
 
 const wrapTabInside = (event: ReactKeyboardEvent<HTMLElement>) => {
   const popup = event.currentTarget;
-  if (event.key !== 'Tab' || !popup.contains(event.target as Node)) {
+  // a control that already used Tab (e.g. to indent in an editor) keeps it
+  if (
+    event.key !== 'Tab' ||
+    event.defaultPrevented ||
+    !popup.contains(event.target as Node)
+  ) {
     return;
   }
+  // skip controls hidden with css (e.g. `mobile:hidden`), where the browser
+  // can tell, so focus never wraps to something that can't take it
   const tabbables = Array.from(
     popup.querySelectorAll<HTMLElement>(tabbableSelector)
   ).filter(
     (element) =>
       !element.hasAttribute('data-base-ui-focus-guard') &&
-      !element.closest('[hidden],[inert],[aria-hidden="true"]')
+      !element.closest('[hidden],[inert],[aria-hidden="true"]') &&
+      (typeof element.checkVisibility !== 'function' ||
+        element.checkVisibility())
   );
   const first = tabbables[0];
   const last = tabbables[tabbables.length - 1];
