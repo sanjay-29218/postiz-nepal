@@ -1,4 +1,11 @@
-import { FC, ReactElement, ReactNode, useCallback, useState } from 'react';
+import {
+  FC,
+  ReactElement,
+  ReactNode,
+  useCallback,
+  useRef,
+  useState,
+} from 'react';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { cn } from '@gitroom/frontend/components/ui/utils';
 
@@ -37,7 +44,7 @@ export const TooltipContent: FC<
 // shows `content` on hover and focus of its only child, the child element is
 // the trigger itself (refs are merged), so no wrapper element is added.
 // openOnTap also opens it on a click or a tap, for touch screens, when the
-// tooltip is the only way to read its text; a press outside closes it
+// tooltip is the only way to read its text; a press outside or Escape closes it
 export const WithTooltip: FC<{
   content?: ReactNode;
   side?: BaseTooltip.Positioner.Props['side'];
@@ -46,17 +53,35 @@ export const WithTooltip: FC<{
   children: ReactElement;
 }> = ({ content, side, className, openOnTap, children }) => {
   const [open, setOpen] = useState(false);
+  // opened by a click or a tap, then only a press outside or Escape closes it:
+  // a touch also ends with a pointer leave and a focus change
+  const openedByTap = useRef(false);
 
   const onOpenChange = useCallback(
     (next: boolean, details: BaseTooltip.Root.ChangeEventDetails) => {
-      if (openOnTap && !next && details.reason === 'trigger-press') {
+      if (
+        openOnTap &&
+        !next &&
+        (details.reason === 'trigger-press' ||
+          (openedByTap.current &&
+            details.reason !== 'outside-press' &&
+            details.reason !== 'escape-key'))
+      ) {
         details.cancel();
         return;
+      }
+      if (!next) {
+        openedByTap.current = false;
       }
       setOpen(next);
     },
     [openOnTap]
   );
+
+  const openByTap = useCallback(() => {
+    openedByTap.current = true;
+    setOpen(true);
+  }, []);
 
   if (!content) {
     return children;
@@ -68,7 +93,7 @@ export const WithTooltip: FC<{
         delay={300}
         closeDelay={0}
         render={children}
-        {...(openOnTap ? { onClick: () => setOpen(true) } : {})}
+        {...(openOnTap ? { onClick: openByTap } : {})}
       />
       <TooltipContent side={side} className={className}>
         {content}
