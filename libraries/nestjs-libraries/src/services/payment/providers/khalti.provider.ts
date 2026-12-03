@@ -14,6 +14,7 @@ import {
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { PrepaidPaymentService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/prepaid.payment.service';
 import { KHALTI_PROVIDER } from '@gitroom/nestjs-libraries/services/payment/payment.providers';
+import { getBrand } from '@gitroom/helpers/configuration/brand';
 
 // Khalti KPG-2: server side initiate returns a hosted payment url and a pidx,
 // the browser comes back to return_url and the lookup API decides the grant.
@@ -77,7 +78,7 @@ export class KhaltiProvider extends PaymentProviderAbstract {
         website_url: (process.env.FRONTEND_URL || '').replace(/\/+$/, ''),
         amount: input.amountNpr * 100,
         purchase_order_id: input.transactionUuid,
-        purchase_order_name: `Postiz ${input.tier} (${input.periodMonths}M)`,
+        purchase_order_name: `${getBrand().name} ${input.tier} (${input.periodMonths}M)`,
         ...(Object.keys(customerInfo).length
           ? { customer_info: customerInfo }
           : {}),

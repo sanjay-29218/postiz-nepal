@@ -2,6 +2,7 @@ import { HttpException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
+import { getBrand } from '@gitroom/helpers/configuration/brand';
 import { PrepaidPaymentRepository } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/prepaid.payment.repository';
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { NotificationService } from '@gitroom/nestjs-libraries/database/prisma/notifications/notification.service';
@@ -372,7 +373,7 @@ export class PrepaidPaymentService {
       const until = dayjs.utc(grant.periodEnd).format('D MMM, YYYY');
       await this.notifyAdmins(
         payment.organizationId,
-        'Your Postiz payment was received',
+        `Your ${getBrand().name} payment was received`,
         grant.lowerTierConvertedDays === null
           ? `Thank you! Your ${grant.tier} plan is active until ${until} (UTC).`
           : `Thank you! Your ${
@@ -420,7 +421,7 @@ export class PrepaidPaymentService {
         number: p.transactionUuid,
         tier: p.tier,
         period: `${p.periodMonths}M`,
-        description: `Postiz ${p.tier} (${p.periodMonths} month${
+        description: `${getBrand().name} ${p.tier} (${p.periodMonths} month${
           p.periodMonths > 1 ? 's' : ''
         }, ${p.provider})`,
         amount: p.amountNpr * 100,
@@ -502,7 +503,7 @@ export class PrepaidPaymentService {
 
         await this.notifyAdmins(
           subscription.organizationId,
-          `Your Postiz plan expires in ${daysRemaining} day${
+          `Your ${getBrand().name} plan expires in ${daysRemaining} day${
             daysRemaining > 1 ? 's' : ''
           }`,
           `Your ${subscription.subscriptionTier} plan expires on ${dayjs
@@ -543,7 +544,7 @@ export class PrepaidPaymentService {
 
       await this.notifyAdmins(
         subscription.organizationId,
-        'Your Postiz plan has expired',
+        `Your ${getBrand().name} plan has expired`,
         `Your ${
           subscription.subscriptionTier
         } plan has expired and your channels were paused. Renew it from the <a href="${trimUrl(

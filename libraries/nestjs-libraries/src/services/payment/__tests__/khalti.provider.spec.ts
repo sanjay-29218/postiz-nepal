@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KhaltiProvider } from '@gitroom/nestjs-libraries/services/payment/providers/khalti.provider';
+import { getBrand } from '@gitroom/helpers/configuration/brand';
 
 // Never a real key: every Khalti call is mocked
 const SECRET = 'test-khalti-secret-not-real';
@@ -81,7 +82,7 @@ describe('KhaltiProvider', () => {
         website_url: 'https://app.test',
         amount: 950000,
         purchase_order_id: 'tx-1',
-        purchase_order_name: 'Postiz STANDARD (3M)',
+        purchase_order_name: `${getBrand().name} STANDARD (3M)`,
         customer_info: { name: 'Ram', email: 'ram@example.com' },
       });
     });
