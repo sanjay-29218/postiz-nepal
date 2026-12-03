@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "tailwind.config.cjs",
+    "css": "src/styles/global.scss",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "none",
+  "aliases": {
+    "components": "@gitroom/frontend/components",
+    "ui": "@gitroom/frontend/components/ui",
+    "utils": "@gitroom/frontend/components/ui/utils",
+    "lib": "@gitroom/frontend/components/ui",
+    "hooks": "@gitroom/frontend/components/ui"
+  }
+}

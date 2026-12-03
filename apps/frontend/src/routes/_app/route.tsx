@@ -8,6 +8,7 @@ import { FacebookComponent } from '@gitroom/frontend/components/layout/facebook.
 import { GoogleTagManagerComponent } from '@gitroom/frontend/components/layout/gtm.component';
 import { HtmlComponent } from '@gitroom/frontend/components/layout/html.component';
 import { ChangeDirClient } from '@gitroom/frontend/components/new-layout/change.dir.client';
+import { AppDirectionProvider } from '@gitroom/frontend/components/new-layout/change.dir';
 import { rootConfig } from '@gitroom/frontend/components/layout/page.title';
 import { TranslationProvider } from '@gitroom/react/translation/get.transation.service.client';
 
@@ -64,18 +65,20 @@ function AppLayout() {
       brandName={config.brandName}
     >
       <ChangeDirClient />
-      <VariableContextComponent {...config}>
-        <SentryComponent>
-          <HtmlComponent />
-          <DubAnalytics />
-          <FacebookComponent />
-          <GoogleTagManagerComponent gtmId={config.googleAdsId} />
-          <LayoutContext>
-            <UtmSaver />
-            <Outlet />
-          </LayoutContext>
-        </SentryComponent>
-      </VariableContextComponent>
+      <AppDirectionProvider language={config.language}>
+        <VariableContextComponent {...config}>
+          <SentryComponent>
+            <HtmlComponent />
+            <DubAnalytics />
+            <FacebookComponent />
+            <GoogleTagManagerComponent gtmId={config.googleAdsId} />
+            <LayoutContext>
+              <UtmSaver />
+              <Outlet />
+            </LayoutContext>
+          </SentryComponent>
+        </VariableContextComponent>
+      </AppDirectionProvider>
     </TranslationProvider>
   );
 }

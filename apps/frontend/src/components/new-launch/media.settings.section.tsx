@@ -10,6 +10,7 @@ import { hasExtension } from '@gitroom/helpers/utils/has.extension';
 import { VideoFrame } from '@gitroom/react/helpers/video.frame';
 import { MediaSettingsIcon } from '@gitroom/frontend/components/ui/icons';
 import { MediaComponentInner } from '@gitroom/frontend/components/launches/helpers/media.settings.component';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 // the values the editor lets the user change: the global ones, or the ones
 // of a channel that was customized
@@ -79,30 +80,32 @@ export const MediaSettingsSection: FC = () => {
       <div className="flex flex-col gap-[4px]">
         <div className="flex items-center gap-[6px] text-[14px] font-[600]">
           {t('thumbnails_and_alt_text', 'Thumbnails & alt text')}
-          <svg
-            data-tooltip-id="tooltip"
-            data-tooltip-class-name="!max-w-[400px] break-words"
-            data-tooltip-content={t(
+          <WithTooltip
+            content={t(
               'media_settings_section_tooltip',
               'Thumbnails apply to videos in the main post and are sent to every channel that supports them. YouTube may ignore them on videos it treats as Shorts (vertical, up to 3 minutes) without failing the publish, and requires a phone-verified channel for custom thumbnails. If YouTube rejects the thumbnail the video is still published, and {{- brandName}} cannot check eligibility in advance.'
             )}
-            className="cursor-help text-[#A3A3A3]"
-            xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            className="!max-w-[400px] break-words"
           >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 16v-4" />
-            <path d="M12 8h.01" />
-          </svg>
+            <svg
+              className="cursor-help text-muted-foreground"
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4" />
+              <path d="M12 8h.01" />
+            </svg>
+          </WithTooltip>
         </div>
-        <div className="text-[12px] text-[#A3A3A3]">
+        <div className="text-[12px] text-muted-foreground">
           {t(
             'media_settings_section_description',
             'Click a media item to set its alt text, or its thumbnail if it is a video.'

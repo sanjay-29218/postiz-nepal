@@ -9,7 +9,13 @@ import { ColorPicker } from '@gitroom/react/form/color.picker';
 import { Button } from '@gitroom/react/form/button';
 import { uniqBy } from 'lodash';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useClickOutside } from '@mantine/hooks';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@gitroom/frontend/components/ui/popover';
+import { buttonVariants } from '@gitroom/frontend/components/ui/button';
+import { cn } from '@gitroom/frontend/components/ui/utils';
 import clsx from 'clsx';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import {
@@ -64,6 +70,8 @@ export const TagsComponentInner: FC<{
   const t = useT();
   const fetch = useFetch();
   const [isOpen, setIsOpen] = useState(false);
+  // the list steps aside while one of its tags is edited or deleted in a
+  // modal, so it can't stack a second modal, and comes back after
   const [allowClose, setAllowClose] = useState(true);
   const [tagValue, setTagValue] = useState<any[]>(
     (initial?.slice(0) || []).map((p: any) => {
@@ -71,13 +79,6 @@ export const TagsComponentInner: FC<{
     })
   );
   const modals = useModals();
-
-  const ref = useClickOutside(() => {
-    if (!isOpen || !allowClose) {
-      return;
-    }
-    setIsOpen(false);
-  });
 
   const addTag = useCallback(async () => {
     const val: string | undefined = await new Promise((resolve) => {
@@ -157,9 +158,7 @@ export const TagsComponentInner: FC<{
         if (val) {
           const updated = newValues.tags.find((p: any) => p.id === tag.id);
           if (updated && tagValue.find((a) => a.id === tag.id)) {
-            const modify = tagValue.map((a) =>
-              a.id === tag.id ? updated : a
-            );
+            const modify = tagValue.map((a) => (a.id === tag.id ? updated : a));
             setTagValue(modify);
             onChange({
               target: {
@@ -189,6 +188,7 @@ export const TagsComponentInner: FC<{
         const confirmed: boolean = await new Promise((resolve) => {
           modals.openModal({
             title: t('delete_tag', 'Delete Tag'),
+            onClose: () => resolve(false),
             children: (close) => (
               <ConfirmDeleteModal
                 tagName={tag.name}
@@ -243,7 +243,7 @@ export const TagsComponentInner: FC<{
           >
             <div className="flex-1 flex">
               <span
-                className="text-[14px] font-[600] text-[#fff] px-[12px] pt-[4px] pb-[6px] rounded-[6px] text-shadow-tags break-all"
+                className="text-[14px] font-[600] text-white px-[12px] pt-[4px] pb-[6px] rounded-[6px] text-shadow-tags break-all"
                 style={{ backgroundColor: p.color }}
               >
                 {p.name}
@@ -257,7 +257,7 @@ export const TagsComponentInner: FC<{
         ))}
         <div
           onClick={addTag}
-          className="cursor-pointer gap-[8px] flex w-full h-[44px] rounded-[8px] px-[16px] justify-center items-center bg-[#D82D7E] text-white select-none"
+          className="cursor-pointer gap-[8px] flex w-full h-[44px] rounded-[8px] px-[16px] justify-center items-center bg-ai text-white select-none"
         >
           <PlusIcon size={20} />
           <div className="text-[15px] font-[600]">
@@ -269,21 +269,15 @@ export const TagsComponentInner: FC<{
   }
 
   return (
-    <div
-      ref={ref}
-      className={clsx(
-        'border rounded-[8px] justify-center flex items-center relative h-[44px] text-[15px] font-[600] select-none',
-        isOpen ? 'border-[#612BD3]' : 'border-newTextColor/10'
-      )}
-    >
-      <div
-        onClick={() => setIsOpen(!isOpen)}
-        className="px-[16px] justify-center flex gap-[8px] items-center h-full select-none flex-1"
+    <Popover open={isOpen && allowClose} onOpenChange={setIsOpen}>
+      <PopoverTrigger
+        className={cn(
+          buttonVariants({ variant: 'outline', size: 'lg' }),
+          'h-[44px] px-4 text-[15px] font-semibold data-[popup-open]:border-ring data-[popup-open]:bg-accent'
+        )}
       >
-        <div className="cursor-pointer">
-          <TagIcon />
-        </div>
-        <div className="cursor-pointer flex gap-[4px]">
+        <TagIcon />
+        <div className="flex gap-[4px]">
           {tagValue.length === 0 ? (
             t('add_new_tag', 'Add New Tag')
           ) : (
@@ -292,7 +286,7 @@ export const TagsComponentInner: FC<{
                 className="h-full flex justify-center items-center px-[8px] rounded-[4px]"
                 style={{ backgroundColor: tagValue[0].color }}
               >
-                <span className="text-shadow-tags text-[#fff]">
+                <span className="text-shadow-tags text-white">
                   {tagValue[0].name}
                 </span>
               </div>
@@ -300,60 +294,61 @@ export const TagsComponentInner: FC<{
             </>
           )}
         </div>
-        <div className="cursor-pointer">
-          <DropdownArrowIcon rotated={isOpen} />
-        </div>
-      </div>
-      {isOpen && (
-        <div className="z-[300] absolute start-0 bottom-[100%] w-[240px] bg-newBgColorInner p-[12px] menu-shadow -translate-y-[10px] flex flex-col">
-          {(data?.tags || []).map((p: any) => (
-            <div
-              onClick={toggleTag(p)}
-              key={p.name}
-              className="min-h-[40px] py-[8px] px-[20px] -mx-[12px] flex gap-[8px] items-center group"
-            >
-              <Check
-                onChange={() => {}}
-                value={!!tagValue.find((a) => a.id === p.id)}
-              />
-              <div className="h-full flex items-center flex-1 break-all">
-                <span
-                  className="text-[#fff] px-[8px] rounded-[8px] text-shadow-tags"
-                  style={{ backgroundColor: p.color }}
-                >
-                  {p.name}
-                </span>
-              </div>
-              <div
-                onClick={(e) => editTag(p, e)}
-                className="ms-auto me-[12px] transition-opacity cursor-pointer opacity-60 hover:opacity-100"
-              >
-                <PencilIcon size={12} />
-              </div>
-              {!tagValue.find((a) => a.id === p.id) && (
-                <div
-                  onClick={(e) => deleteTag(p, e)}
-                  className="transition-opacity cursor-pointer text-red-500 text-[14px] font-[600]"
-                >
-                  ×
-                </div>
-              )}
-            </div>
-          ))}
+        <DropdownArrowIcon rotated={isOpen} />
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        align="start"
+        className="flex w-[240px] max-h-[360px] flex-col overflow-y-auto p-1"
+      >
+        {(data?.tags || []).map((p: any) => (
           <div
-            onClick={addTag}
-            className="cursor-pointer gap-[8px] flex w-full h-[34px] rounded-[8px] mt-[12px] px-[16px] justify-center items-center bg-[#612BD3] text-white"
+            onClick={toggleTag(p)}
+            key={p.name}
+            className="min-h-[36px] py-[6px] px-2 rounded-md flex gap-[8px] items-center group cursor-pointer text-[13px] hover:bg-accent"
           >
-            <div>
-              <PlusIcon />
+            <Check
+              onChange={() => {}}
+              value={!!tagValue.find((a) => a.id === p.id)}
+            />
+            <div className="h-full flex items-center flex-1 break-all">
+              <span
+                className="text-white px-[8px] rounded-[8px] text-shadow-tags"
+                style={{ backgroundColor: p.color }}
+              >
+                {p.name}
+              </span>
             </div>
-            <div className="text-[13px] font-[600]">
-              {t('add_new_tag', 'Add New Tag')}
+            <div
+              onClick={(e) => editTag(p, e)}
+              className="ms-auto me-[12px] transition-opacity cursor-pointer opacity-60 hover:opacity-100"
+            >
+              <PencilIcon size={12} />
             </div>
+            {!tagValue.find((a) => a.id === p.id) && (
+              <div
+                onClick={(e) => deleteTag(p, e)}
+                className="transition-opacity cursor-pointer text-destructive text-[14px] font-[600]"
+              >
+                ×
+              </div>
+            )}
           </div>
-        </div>
-      )}
-    </div>
+        ))}
+        <button
+          type="button"
+          onClick={addTag}
+          className={cn(buttonVariants({ size: 'sm' }), 'mt-1 w-full')}
+        >
+          <div>
+            <PlusIcon />
+          </div>
+          <div className="text-[13px] font-[600]">
+            {t('add_new_tag', 'Add New Tag')}
+          </div>
+        </button>
+      </PopoverContent>
+    </Popover>
   );
 };
 
@@ -365,11 +360,11 @@ export const Check: FC<{
     <div
       onClick={() => onChange(!value)}
       className={clsx(
-        'text-[10px] font-[500] text-center flex border border-btnSimple rounded-[6px] min-w-[20px] min-h-[20px] w-[20px] h-[20px] justify-center items-center',
-        value && 'bg-[#612BD3]'
+        'text-[10px] font-[500] text-center flex border border-input bg-card shadow-sm rounded-[4px] min-w-[18px] min-h-[18px] w-[18px] h-[18px] justify-center items-center transition-colors',
+        value && 'bg-primary border-primary text-primary-foreground'
       )}
     >
-      {value ? <CheckmarkIcon className="text-white" /> : ''}
+      {value ? <CheckmarkIcon className="size-2.5" /> : ''}
     </div>
   );
 };
@@ -549,13 +544,13 @@ export const TagsComponentA: FC<{
                 }}
               >
                 <div
-                  className="absolute -top-[5px] start-[10px] text-[12px] text-red-600 bg-white px-[3px] rounded-full"
+                  className="absolute -top-[5px] start-[10px] text-[12px] text-destructive bg-card px-[3px] rounded-full"
                   onClick={edit(findTag)}
                 >
                   {t('edit', 'Edit')}
                 </div>
                 <div
-                  className="absolute -top-[5px] -start-[5px] text-[12px] text-red-600 bg-white px-[3px] rounded-full"
+                  className="absolute -top-[5px] -start-[5px] text-[12px] text-destructive bg-card px-[3px] rounded-full"
                   onClick={() => onDelete(findIndex)}
                 >
                   X
@@ -601,7 +596,7 @@ const ConfirmDeleteModal: FC<{
             resolve(true);
             close();
           }}
-          className="bg-red-500 hover:bg-red-600"
+          variant="destructive"
         >
           {t('delete', 'Delete')}
         </Button>

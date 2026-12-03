@@ -9,7 +9,6 @@ import {
 import i18next from 'i18next';
 import useCookie from 'react-use-cookie';
 import ReactCountryFlag from 'react-country-flag';
-import { List, Box, Group, Text } from '@mantine/core';
 import React, { useCallback } from 'react';
 import countries from 'i18n-iso-countries';
 
@@ -97,8 +96,10 @@ export const ChangeLanguageComponent = () => {
         {availableLanguages.map((language) => (
           <div
             className={clsx(
-              'flex items-center flex-col bg-newTableHeader hover:bg-newTableBorder p-[20px] cursor-pointer gap-2',
-              language === currentLanguage ? 'border border-textColor' : ''
+              'flex items-center flex-col rounded-lg border bg-muted hover:bg-accent p-[20px] cursor-pointer gap-2 text-sm transition-colors',
+              language === currentLanguage
+                ? 'border-primary bg-primary-soft text-primary-text'
+                : 'border-transparent'
             )}
             key={language}
             onClick={() => handleLanguageChange(language)}
@@ -112,9 +113,13 @@ export const ChangeLanguageComponent = () => {
               }}
               title={language}
             />
-            <Text weight={language === currentLanguage ? 'bold' : 'normal'}>
+            <span
+              className={
+                language === currentLanguage ? 'font-bold' : 'font-normal'
+              }
+            >
               {getLanguageName(language)}
-            </Text>
+            </span>
           </div>
         ))}
       </div>

@@ -55,7 +55,7 @@ export const TumblrContinue = withContinueProvider<
             alt={item.name}
           />
         ) : (
-          <div className="w-[80px] h-[80px] bg-input rounded-full flex items-center justify-center text-[32px] font-semibold">
+          <div className="w-[80px] h-[80px] bg-muted rounded-full flex items-center justify-center text-[32px] font-semibold">
             t
           </div>
         )}

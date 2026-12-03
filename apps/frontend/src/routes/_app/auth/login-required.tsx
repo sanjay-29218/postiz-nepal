@@ -6,7 +6,7 @@ export const Route = createFileRoute('/_app/auth/login-required')({
 
 function LoginRequiredPage() {
   return (
-    <div className="fixed left-0 top-0 w-full h-full bg-[#121212] z-[100] flex justify-center items-center text-4xl">
+    <div className="fixed left-0 top-0 w-full h-full bg-background text-foreground z-[100] flex justify-center items-center text-4xl">
       Login to use the wizard to generate API code
     </div>
   );

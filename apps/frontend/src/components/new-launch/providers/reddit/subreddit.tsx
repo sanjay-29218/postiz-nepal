@@ -41,7 +41,7 @@ export const RenderOptions: FC<{
     <div className="flex">
       {mapValues.map((p) => (
         <Button
-          className={clsx('flex-1', p.id !== value && 'bg-secondary')}
+          className={clsx('flex-1', p.id !== value && 'bg-card')}
           key={p.id}
           {...p}
         />
@@ -182,7 +182,7 @@ export const Subreddit: FC<{
     500
   );
   return (
-    <div className="bg-primary p-[20px]">
+    <div className="bg-background p-[20px]">
       {value?.subreddit ? (
         <>
           <Input
@@ -252,12 +252,12 @@ export const Subreddit: FC<{
             }}
           />
           {!!results.length && !loading && (
-            <div className="z-[400] w-full absolute bg-input -mt-[20px] outline-none border-fifth border cursor-pointer">
+            <div className="z-[400] w-full absolute bg-muted -mt-[20px] outline-none border-fifth border cursor-pointer">
               {results.map((r: { id: string; name: string }) => (
                 <div
                   onClick={setResult(r)}
                   key={r.id}
-                  className="px-[16px] py-[5px] hover:bg-secondary"
+                  className="px-[16px] py-[5px] hover:bg-card"
                 >
                   {r.name}
                 </div>

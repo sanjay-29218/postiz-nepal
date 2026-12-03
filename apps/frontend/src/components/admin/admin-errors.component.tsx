@@ -220,7 +220,11 @@ export const AdminErrorsComponent: FC = () => {
     (row: ErrorRow) => {
       copy(
         JSON.stringify(
-          { message: safeParse(row.message), body: safeParse(row.body), meta: row },
+          {
+            message: safeParse(row.message),
+            body: safeParse(row.body),
+            meta: row,
+          },
           null,
           2
         )
@@ -323,7 +327,7 @@ export const AdminErrorsComponent: FC = () => {
       {isLoading ? (
         <LoadingComponent />
       ) : error ? (
-        <div className="text-red-400">Failed to load errors.</div>
+        <div className="text-destructive">Failed to load errors.</div>
       ) : !data || data.items.length === 0 ? (
         <div className="opacity-70">No errors found.</div>
       ) : (
@@ -357,9 +361,7 @@ export const AdminErrorsComponent: FC = () => {
                 <div>
                   <span
                     className={
-                      isUnknown
-                        ? 'text-red-400 font-[600]'
-                        : 'opacity-90'
+                      isUnknown ? 'text-destructive font-[600]' : 'opacity-90'
                     }
                   >
                     {row.platform}

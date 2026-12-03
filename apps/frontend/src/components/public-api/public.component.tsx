@@ -11,6 +11,7 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useDecisionModal } from '@gitroom/frontend/components/layout/new-modal';
 import { McpClientIcon } from '@gitroom/frontend/components/public-api/mcp.client.icons';
 import clsx from 'clsx';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 // Remote clients can't set headers, they get a URL to paste (hint = where)
 export const remoteMcpClients = {
@@ -353,7 +354,10 @@ const McpSection = ({
     revealed || auth === 'oauth' || chatOnly
       ? config
       : config.replace(
-          new RegExp(user.publicApi.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'),
+          new RegExp(
+            user.publicApi.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+            'g'
+          ),
           '*'.repeat(user.publicApi.length)
         );
 
@@ -364,7 +368,7 @@ const McpSection = ({
           <div className="text-[15px] font-[600]">
             {t('mcp_client_configuration', 'MCP Client Configuration')}
           </div>
-          <div className="text-[13px] text-customColor18 mt-[2px]">
+          <div className="text-[13px] text-muted-foreground mt-[2px]">
             {t(
               'connect_your_mcp_client_to_postiz_to_schedule_your_posts_faster',
               'Connect {{- brandName}} MCP server to your client (Http streaming) to schedule your posts faster.'
@@ -376,21 +380,47 @@ const McpSection = ({
             <>
               {!!connectorUrls.Claude && (
                 <a
-                  className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
+                  className="cursor-pointer px-[16px] h-[36px] bg-primary hover:bg-primary/90 text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
                   href={connectorUrls.Claude}
                   target="_blank"
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" y1="14" x2="21" y2="3" />
+                  </svg>
                   {t('add_to_claude', 'Add to Claude')}
                 </a>
               )}
               {!!connectorUrls.ChatGPT && (
                 <a
-                  className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
+                  className="cursor-pointer px-[16px] h-[36px] bg-primary hover:bg-primary/90 text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
                   href={connectorUrls.ChatGPT}
                   target="_blank"
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" y1="14" x2="21" y2="3" />
+                  </svg>
                   {t('add_to_chatgpt', 'Add to ChatGPT')}
                 </a>
               )}
@@ -398,11 +428,24 @@ const McpSection = ({
           )}
           {!!docsUrl && (
             <a
-              className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
+              className="cursor-pointer px-[16px] h-[36px] bg-primary hover:bg-primary/90 text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
               href={`${docsUrl}/mcp/introduction`}
               target="_blank"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
               {t('read_the_docs', 'Docs')}
             </a>
           )}
@@ -411,7 +454,7 @@ const McpSection = ({
       <div className="p-[20px] mobile:p-[14px] flex flex-col gap-[16px]">
         {(tab === 'official' || !chatOnly) && (
           <div className="flex flex-col gap-[6px]">
-            <div className="text-[13px] font-[600] text-customColor18">
+            <div className="text-[13px] font-[600] text-muted-foreground">
               {t('auth_method', 'Authentication')}
             </div>
             <div className="flex flex-wrap gap-[6px]">
@@ -422,15 +465,18 @@ const McpSection = ({
                   className={clsx(
                     'cursor-pointer px-[14px] h-[36px] text-[13px] font-[500] rounded-[8px] transition-colors',
                     tab === m
-                      ? 'bg-[#612BD3] text-white'
-                      : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
+                      ? 'bg-primary text-white'
+                      : 'bg-btnSimple text-muted-foreground hover:bg-boxHover hover:text-textColor'
                   )}
                   onClick={() => setTab(m)}
                 >
                   {m === 'official'
                     ? t('official_connector', 'Official connector')
                     : m === 'oauth'
-                    ? t('sign_in_no_api_key', 'Sign in with {{- brandName}} (no API key)')
+                    ? t(
+                        'sign_in_no_api_key',
+                        'Sign in with {{- brandName}} (no API key)'
+                      )
                     : t('api_key', 'API Key')}
                 </button>
               ))}
@@ -439,7 +485,7 @@ const McpSection = ({
         )}
         {tab === 'official' ? (
           <div className="flex flex-col gap-[8px]">
-            <div className="text-[12px] text-customColor18 font-[500]">
+            <div className="text-[12px] text-muted-foreground font-[500]">
               {isSelfHosted
                 ? t(
                     'connector_self_hosted_description',
@@ -457,7 +503,7 @@ const McpSection = ({
                 .map((client) => (
                   <a
                     key={client}
-                    className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[8px]"
+                    className="cursor-pointer px-[16px] h-[36px] bg-primary hover:bg-primary/90 text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[8px]"
                     href={connectorUrls[client]}
                     target="_blank"
                   >
@@ -475,117 +521,163 @@ const McpSection = ({
           </div>
         ) : (
           <>
-        <div className="flex flex-col gap-[6px]">
-          <div className="text-[13px] font-[600] text-customColor18">
-            {t('mcp_client', 'Client')}
-          </div>
-          <div className="flex flex-wrap gap-[6px]">
-            {[
-              ...Object.keys(remoteMcpClients),
-              ...mcpClients,
-              ...Object.keys(chatOnlyMcpClients),
-            ].map((client) => (
-              <button
-                key={client}
-                type="button"
-                className={clsx(
-                  'cursor-pointer px-[14px] h-[36px] text-[13px] font-[500] rounded-[8px] transition-colors flex items-center gap-[8px]',
-                  activeClient === client
-                    ? 'bg-[#612BD3] text-white'
-                    : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
+            <div className="flex flex-col gap-[6px]">
+              <div className="text-[13px] font-[600] text-muted-foreground">
+                {t('mcp_client', 'Client')}
+              </div>
+              <div className="flex flex-wrap gap-[6px]">
+                {[
+                  ...Object.keys(remoteMcpClients),
+                  ...mcpClients,
+                  ...Object.keys(chatOnlyMcpClients),
+                ].map((client) => (
+                  <button
+                    key={client}
+                    type="button"
+                    className={clsx(
+                      'cursor-pointer px-[14px] h-[36px] text-[13px] font-[500] rounded-[8px] transition-colors flex items-center gap-[8px]',
+                      activeClient === client
+                        ? 'bg-primary text-white'
+                        : 'bg-btnSimple text-muted-foreground hover:bg-boxHover hover:text-textColor'
+                    )}
+                    onClick={() => setActiveClient(client as AnyMcpClient)}
+                  >
+                    <McpClientIcon client={client} />
+                    {client}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-col gap-[8px]">
+              <div className="text-[12px] text-muted-foreground font-[500]">
+                {hint}
+                {auth === 'oauth' &&
+                  !chatOnly &&
+                  ` ${t(
+                    'oauth_sign_in_hint',
+                    'Your agent will open a browser window to sign in to {{- brandName}}.'
+                  )}`}
+              </div>
+              <pre className="bg-newBgColorInner border border-newBorder rounded-[8px] p-[16px] text-[13px] whitespace-pre-wrap break-all overflow-x-auto leading-[1.6]">
+                {maskedConfig}
+              </pre>
+              <div className="flex flex-wrap gap-[8px]">
+                {auth === 'apikey' && !chatOnly && (
+                  <button
+                    type="button"
+                    onClick={() => setRevealed(!revealed)}
+                    className="cursor-pointer px-[16px] h-[36px] bg-btnSimple hover:bg-boxHover transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      {revealed ? (
+                        <>
+                          <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" />
+                          <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19" />
+                          <line x1="1" y1="1" x2="23" y2="23" />
+                        </>
+                      ) : (
+                        <>
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </>
+                      )}
+                    </svg>
+                    {revealed ? t('hide', 'Hide') : t('reveal', 'Reveal')}
+                  </button>
                 )}
-                onClick={() =>
-                  setActiveClient(client as AnyMcpClient)
-                }
-              >
-                <McpClientIcon client={client} />
-                {client}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-col gap-[8px]">
-          <div className="text-[12px] text-customColor18 font-[500]">
-            {hint}
-            {auth === 'oauth' &&
-              !chatOnly &&
-              ` ${t(
-                'oauth_sign_in_hint',
-                'Your agent will open a browser window to sign in to {{- brandName}}.'
-              )}`}
-          </div>
-          <pre className="bg-newBgColorInner border border-newBorder rounded-[8px] p-[16px] text-[13px] whitespace-pre-wrap break-all overflow-x-auto leading-[1.6]">
-            {maskedConfig}
-          </pre>
-          <div className="flex flex-wrap gap-[8px]">
-            {auth === 'apikey' && !chatOnly && (
-              <button
-                type="button"
-                onClick={() => setRevealed(!revealed)}
-                className="cursor-pointer px-[16px] h-[36px] bg-btnSimple hover:bg-boxHover transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  {revealed ? (
-                    <>
-                      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" />
-                      <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19" />
-                      <line x1="1" y1="1" x2="23" y2="23" />
-                    </>
-                  ) : (
-                    <>
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </>
+                <CopyButton text={config} label={t('copy', 'Copy')} />
+                {!isRemoteMcpClient(activeClient) && !chatOnly && (
+                  <CopyButton
+                    text={baseUrl}
+                    label={t('copy_url', 'Copy URL')}
+                  />
+                )}
+                {activeClient === 'Claude' &&
+                  officialConnectors &&
+                  !!connectorUrls.Claude && (
+                    <a
+                      className="cursor-pointer px-[16px] h-[36px] bg-primary hover:bg-primary/90 text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
+                      href={connectorUrls.Claude}
+                      target="_blank"
+                    >
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                      </svg>
+                      {t('add_to_claude', 'Add to Claude')}
+                    </a>
                   )}
-                </svg>
-                {revealed ? t('hide', 'Hide') : t('reveal', 'Reveal')}
-              </button>
-            )}
-            <CopyButton text={config} label={t('copy', 'Copy')} />
-            {!isRemoteMcpClient(activeClient) && !chatOnly && (
-              <CopyButton text={baseUrl} label={t('copy_url', 'Copy URL')} />
-            )}
-            {activeClient === 'Claude' && officialConnectors && !!connectorUrls.Claude && (
-              <a
-                className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
-                href={connectorUrls.Claude}
-                target="_blank"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
-                {t('add_to_claude', 'Add to Claude')}
-              </a>
-            )}
-            {activeClient === 'ChatGPT' && officialConnectors && !!connectorUrls.ChatGPT && (
-              <a
-                className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
-                href={connectorUrls.ChatGPT}
-                target="_blank"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
-                {t('add_to_chatgpt', 'Add to ChatGPT')}
-              </a>
-            )}
-            {activeClient === 'Grok Bot' && officialConnectors && !!connectorUrls['Grok Bot'] && (
-              <a
-                className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
-                href={connectorUrls['Grok Bot']}
-                target="_blank"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
-                {t('add_to_grok_bot', 'Add to Grok Bot')}
-              </a>
-            )}
-          </div>
-        </div>
+                {activeClient === 'ChatGPT' &&
+                  officialConnectors &&
+                  !!connectorUrls.ChatGPT && (
+                    <a
+                      className="cursor-pointer px-[16px] h-[36px] bg-primary hover:bg-primary/90 text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
+                      href={connectorUrls.ChatGPT}
+                      target="_blank"
+                    >
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                      </svg>
+                      {t('add_to_chatgpt', 'Add to ChatGPT')}
+                    </a>
+                  )}
+                {activeClient === 'Grok Bot' &&
+                  officialConnectors &&
+                  !!connectorUrls['Grok Bot'] && (
+                    <a
+                      className="cursor-pointer px-[16px] h-[36px] bg-primary hover:bg-primary/90 text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
+                      href={connectorUrls['Grok Bot']}
+                      target="_blank"
+                    >
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                      </svg>
+                      {t('add_to_grok_bot', 'Add to Grok Bot')}
+                    </a>
+                  )}
+              </div>
+            </div>
           </>
         )}
       </div>
@@ -655,7 +747,7 @@ const CliSection = ({ apiKey }: { apiKey: string }) => {
           <div className="text-[15px] font-[600]">
             {t('cli_and_skills', 'CLI & AI Skills')}
           </div>
-          <div className="text-[13px] text-customColor18 mt-[2px]">
+          <div className="text-[13px] text-muted-foreground mt-[2px]">
             {t(
               'cli_description',
               'Use the {{- brandName}} CLI to automate posting from your terminal, or install the skill to let your AI agent schedule posts for you.'
@@ -665,11 +757,24 @@ const CliSection = ({ apiKey }: { apiKey: string }) => {
         <div className="flex flex-wrap gap-[6px] shrink-0 pt-[2px]">
           {!!docsUrl && (
             <a
-              className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
+              className="cursor-pointer px-[16px] h-[36px] bg-primary hover:bg-primary/90 text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
               href={`${docsUrl}/cli/introduction`}
               target="_blank"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
               {t('read_the_docs', 'Docs')}
             </a>
           )}
@@ -684,8 +789,8 @@ const CliSection = ({ apiKey }: { apiKey: string }) => {
               className={clsx(
                 'cursor-pointer px-[14px] h-[36px] text-[13px] font-[500] rounded-[8px] transition-colors',
                 mode === m
-                  ? 'bg-[#612BD3] text-white'
-                  : 'bg-btnSimple text-customColor18 hover:bg-boxHover hover:text-textColor'
+                  ? 'bg-primary text-white'
+                  : 'bg-btnSimple text-muted-foreground hover:bg-boxHover hover:text-textColor'
               )}
               onClick={() => setMode(m)}
             >
@@ -697,7 +802,7 @@ const CliSection = ({ apiKey }: { apiKey: string }) => {
         </div>
         {displaySteps.map((step, i) => (
           <div key={i} className="flex flex-col gap-[6px]">
-            <div className="text-[13px] font-[600] text-customColor18">
+            <div className="text-[13px] font-[600] text-muted-foreground">
               {i + 1}. {step.label}
             </div>
             <pre className="bg-newBgColorInner border border-newBorder rounded-[8px] p-[16px] text-[13px] whitespace-pre-wrap break-all overflow-x-auto leading-[1.6]">
@@ -813,7 +918,7 @@ const PublicApiContent = () => {
             <div className="text-[15px] font-[600]">
               {t('api_key', 'API Key')}
             </div>
-            <div className="text-[13px] text-customColor18 mt-[2px]">
+            <div className="text-[13px] text-muted-foreground mt-[2px]">
               {t(
                 'use_postiz_api_to_integrate_with_your_tools',
                 'Use {{- brandName}} API to integrate with your tools.'
@@ -823,20 +928,46 @@ const PublicApiContent = () => {
           <div className="flex flex-wrap gap-[6px] shrink-0 pt-[2px]">
             {!!docsUrl && (
               <a
-                className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
+                className="cursor-pointer px-[16px] h-[36px] bg-primary hover:bg-primary/90 text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
                 href={`${docsUrl}/public-api`}
                 target="_blank"
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
-              {t('read_the_docs', 'Docs')}
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+                {t('read_the_docs', 'Docs')}
               </a>
             )}
             <a
-              className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
+              className="cursor-pointer px-[16px] h-[36px] bg-primary hover:bg-primary/90 text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
               href="https://www.npmjs.com/package/n8n-nodes-postiz"
               target="_blank"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
               {t('n8n_node', 'N8N Node')}
             </a>
           </div>
@@ -908,34 +1039,36 @@ const PublicApiContent = () => {
               </svg>
               {t('rotate_key', 'Rotate Key')}
             </button>
-            <button
-              type="button"
-              data-tooltip-id="tooltip"
-              data-tooltip-content={t(
+            <WithTooltip
+              content={t(
                 'payload_wizard_description',
                 'Building a POST request to /posts can be complex. Use the wizard to schedule a post with the UI, then copy the generated payload.'
               )}
-              onClick={() =>
-                window.open(`${frontEndUrl}/modal/dark/all`, '_blank')
-              }
-              className="cursor-pointer px-[16px] h-[36px] bg-btnSimple hover:bg-boxHover transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+              <button
+                type="button"
+                onClick={() =>
+                  window.open(`${frontEndUrl}/modal/dark/all`, '_blank')
+                }
+                className="cursor-pointer px-[16px] h-[36px] bg-btnSimple hover:bg-boxHover transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
               >
-                <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
-                <polyline points="15 3 21 3 21 9" />
-                <line x1="10" y1="14" x2="21" y2="3" />
-              </svg>
-              {t('open_wizard', 'Open Wizard')}
-            </button>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+                {t('open_wizard', 'Open Wizard')}
+              </button>
+            </WithTooltip>
           </div>
         </div>
       </div>

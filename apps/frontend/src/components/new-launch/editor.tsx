@@ -70,6 +70,7 @@ import {
   DelayIcon,
 } from '@gitroom/frontend/components/ui/icons';
 import { DelayComponent } from '@gitroom/frontend/components/new-launch/delay.component';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 const MAX_UPLOAD_SIZE = 1024 * 1024 * 1024; // 1 GB
 
@@ -123,10 +124,7 @@ const EditorImage = Node.create({
   },
 });
 
-const insertImages = (
-  editor: any,
-  media: { path: string; alt?: string }[]
-) => {
+const insertImages = (editor: any, media: { path: string; alt?: string }[]) => {
   if (!media.length) {
     return;
   }
@@ -431,7 +429,7 @@ export const EditorWrapper: FC<{
           onClick={goBackToGlobal}
         >
           <div className="flex gap-[6px] items-center mobile:hidden">
-            <div className="w-[8px] h-[8px] rounded-full bg-[#FC69FF]" />
+            <div className="w-[8px] h-[8px] rounded-full bg-brandAccent" />
             <div className="text-[14px] font-[600]">
               {t('editing_a_specific_network', 'Editing a Specific Network')}
             </div>
@@ -504,7 +502,7 @@ export const EditorWrapper: FC<{
               )}
             </div>
             <div>
-              <div className="text-white rounded-[8px] h-[44px] px-[20px] bg-[#D82D7E] cursor-pointer flex justify-center items-center">
+              <div className="text-white rounded-[8px] h-[44px] px-[20px] bg-ai cursor-pointer flex justify-center items-center">
                 {t('edit_content', 'Edit content')}
               </div>
             </div>
@@ -583,15 +581,14 @@ export const EditorWrapper: FC<{
                   />
                 </div>
                 {items.length > 1 && (
-                  <TrashIcon
-                    onClick={deletePost(index)}
-                    data-tooltip-id="tooltip"
-                    data-tooltip-content={t(
-                      'delete_post_tooltip',
-                      'Delete Post'
-                    )}
-                    className="cursor-pointer text-[#FF3F3F]"
-                  />
+                  <WithTooltip
+                    content={t('delete_post_tooltip', 'Delete Post')}
+                  >
+                    <TrashIcon
+                      onClick={deletePost(index)}
+                      className="cursor-pointer text-destructive"
+                    />
+                  </WithTooltip>
                 )}
                 {index > 0 && (
                   <DelayComponent currentIndex={index} currentDelay={g.delay} />
@@ -1065,17 +1062,16 @@ export const Editor: FC<{
                               />
                             </>
                           )}
-                        <div
-                          data-tooltip-id="tooltip"
-                          data-tooltip-content={t(
-                            'insert_emoji',
-                            'Insert Emoji'
-                          )}
-                          className="select-none cursor-pointer rounded-[6px] mobile:rounded-[8px] w-[30px] h-[30px] mobile:w-[40px] mobile:h-[40px] bg-newColColor mobile:bg-newSettings flex justify-center items-center"
-                          onClick={() => setEmojiPickerOpen(!emojiPickerOpen)}
+                        <WithTooltip
+                          content={t('insert_emoji', 'Insert Emoji')}
                         >
-                          <EmojiIcon className="mobile:w-[20px] mobile:h-[20px]" />
-                        </div>
+                          <div
+                            className="select-none cursor-pointer rounded-[6px] mobile:rounded-[8px] w-[30px] h-[30px] mobile:w-[40px] mobile:h-[40px] bg-newColColor mobile:bg-newSettings flex justify-center items-center"
+                            onClick={() => setEmojiPickerOpen(!emojiPickerOpen)}
+                          >
+                            <EmojiIcon className="mobile:w-[20px] mobile:h-[20px]" />
+                          </div>
+                        </WithTooltip>
                         <div className="relative">
                           {emojiPickerOpen && (
                             <div
@@ -1118,13 +1114,17 @@ export const Editor: FC<{
                           ? clsx(
                               'post-toolbar mobile:fixed mobile:bottom-0 mobile:inset-x-0 mobile:items-center mobile:px-[16px] mobile:py-[12px] mobile:bg-newBgColorInner',
                               // the picker opens from the bar and has to cover the top bar
-                              emojiPickerOpen ? 'mobile:z-[500]' : 'mobile:z-[440]'
+                              emojiPickerOpen
+                                ? 'mobile:z-[500]'
+                                : 'mobile:z-[440]'
                             )
                           : 'mobile:hidden'
                         : undefined
                     }
                     toolsStyle={
-                      flat && active && keyboard ? { bottom: keyboard } : undefined
+                      flat && active && keyboard
+                        ? { bottom: keyboard }
+                        : undefined
                     }
                     toolBarEnd={
                       flat && active ? (

@@ -1,12 +1,67 @@
 const { join } = require('path');
+
+// shadcn/ui tokens are plain colors (hex, var(--brand-primary), color-mix),
+// color-mix keeps the Tailwind opacity modifiers working (bg-primary/90)
+const token = (name) =>
+  `color-mix(in srgb, var(${name}) calc(<alpha-value> * 100%), transparent)`;
+
 module.exports = {
   darkMode: 'class',
   content: ['./src/**/*.{ts,tsx,html}', '../../libraries/**/*.{ts,tsx,html}'],
   theme: {
     extend: {
       colors: {
-        primary: 'var(--color-primary)',
-        secondary: 'var(--color-secondary)',
+        background: token('--background'),
+        foreground: token('--foreground'),
+        card: {
+          DEFAULT: token('--card'),
+          foreground: token('--card-foreground'),
+        },
+        popover: {
+          DEFAULT: token('--popover'),
+          foreground: token('--popover-foreground'),
+        },
+        primary: {
+          DEFAULT: token('--primary'),
+          foreground: token('--primary-foreground'),
+          text: token('--primary-text'),
+          soft: token('--primary-soft'),
+        },
+        secondary: {
+          DEFAULT: token('--secondary'),
+          foreground: token('--secondary-foreground'),
+        },
+        muted: {
+          DEFAULT: token('--muted'),
+          foreground: token('--muted-foreground'),
+        },
+        accent: {
+          DEFAULT: token('--accent'),
+          foreground: token('--accent-foreground'),
+        },
+        destructive: {
+          DEFAULT: token('--destructive'),
+          foreground: token('--destructive-foreground'),
+        },
+        success: {
+          DEFAULT: token('--success'),
+          foreground: token('--success-foreground'),
+        },
+        warning: {
+          DEFAULT: token('--warning'),
+          foreground: token('--warning-foreground'),
+        },
+        border: token('--border'),
+        input: token('--input'),
+        ring: token('--ring'),
+        chart: {
+          1: token('--chart-1'),
+          2: token('--chart-2'),
+          3: token('--chart-3'),
+          4: token('--chart-4'),
+          5: token('--chart-5'),
+          6: token('--chart-6'),
+        },
         textColor: 'var(--new-btn-text)',
         third: 'var(--color-third)',
         forth: 'var(--color-forth)',
@@ -14,7 +69,6 @@ module.exports = {
         sixth: 'var(--color-sixth)',
         seventh: 'var(--color-seventh)',
         gray: 'var(--color-gray)',
-        input: 'var(--color-input)',
         inputText: 'var(--color-input-text)',
         tableBorder: 'var(--color-table-border)',
         customColor1: 'var(--color-custom1)',
@@ -130,7 +184,16 @@ module.exports = {
         loginBg: 'url(/auth/bg-login.png)',
       },
       fontFamily: {
-        sans: ['Helvetica Neue'],
+        sans: ['Plus Jakarta Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
+      borderRadius: {
+        xl: 'calc(var(--radius) + 4px)',
+        lg: 'var(--radius)',
+        md: 'calc(var(--radius) - 2px)',
+        sm: 'calc(var(--radius) - 4px)',
+      },
+      borderColor: {
+        DEFAULT: 'var(--border)',
       },
       animation: {
         fade: 'fadeOut 0.5s ease-in-out',
@@ -146,10 +209,9 @@ module.exports = {
         marqueeDown: 'marquee-down 100s linear infinite',
       },
       boxShadow: {
-        yellow: '0 0 60px 20px #6b6237',
-        yellowToast: '0px 0px 50px rgba(252, 186, 3, 0.3)',
-        greenToast: '0px 0px 50px rgba(60, 124, 90, 0.3)',
         menu: 'var(--menu-shadow)',
+        popover: 'var(--shadow-popover)',
+        dialog: 'var(--shadow-dialog)',
         previewShadow: 'var(--preview-box-shadow)',
       },
       dropShadow: {

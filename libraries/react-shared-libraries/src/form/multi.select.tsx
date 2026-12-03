@@ -1,9 +1,11 @@
 'use client';
 
 import { FC, useMemo } from 'react';
-import { clsx } from 'clsx';
 import { useFormContext } from 'react-hook-form';
 import { TranslatedLabel } from '../translation/translated-label';
+import { Label } from '@gitroom/frontend/components/ui/label';
+import { Checkbox } from '@gitroom/frontend/components/ui/checkbox';
+import { cn, fieldError } from '@gitroom/frontend/components/ui/utils';
 
 export interface MultiSelectOption {
   label: string;
@@ -56,37 +58,34 @@ export const MultiSelect: FC<{
   };
 
   return (
-    <div className="flex flex-col gap-[6px]">
-      <div className="text-[14px]">
+    <div className="flex flex-col gap-2">
+      <Label>
         <TranslatedLabel
           label={label}
           translationKey={translationKey}
           translationParams={translationParams}
         />
-      </div>
+      </Label>
       <div
-        className={clsx(
-          'bg-newBgColorInner border border-newTableBorder rounded-[8px] max-h-[160px] overflow-auto p-[12px] flex flex-col gap-[8px]',
+        className={cn(
+          'flex max-h-[160px] flex-col gap-2 overflow-auto rounded-md border border-input bg-card p-3 shadow-sm',
           className
         )}
       >
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex items-center gap-[8px] cursor-pointer text-[14px]"
+            className="flex cursor-pointer items-center gap-2 text-sm"
           >
-            <input
-              type="checkbox"
+            <Checkbox
               checked={isSelected(option.value)}
-              onChange={() => toggle(option.value)}
+              onCheckedChange={() => toggle(option.value)}
             />
             <span>{option.label}</span>
           </label>
         ))}
       </div>
-      {!hideErrors && (
-        <div className="text-red-400 text-[12px]">{err || <>&nbsp;</>}</div>
-      )}
+      {!hideErrors && <div className={fieldError}>{err || <>&nbsp;</>}</div>}
     </div>
   );
 };

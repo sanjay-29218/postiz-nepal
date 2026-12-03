@@ -5,12 +5,16 @@ import {
   FC,
   forwardRef,
   SelectHTMLAttributes,
+  useId,
   useMemo,
 } from 'react';
 import { clsx } from 'clsx';
 import { useFormContext } from 'react-hook-form';
 import { RegisterOptions } from 'react-hook-form';
 import { TranslatedLabel } from '../translation/translated-label';
+import { NativeSelect } from '@gitroom/frontend/components/ui/native-select';
+import { Label } from '@gitroom/frontend/components/ui/label';
+import { fieldError } from '@gitroom/frontend/components/ui/utils';
 
 export const Select: FC<
   DetailedHTMLProps<
@@ -38,6 +42,8 @@ export const Select: FC<
     translationParams,
     ...rest
   } = props;
+  const generatedId = useId();
+  const id = rest.id || generatedId;
   const form = useFormContext();
   const err = useMemo(() => {
     if (error) return error;
@@ -45,26 +51,25 @@ export const Select: FC<
     return form?.formState?.errors?.[props?.name!]?.message! as string;
   }, [form?.formState?.errors?.[props?.name!]?.message, error]);
   return (
-    <div className={clsx('flex flex-col', label ? 'gap-[6px]' : '')}>
-      <div className={`text-[14px]`}>
-        <TranslatedLabel
-          label={label}
-          translationKey={translationKey}
-          translationParams={translationParams}
-        />
-      </div>
-      <select
+    <div className={clsx('flex flex-col', label ? 'gap-2' : '')}>
+      {!!label && (
+        <Label htmlFor={id}>
+          <TranslatedLabel
+            label={label}
+            translationKey={translationKey}
+            translationParams={translationParams}
+          />
+        </Label>
+      )}
+      <NativeSelect
+        id={id}
         ref={ref}
+        aria-invalid={!!err || undefined}
         {...(disableForm ? {} : form.register(props.name, extraForm))}
-        className={clsx(
-          'h-[42px] bg-newBgColorInner px-[16px] outline-none border-newTableBorder border rounded-[8px] text-[14px]',
-          className
-        )}
+        className={className}
         {...rest}
       />
-      {!hideErrors && (
-        <div className="text-red-400 text-[12px]">{err || <>&nbsp;</>}</div>
-      )}
+      {!hideErrors && <div className={fieldError}>{err || <>&nbsp;</>}</div>}
     </div>
   );
 });

@@ -17,6 +17,16 @@ import { useToaster } from '@gitroom/react/toaster/toaster';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import copy from 'copy-to-clipboard';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@gitroom/frontend/components/ui/table';
+import { Badge } from '@gitroom/frontend/components/ui/badge';
+import { PlusIcon } from '@gitroom/frontend/components/ui/icons';
 
 const roles = [
   {
@@ -106,7 +116,9 @@ export const AddMember = () => {
             </div>
           </div>
           <Button type="submit" className="mt-[18px]">
-            {sendEmail ? t('send_invitation_link', 'Send Invitation Link') : t('copy_link', 'Copy Link')}
+            {sendEmail
+              ? t('send_invitation_link', 'Send Invitation Link')
+              : t('copy_link', 'Copy Link')}
           </Button>
         </div>
       </form>
@@ -158,7 +170,10 @@ export const TeamsComponent = () => {
       async () => {
         if (
           !(await deleteDialog(
-            t('are_you_sure_remove_team_member', 'Are you sure you want to remove this team member?')
+            t(
+              'are_you_sure_remove_team_member',
+              'Are you sure you want to remove this team member?'
+            )
           ))
         ) {
           return;
@@ -173,36 +188,53 @@ export const TeamsComponent = () => {
 
   return (
     <div className="flex flex-col">
-      <h3 className="text-[20px]">{t('team_members', 'Team Members')}</h3>
-      <div className="text-customColor18 mt-[4px]">
+      <h3 className="text-lg font-semibold">
+        {t('team_members', 'Team Members')}
+      </h3>
+      <div className="text-sm text-muted-foreground mt-1">
         {t(
           'invite_your_assistant_or_team_member_to_manage_your_account',
           'Invite your assistant or team member to manage your account'
         )}
       </div>
-      <div className="my-[16px] mt-[16px] bg-sixth border-fifth border rounded-[4px] p-[24px] flex flex-col gap-[24px]">
-        <div className="flex flex-col gap-[16px]">
-          {(data || []).map((p) => (
-            <div key={p.user.id} className="flex items-center">
-              <div className="flex-1">
-                {capitalize(p.user.email.split('@')[0]).split('.')[0]}
-              </div>
-              <div className="flex-1">
-                {p.role === 'USER'
-                  ? t('user', 'User')
-                  : p.role === 'ADMIN'
-                  ? t('admin', 'Admin')
-                  : t('super_admin', 'Super Admin')}
-              </div>
-              {+myLevel > +getLevel(p.role) ? (
-                <div className="flex-1 flex justify-end">
-                  <Button
-                    className={`!bg-customColor3 !h-[24px] border border-customColor21 rounded-[4px] text-[12px]`}
-                    onClick={remove(p)}
-                    secondary={true}
-                  >
-                    <div className="flex justify-center items-center gap-[4px]">
-                      <div>
+      <div className="my-4 flex flex-col gap-3">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('name', 'Name')}</TableHead>
+              <TableHead>{t('label_role', 'Role')}</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {(data || []).map((p) => {
+              const name = capitalize(p.user.email.split('@')[0]).split('.')[0];
+              return (
+                <TableRow key={p.user.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold uppercase">
+                        {name.slice(0, 2)}
+                      </div>
+                      <span className="truncate font-medium">{name}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline">
+                      {p.role === 'USER'
+                        ? t('user', 'User')
+                        : p.role === 'ADMIN'
+                        ? t('admin', 'Admin')
+                        : t('super_admin', 'Super Admin')}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-end">
+                    {+myLevel > +getLevel(p.role) && (
+                      <Button
+                        variant="destructive-ghost"
+                        size="sm"
+                        onClick={remove(p)}
+                      >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           width="14"
@@ -215,19 +247,18 @@ export const TeamsComponent = () => {
                             fill="currentColor"
                           />
                         </svg>
-                      </div>
-                      <div>{t('remove', 'Remove')}</div>
-                    </div>
-                  </Button>
-                </div>
-              ) : (
-                <div className="flex-1" />
-              )}
-            </div>
-          ))}
-        </div>
+                        {t('remove', 'Remove')}
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
         <div>
-          <Button onClick={addMember}>
+          <Button variant="outline" size="sm" onClick={addMember}>
+            <PlusIcon />
             {t('add_another_member', 'Add another member')}
           </Button>
         </div>

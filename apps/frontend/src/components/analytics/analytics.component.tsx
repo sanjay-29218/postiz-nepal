@@ -34,7 +34,7 @@ export const AnalyticsComponent: FC = () => {
       {/*        <div className="flex-1 bg-forth flex justify-center items-center">*/}
       {/*            Global*/}
       {/*        </div>*/}
-      {/*        <div className="flex-1 bg-primary flex justify-center items-center">*/}
+      {/*        <div className="flex-1 bg-background flex justify-center items-center">*/}
       {/*            My Feed*/}
       {/*        </div>*/}
       {/*    </div>*/}

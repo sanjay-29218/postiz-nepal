@@ -71,11 +71,11 @@ export function Login() {
       <form className="flex-1 flex" onSubmit={form.handleSubmit(onSubmit)}>
         <div className="flex flex-col flex-1">
           <div>
-            <h1 className="text-[40px] font-[500] -tracking-[0.8px] text-start cursor-pointer">
+            <h1 className="text-2xl font-semibold tracking-[-0.01em] text-start">
               {t('sign_in', 'Sign In')}
             </h1>
           </div>
-          <div className="text-[14px] mt-[32px] mb-[12px]">
+          <div className="text-sm text-muted-foreground mt-6 mb-3">
             {t('continue_with', 'Continue With')}
           </div>
           <div className="flex flex-col">
@@ -91,17 +91,15 @@ export function Login() {
                 {billingEnabled && <WalletProvider />}
               </div>
             )}
-            <div className="h-[20px] mb-[24px] mt-[24px] relative">
-              <div className="absolute w-full h-[1px] bg-fifth top-[50%] -translate-y-[50%]" />
-              <div
-                className={`absolute z-[1] justify-center items-center w-full start-0 -top-[4px] flex`}
-              >
-                <div className="px-[16px]">{t('or', 'or')}</div>
-              </div>
+            <div className="my-6 flex items-center gap-4 text-xs text-muted-foreground">
+              <div className="h-px flex-1 bg-border" />
+              {t('or', 'or')}
+              <div className="h-px flex-1 bg-border" />
             </div>
             <div className="flex flex-col gap-[12px]">
-              <div className="text-textColor">
+              <div>
                 <Input
+                  className="h-10"
                   label="Email"
                   translationKey="label_email"
                   {...form.register('email')}
@@ -109,6 +107,7 @@ export function Login() {
                   placeholder={t('email_address', 'Email Address')}
                 />
                 <Input
+                  className="h-10"
                   label="Password"
                   translationKey="label_password"
                   {...form.register('password')}
@@ -118,8 +117,8 @@ export function Login() {
                 />
               </div>
               {notActivated && (
-                <div className="bg-amber-500/10 border border-amber-500/30 rounded-[10px] p-4 mb-4">
-                  <p className="text-amber-400 text-sm mb-2">
+                <div className="bg-warning/10 border border-warning/30 rounded-lg p-4 mb-4">
+                  <p className="text-warning text-sm mb-2">
                     {t(
                       'account_not_activated',
                       'Your account is not activated yet. Please check your email for the activation link.'
@@ -127,7 +126,7 @@ export function Login() {
                   </p>
                   <Link
                     href="/auth/activate"
-                    className="text-amber-400 underline hover:font-bold text-sm"
+                    className="text-warning font-medium underline-offset-4 underline text-sm"
                   >
                     {t('resend_activation_email', 'Resend Activation Email')}
                   </Link>
@@ -137,22 +136,26 @@ export function Login() {
                 <div className="w-full flex">
                   <Button
                     type="submit"
-                    className="flex-1 rounded-[10px] !h-[52px]"
+                    size="lg"
+                    className="flex-1"
                     loading={loading}
                   >
                     {t('sign_in_1', 'Sign in')}
                   </Button>
                 </div>
-                <p className="mt-4 text-sm">
+                <p className="mt-4 text-sm text-muted-foreground">
                   {t('don_t_have_an_account', "Don't Have An Account?")}&nbsp;
-                  <Link href="/auth" className="underline cursor-pointer">
+                  <Link
+                    href="/auth"
+                    className="text-primary-text font-medium underline-offset-4 hover:underline cursor-pointer"
+                  >
                     {t('sign_up', 'Sign Up')}
                   </Link>
                 </p>
-                <p className="mt-4 text-sm">
+                <p className="mt-4 text-sm text-muted-foreground">
                   <Link
                     href="/auth/forgot"
-                    className="underline hover:font-bold cursor-pointer"
+                    className="text-primary-text font-medium underline-offset-4 hover:underline cursor-pointer"
                   >
                     {t('forgot_password', 'Forgot password')}
                   </Link>

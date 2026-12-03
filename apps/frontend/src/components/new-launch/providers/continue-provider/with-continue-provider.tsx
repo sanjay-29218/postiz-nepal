@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import { Button } from '@gitroom/react/form/button';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useCustomProviderFunction } from '@gitroom/frontend/components/launches/helpers/use.custom.provider.function';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 const SWR_OPTIONS = {
   refreshWhenHidden: false,
@@ -171,32 +172,29 @@ export function withContinueProvider<TItem, TSelection>(
                     <span>
                       {t(disabled.caption.key, disabled.caption.text)}
                     </span>
-                    <button
-                      type="button"
-                      className="cursor-pointer"
-                      data-tooltip-id="tooltip"
-                      data-tooltip-place="bottom"
-                      data-tooltip-content={t(
-                        disabled.tooltip.key,
-                        disabled.tooltip.text
-                      )}
+                    <WithTooltip
+                      openOnTap
+                      content={t(disabled.tooltip.key, disabled.tooltip.text)}
+                      side="bottom"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="16" x2="12" y2="12" />
-                        <line x1="12" y1="8" x2="12.01" y2="8" />
-                      </svg>
-                    </button>
+                      <button type="button" className="cursor-pointer">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="16" x2="12" y2="12" />
+                          <line x1="12" y1="8" x2="12.01" y2="8" />
+                        </svg>
+                      </button>
+                    </WithTooltip>
                   </div>
                 )}
               </div>
@@ -204,7 +202,11 @@ export function withContinueProvider<TItem, TSelection>(
           })}
         </div>
         <div className="flex gap-[10px]">
-          <Button disabled={!selection || isSaving} loading={isSaving} onClick={handleSave}>
+          <Button
+            disabled={!selection || isSaving}
+            loading={isSaving}
+            onClick={handleSave}
+          >
             {t('save', 'Save')}
           </Button>
           {!!onBack && hasDisabled && (

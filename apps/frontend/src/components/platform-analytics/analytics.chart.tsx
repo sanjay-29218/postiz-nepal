@@ -51,9 +51,13 @@ export const AnalyticsChart: FC<{
       return;
     }
 
-    const dark = mode === 'dark';
-    const text = dark ? '#999999' : '#777b7f';
-    const grid = dark ? '#2b2b2b' : '#e7e9eb';
+    // chart.js draws on a canvas, the theme tokens are read from the body
+    // (which carries the dark / light class) for the current mode
+    const style = getComputedStyle(document.body);
+    const primary = style.getPropertyValue('--primary').trim();
+    const text = style.getPropertyValue('--muted-foreground').trim();
+    const grid = style.getPropertyValue('--border').trim();
+    const card = style.getPropertyValue('--card').trim();
 
     const chart = new DrawChart(ref.current, {
       type: 'line',
@@ -63,7 +67,7 @@ export const AnalyticsChart: FC<{
           {
             label: metric.label,
             data: points.map((point) => point.value),
-            borderColor: '#612bd3',
+            borderColor: primary,
             borderWidth: 2,
             // the fill fades over the chart area, known once the chart is laid out
             backgroundColor(context) {
@@ -77,16 +81,19 @@ export const AnalyticsChart: FC<{
                 0,
                 chartArea.bottom
               );
-              gradient.addColorStop(0, 'rgba(97, 43, 211, 0.15)');
-              gradient.addColorStop(1, 'rgba(97, 43, 211, 0)');
+              // the canvas gives the token back as #rrggbb, its alpha is added
+              ctx.fillStyle = primary;
+              const solid = ctx.fillStyle;
+              gradient.addColorStop(0, `${solid}26`);
+              gradient.addColorStop(1, `${solid}00`);
               return gradient;
             },
             fill: true,
             tension: 0.3,
             pointRadius: 0,
             pointHoverRadius: 4,
-            pointHoverBackgroundColor: '#612bd3',
-            pointHoverBorderColor: dark ? '#1e1d1d' : '#ffffff',
+            pointHoverBackgroundColor: primary,
+            pointHoverBorderColor: card,
             pointHoverBorderWidth: 2,
           },
           {
@@ -138,9 +145,9 @@ export const AnalyticsChart: FC<{
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: dark ? '#1e1d1d' : '#ffffff',
-            titleColor: dark ? '#ffffff' : '#000000',
-            bodyColor: dark ? '#9c9c9c' : '#777b7f',
+            backgroundColor: style.getPropertyValue('--popover').trim(),
+            titleColor: style.getPropertyValue('--foreground').trim(),
+            bodyColor: text,
             borderColor: grid,
             borderWidth: 1,
             padding: 10,

@@ -147,7 +147,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
 
   if (loading) {
     return (
-      <div className="flex flex-1 items-center justify-center text-white relative overflow-hidden">
+      <div className="flex flex-1 items-center justify-center text-foreground relative overflow-hidden">
         <div className="absolute inset-0 opacity-30">
           <div className="absolute top-[20%] left-[10%] w-[300px] h-[300px] bg-brandPrimary rounded-full blur-[120px]" />
           <div className="absolute bottom-[20%] right-[10%] w-[250px] h-[250px] bg-brandAccent rounded-full blur-[120px]" />
@@ -156,7 +156,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
           <div className="flex justify-center mb-[24px]">
             <Logo />
           </div>
-          <div className="text-[16px] text-gray-400">
+          <div className="text-[16px] text-muted-foreground">
             Please wait...
           </div>
           <div className="mt-[32px] flex justify-center">
@@ -169,7 +169,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
 
   if (error) {
     return (
-      <div className="flex flex-1 items-center justify-center text-white relative overflow-hidden">
+      <div className="flex flex-1 items-center justify-center text-foreground relative overflow-hidden">
         <div className="absolute inset-0 opacity-30">
           <div className="absolute top-[20%] left-[10%] w-[300px] h-[300px] bg-brandPrimary rounded-full blur-[120px]" />
           <div className="absolute bottom-[20%] right-[10%] w-[250px] h-[250px] bg-brandAccent rounded-full blur-[120px]" />
@@ -178,9 +178,9 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
           <div className="flex justify-center mb-[24px]">
             <Logo />
           </div>
-          <div className="w-[80px] h-[80px] mx-auto mb-[24px] rounded-full bg-red-500/20 flex items-center justify-center">
+          <div className="w-[80px] h-[80px] mx-auto mb-[24px] rounded-full bg-destructive/10 flex items-center justify-center">
             <svg
-              className="w-[40px] h-[40px] text-red-500"
+              className="w-[40px] h-[40px] text-destructive"
               fill="currentColor"
               viewBox="0 0 20 20"
             >
@@ -194,7 +194,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
           <div className="text-[28px] font-semibold mb-[12px]">
             Authorization Error
           </div>
-          <div className="text-[16px] text-gray-400 max-w-[400px]">
+          <div className="text-[16px] text-muted-foreground max-w-[400px]">
             {error}
           </div>
           <BrandFooter className="mt-[20px] justify-center" />
@@ -208,7 +208,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center text-white relative overflow-hidden">
+    <div className="flex flex-1 items-center justify-center text-foreground relative overflow-hidden">
       <div className="absolute inset-0 opacity-30">
         <div className="absolute top-[20%] left-[10%] w-[300px] h-[300px] bg-brandPrimary rounded-full blur-[120px]" />
         <div className="absolute bottom-[20%] right-[10%] w-[250px] h-[250px] bg-brandAccent rounded-full blur-[120px]" />
@@ -219,7 +219,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
           <Logo />
         </div>
 
-        <div className="bg-[#1A1919] rounded-[16px] p-[32px] flex flex-col gap-[24px]">
+        <div className="bg-card border border-border rounded-xl p-6 flex flex-col gap-[24px]">
           <div className="flex flex-col items-center gap-[16px]">
             {appInfo.app.picture?.path ? (
               <img
@@ -228,7 +228,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
                 className="w-[64px] h-[64px] rounded-full object-cover"
               />
             ) : (
-              <div className="w-[64px] h-[64px] rounded-full bg-[#2A2929] flex items-center justify-center text-[24px] text-gray-400">
+              <div className="w-[64px] h-[64px] rounded-full bg-secondary flex items-center justify-center text-[24px] text-muted-foreground">
                 {appInfo.app.name?.[0]?.toUpperCase() || '?'}
               </div>
             )}
@@ -236,7 +236,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
               {appInfo.app.name}
             </h2>
             {appInfo.app.description && (
-              <div className="text-gray-400 text-center text-[14px]">
+              <div className="text-muted-foreground text-center text-[14px]">
                 {appInfo.app.description}
               </div>
             )}
@@ -258,8 +258,8 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
             />
           ) : (
             <>
-              <div className="border-t border-[#2A2929] pt-[16px]">
-                <div className="text-[14px] text-gray-400 mb-[12px]">
+              <div className="border-t border-border pt-[16px]">
+                <div className="text-[14px] text-muted-foreground mb-[12px]">
                   This application is requesting access to your {brandName}{' '}
                   account. It will be able to:
                 </div>
@@ -271,9 +271,9 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
               </div>
 
               {logged && (
-                <div className="text-[14px] text-gray-400">
+                <div className="text-[14px] text-muted-foreground">
                   Access will be granted to the organization{' '}
-                  <span className="text-white font-semibold">
+                  <span className="text-foreground font-semibold">
                     {organization?.name || '...'}
                   </span>
                 </div>
@@ -284,14 +284,14 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
                   <button
                     onClick={() => handleAction('approve')}
                     disabled={submitting || !organization}
-                    className="flex-1 bg-brandPrimary hover:bg-[#7B3FF2] disabled:opacity-50 text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
+                    className="flex-1 bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground rounded-md h-9 px-4 text-sm font-medium transition-colors"
                   >
                     Authorize
                   </button>
                   <button
                     onClick={() => handleAction('deny')}
                     disabled={submitting}
-                    className="flex-1 bg-[#2A2929] hover:bg-[#3A3939] disabled:opacity-50 text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
+                    className="flex-1 bg-secondary hover:bg-foreground/10 disabled:opacity-50 text-secondary-foreground rounded-md h-9 px-4 text-sm font-medium transition-colors"
                   >
                     Deny
                   </button>
@@ -299,7 +299,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
               ) : (
                 <button
                   onClick={signIn}
-                  className="bg-brandPrimary hover:bg-[#7B3FF2] text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md h-9 px-4 text-sm font-medium transition-colors"
                 >
                   Sign in to {brandName}
                 </button>
@@ -309,7 +309,7 @@ export const OAuthAuthorize: FC<{ logged: boolean }> = ({ logged }) => {
                 <button
                   onClick={() => setSelfHosted(true)}
                   disabled={submitting}
-                  className="text-[14px] text-gray-400 hover:text-white disabled:opacity-50 transition-colors"
+                  className="text-[14px] text-muted-foreground hover:text-foreground disabled:opacity-50 transition-colors"
                 >
                   Use self-hosted
                 </button>

@@ -38,6 +38,7 @@ import { HubspotInstalled } from '@gitroom/frontend/components/launches/hubspot.
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { Input } from '@gitroom/react/form/input';
 import { Button } from '@gitroom/react/form/button';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 export const SVGLine = () => {
   return (
@@ -283,17 +284,9 @@ export const MenuGroupComponent: FC<
           <div>
             <OpenClose isOpen={isOpen} />
           </div>
-          <div
-            className="line-clamp-1"
-            {...(collapsed
-              ? {
-                  'data-tooltip-id': 'tooltip',
-                  'data-tooltip-content': group.name,
-                }
-              : {})}
-          >
-            {group.name}
-          </div>
+          <WithTooltip content={collapsed ? group.name : undefined}>
+            <div className="line-clamp-1">{group.name}</div>
+          </WithTooltip>
           {!collapsed && (
             <div
               className="hidden group-hover:block hover:opacity-70"
@@ -354,119 +347,123 @@ export const MenuComponent: FC<
     },
   }));
   return (
-    <div
-      // @ts-ignore
-      ref={dragPreview}
-      {...(integration.refreshNeeded && {
-        onClick: refreshChannel(integration),
-        'data-tooltip-id': 'tooltip',
-        'data-tooltip-content': t(
-          'channel_disconnected_click_to_reconnect',
-          'Channel disconnected, click to reconnect.'
-        ),
-      })}
-      {...(collapsed
-        ? {
-            'data-tooltip-id': 'tooltip',
-            'data-tooltip-content': integration.name,
-          }
-        : {})}
-      className={clsx(
-        'flex gap-[12px] items-center bg-newBgColorInner hover:bg-boxHover group/profile transition-all rounded-e-[8px]',
-        integration.refreshNeeded && 'cursor-pointer'
-      )}
+    <WithTooltip
+      content={
+        collapsed
+          ? integration.name
+          : integration.refreshNeeded
+          ? t(
+              'channel_disconnected_click_to_reconnect',
+              'Channel disconnected, click to reconnect.'
+            )
+          : undefined
+      }
     >
       <div
+        // @ts-ignore
+        ref={dragPreview}
+        {...(integration.refreshNeeded && {
+          onClick: refreshChannel(integration),
+        })}
         className={clsx(
-          'relative gap-[6px] flex justify-center items-center',
-          isBrandMark(integration.identifier)
-            ? 'isolate'
-            : integration.disabled && 'opacity-50'
+          'flex gap-[12px] items-center bg-newBgColorInner hover:bg-boxHover group/profile transition-all rounded-e-[8px]',
+          integration.refreshNeeded && 'cursor-pointer'
         )}
       >
-        <div className="h-full w-[4px] -ms-[12px] rounded-s-[3px] opacity-0 group-hover/profile:opacity-100 transition-opacity">
-          <SVGLine />
-        </div>
-        {(integration.inBetweenSteps || integration.refreshNeeded) && (
-          <div
-            className="absolute start-0 top-0 w-[39px] h-[46px] cursor-pointer"
-            onClick={
-              integration.refreshNeeded
-                ? undefined
-                : continueIntegration(integration)
-            }
-          >
-            <div className="bg-red-500 w-[15px] h-[15px] rounded-full -start-[7px] top-[5px] absolute z-[200] text-[10px] flex justify-center items-center">
-              !
-            </div>
-            <div className="bg-primary/60 w-[39px] h-[46px] start-0 top-0 absolute rounded-full z-[199]" />
-          </div>
-        )}
-        <ImageWithFallback
-          fallbackSrc={'/no-picture.jpg'}
-          src={integration.picture || '/no-picture.jpg'}
+        <div
           className={clsx(
-            'rounded-[8px] min-w-[36px] min-h-[36px]',
-            isBrandMark(integration.identifier) &&
-              integration.disabled &&
-              'opacity-50'
+            'relative gap-[6px] flex justify-center items-center',
+            isBrandMark(integration.identifier)
+              ? 'isolate'
+              : integration.disabled && 'opacity-50'
           )}
-          alt={integration.identifier}
-          width={36}
-          height={36}
-        />
-        {/* a brand mark stays above the reconnect overlay (z-[199]), the
+        >
+          <div className="h-full w-[4px] -ms-[12px] rounded-s-[3px] opacity-0 group-hover/profile:opacity-100 transition-opacity">
+            <SVGLine />
+          </div>
+          {(integration.inBetweenSteps || integration.refreshNeeded) && (
+            <div
+              className="absolute start-0 top-0 w-[39px] h-[46px] cursor-pointer"
+              onClick={
+                integration.refreshNeeded
+                  ? undefined
+                  : continueIntegration(integration)
+              }
+            >
+              <div className="bg-destructive text-destructive-foreground w-[15px] h-[15px] rounded-full -start-[7px] top-[5px] absolute z-[200] text-[10px] font-semibold flex justify-center items-center">
+                !
+              </div>
+              <div className="bg-background/60 w-[39px] h-[46px] start-0 top-0 absolute rounded-full z-[199]" />
+            </div>
+          )}
+          <ImageWithFallback
+            fallbackSrc={'/no-picture.jpg'}
+            src={integration.picture || '/no-picture.jpg'}
+            className={clsx(
+              'rounded-[8px] min-w-[36px] min-h-[36px]',
+              isBrandMark(integration.identifier) &&
+                integration.disabled &&
+                'opacity-50'
+            )}
+            alt={integration.identifier}
+            width={36}
+            height={36}
+          />
+          {/* a brand mark stays above the reconnect overlay (z-[199]), the
             wrapper is isolated so it stays under the tooltips, and it hangs a
             little off the corner to hide less of the picture */}
-        <PlatformIcon
-          identifier={integration.identifier}
-          size={18.41}
-          inactive={integration.disabled}
-          channel={
-            integration.refreshNeeded || integration.inBetweenSteps
-              ? undefined
-              : integration.internalId
+          <PlatformIcon
+            identifier={integration.identifier}
+            size={18.41}
+            inactive={integration.disabled}
+            channel={
+              integration.refreshNeeded || integration.inBetweenSteps
+                ? undefined
+                : integration.internalId
+            }
+            className="absolute bottom-[5px] -end-[5px]"
+            iconClassName="z-10 rounded-[8px] border border-fifth"
+            markClassName="z-[201] -mb-[5px] -me-[3px] transition-all bg-newBgColorInner group-hover/profile:bg-boxHover"
+          />
+        </div>
+        <WithTooltip
+          content={
+            integration.disabled &&
+            totalNonDisabledChannels === user?.totalChannels
+              ? t(
+                  'channel_disabled_upgrade_plan',
+                  'This channel is disabled, please upgrade your plan to enable it.'
+                )
+              : undefined
           }
-          className="absolute bottom-[5px] -end-[5px]"
-          iconClassName="z-10 rounded-[8px] border border-fifth"
-          markClassName="z-[201] -mb-[5px] -me-[3px] transition-all bg-newBgColorInner group-hover/profile:bg-boxHover"
+        >
+          <div
+            // @ts-ignore
+            ref={drag}
+            role="Handle"
+            className={clsx(
+              'group-[.sidebar]:hidden flex-1 whitespace-nowrap text-ellipsis overflow-hidden cursor-move',
+              integration.disabled && 'opacity-50'
+            )}
+          >
+            {integration.name}
+          </div>
+        </WithTooltip>
+        <Menu
+          canChangeProfilePicture={integration.changeProfilePicture}
+          canChangeNickName={integration.changeNickName}
+          refreshChannel={refreshChannel}
+          mutate={mutate}
+          onChange={update}
+          id={integration.id}
+          canEnable={
+            user?.totalChannels! > totalNonDisabledChannels &&
+            integration.disabled
+          }
+          canDisable={!integration.disabled}
         />
       </div>
-      <div
-        // @ts-ignore
-        ref={drag}
-        {...(integration.disabled &&
-        totalNonDisabledChannels === user?.totalChannels
-          ? {
-              'data-tooltip-id': 'tooltip',
-              'data-tooltip-content': t(
-                'channel_disabled_upgrade_plan',
-                'This channel is disabled, please upgrade your plan to enable it.'
-              ),
-            }
-          : {})}
-        role="Handle"
-        className={clsx(
-          'group-[.sidebar]:hidden flex-1 whitespace-nowrap text-ellipsis overflow-hidden cursor-move',
-          integration.disabled && 'opacity-50'
-        )}
-      >
-        {integration.name}
-      </div>
-      <Menu
-        canChangeProfilePicture={integration.changeProfilePicture}
-        canChangeNickName={integration.changeNickName}
-        refreshChannel={refreshChannel}
-        mutate={mutate}
-        onChange={update}
-        id={integration.id}
-        canEnable={
-          user?.totalChannels! > totalNonDisabledChannels &&
-          integration.disabled
-        }
-        canDisable={!integration.disabled}
-      />
-    </div>
+    </WithTooltip>
   );
 };
 export const LaunchesComponent = () => {

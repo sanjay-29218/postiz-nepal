@@ -47,7 +47,7 @@ export const TextArea: FC<{
         placeholder={props.placeHolder}
         value={value}
         className={clsx(
-          '!min-h-40 !max-h-80 p-[24px] overflow-hidden bg-customColor2 outline-none rounded-[4px] border-fifth border'
+          '!min-h-40 !max-h-80 p-[24px] overflow-hidden bg-muted outline-none rounded-[4px] border-fifth border'
         )}
         onChange={(e) => {
           onChange({
@@ -62,7 +62,7 @@ export const TextArea: FC<{
           chatApiConfigs: {},
         }}
       />
-      <div className="text-red-400 text-[12px]">
+      <div className="text-destructive text-[12px]">
         {form?.formState?.errors?.[props.name]?.message as string}
       </div>
     </>
@@ -200,7 +200,10 @@ export const PlugItem: FC<{
       key={plug.title}
       className="w-full h-[300px] mobile:h-auto rounded-[8px] bg-newTableHeader hover:bg-newTableBorder"
     >
-      <div key={plug.title} className="p-[16px] h-full flex flex-col flex-1 mobile:gap-[16px]">
+      <div
+        key={plug.title}
+        className="p-[16px] h-full flex flex-col flex-1 mobile:gap-[16px]"
+      >
         <div className="flex">
           <div className="text-[20px] mb-[8px] flex-1">{plug.title}</div>
           {!!data && (

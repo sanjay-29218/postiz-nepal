@@ -50,7 +50,10 @@ export const AfterActivate = () => {
         <>
           This user is already activated,
           <br />
-          <Link href="/auth/login" className="underline">
+          <Link
+            href="/auth/login"
+            className="text-primary-text font-medium underline-offset-4 hover:underline cursor-pointer"
+          >
             {t(
               'click_here_to_go_back_to_login',
               'Click here to go back to login'

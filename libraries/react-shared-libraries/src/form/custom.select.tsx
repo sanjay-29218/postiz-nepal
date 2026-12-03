@@ -92,7 +92,7 @@ export const CustomSelect: FC<{
       )}
       <div
         className={clsx(
-          'bg-input h-[44px] border-fifth border rounded-[4px] text-inputText placeholder-inputText items-center justify-center flex'
+          'bg-muted h-[44px] border-fifth border rounded-[4px] text-inputText placeholder-inputText items-center justify-center flex'
         )}
         onClick={changeOpen}
       >
@@ -149,7 +149,7 @@ export const CustomSelect: FC<{
             <div
               key={option.value}
               onClick={setOption(option)}
-              className="px-[16px] py-[8px] bg-input w-full flex gap-[8px] hover:bg-customColor3 select-none cursor-pointer"
+              className="px-[16px] py-[8px] bg-muted w-full flex gap-[8px] hover:bg-accent select-none cursor-pointer"
             >
               {!!option.icon && (
                 <div className="flex justify-center items-center">

@@ -18,6 +18,14 @@ import clsx from 'clsx';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import ReactLoading from '@gitroom/frontend/components/layout/loading';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@gitroom/frontend/components/ui/table';
 
 export const UpDown: FC<{
   name: string;
@@ -201,53 +209,59 @@ export const StarsTableComponent = () => {
           )}
         </div>
       </div>
-      <div className="flex-1 bg-secondary">
+      <div className="flex-1 bg-card">
         {stars?.stars?.length ? (
-          <table className={`table1`}>
-            <thead>
-              <tr>
-                <th>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>
                   <UpDown name={t('repository', 'Repository')} param="login" />
-                </th>
-                <th>
+                </TableHead>
+                <TableHead>
                   <UpDown name={t('date', 'Date')} param="date" />
-                </th>
-                <th>
-                  <UpDown name={t('total_stars', 'Total Stars')} param="totalStars" />
-                </th>
-                <th>
-                  <UpDown name={t('total_forks', 'Total Forks')} param="totalForks" />
-                </th>
-                <th>
+                </TableHead>
+                <TableHead>
+                  <UpDown
+                    name={t('total_stars', 'Total Stars')}
+                    param="totalStars"
+                  />
+                </TableHead>
+                <TableHead>
+                  <UpDown
+                    name={t('total_forks', 'Total Forks')}
+                    param="totalForks"
+                  />
+                </TableHead>
+                <TableHead>
                   <UpDown name={t('stars', 'Stars')} param="stars" />
-                </th>
-                <th>
+                </TableHead>
+                <TableHead>
                   <UpDown name={t('forks', 'Forks')} param="forks" />
-                </th>
-                <th>{t('media', 'Media')}</th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+                <TableHead>{t('media', 'Media')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {stars?.stars?.map((p: any) => (
-                <tr key={p.date}>
-                  <td>{p.login}</td>
-                  <td>
+                <TableRow key={p.date}>
+                  <TableCell>{p.login}</TableCell>
+                  <TableCell>
                     <UtcToLocalDateRender date={p.date} format="DD/MM/YYYY" />
-                  </td>
-                  <td>{p.totalStars}</td>
-                  <td>{p.totalForks}</td>
+                  </TableCell>
+                  <TableCell>{p.totalStars}</TableCell>
+                  <TableCell>{p.totalForks}</TableCell>
 
-                  <td>{p.stars}</td>
-                  <td>{p.forks}</td>
-                  <td>
+                  <TableCell>{p.stars}</TableCell>
+                  <TableCell>{p.forks}</TableCell>
+                  <TableCell>
                     <Link href={renderMediaLink(p.date)}>
                       <Button>{t('check_launch', 'Check Launch')}</Button>
                     </Link>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         ) : (
           <div className="py-[24px] px-[16px]">
             {t(

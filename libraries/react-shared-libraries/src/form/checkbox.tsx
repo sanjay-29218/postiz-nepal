@@ -1,8 +1,10 @@
 'use client';
 
-import { FC, forwardRef, useCallback, useState } from 'react';
-import clsx from 'clsx';
-import { useFormContext, useWatch } from 'react-hook-form';
+import { forwardRef, useCallback } from 'react';
+import { useFormContext } from 'react-hook-form';
+import { Checkbox as UiCheckbox } from '@gitroom/frontend/components/ui/checkbox';
+import { cn } from '@gitroom/frontend/components/ui/utils';
+
 export const Checkbox = forwardRef<
   null,
   {
@@ -20,7 +22,7 @@ export const Checkbox = forwardRef<
     variant?: 'default' | 'hollow';
   }
 >((props, ref: any) => {
-  const { checked, className, label, disableForm, variant } = props;
+  const { checked, className, label, disableForm } = props;
   const form = useFormContext();
   const register = disableForm ? {} : form.register(props.name!);
   const watch = disableForm ? false : form.watch(props.name!);
@@ -44,38 +46,14 @@ export const Checkbox = forwardRef<
     }
   }, [val]);
   return (
-    <div className="flex gap-[10px]">
-      <div
+    <label className="flex cursor-pointer items-center gap-2 text-sm">
+      <UiCheckbox
         ref={ref}
-        {...disableForm ? {} : form.register(props.name!)}
-        onClick={changeStatus}
-        className={clsx(
-          'cursor-pointer rounded-[4px] select-none w-[24px] h-[24px] shrink-0 justify-center items-center flex text-white',
-          variant === 'default' || !variant
-            ? 'bg-forth'
-            : 'border-customColor1 border-2 bg-customColor2',
-          className
-        )}
-      >
-        {val && (
-          <div>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-          </div>
-        )}
-      </div>
-      {!!label && <div>{label}</div>}
-    </div>
+        checked={!!val}
+        onCheckedChange={changeStatus}
+        className={cn('cursor-pointer', className)}
+      />
+      {!!label && <span>{label}</span>}
+    </label>
   );
 });

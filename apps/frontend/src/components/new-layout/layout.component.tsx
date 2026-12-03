@@ -11,13 +11,17 @@ const ModeComponent = dynamic(
 );
 
 import clsx from 'clsx';
+import { cn } from '@gitroom/frontend/components/ui/utils';
+import { buttonVariants } from '@gitroom/frontend/components/ui/button';
 import { dynamic } from '@gitroom/frontend/components/helpers/dynamic';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { usePathname, useSearchParams } from '@gitroom/helpers/utils/navigation';
+import {
+  usePathname,
+  useSearchParams,
+} from '@gitroom/helpers/utils/navigation';
 import useSWR from 'swr';
 import { CheckPayment } from '@gitroom/frontend/components/layout/check.payment';
-import { ToolTip } from '@gitroom/frontend/components/layout/top.tip';
 import { ShowMediaBoxModal } from '@gitroom/frontend/components/media/media.component';
 import { ShowLinkedinCompany } from '@gitroom/frontend/components/launches/helpers/linkedin.component';
 import { MediaSettingsLayout } from '@gitroom/frontend/components/launches/helpers/media.settings.component';
@@ -87,7 +91,6 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
         showDevConsole={false}
       >
         <MantineWrapper>
-          <ToolTip />
           <Toaster />
           <TrialTracker />
           <CheckPayment check={searchParams.get('check') || ''} mutate={mutate}>
@@ -100,7 +103,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
             <ContinueProvider />
             <div
               className={clsx(
-                'flex flex-col min-h-screen min-w-screen text-newTextColor p-[12px] mobile:p-[8px] mobile:pb-[80px]',
+                'flex flex-col min-h-screen min-w-screen bg-background text-foreground isolate p-[12px] mobile:p-[8px] mobile:pb-[80px]',
                 jakartaSans.className
               )}
             >
@@ -114,13 +117,13 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                     <Support />
                     {menuOpen && (
                       <div
-                        className="hidden mobile:block fixed inset-0 bg-newBackdrop opacity-60 z-[490]"
+                        className="hidden mobile:block fixed inset-0 bg-black/60 z-[490]"
                         onClick={() => setMenuOpen(false)}
                       />
                     )}
                     <div
                       className={clsx(
-                        'flex flex-col bg-newBgColorInner w-[80px] rounded-[12px] mobile:fixed mobile:top-0 mobile:bottom-0 mobile:start-0 mobile:z-[491] mobile:rounded-none mobile:overflow-y-auto mobile:overflow-x-hidden',
+                        'flex flex-col bg-card w-[80px] rounded-lg border border-border mobile:fixed mobile:top-0 mobile:bottom-0 mobile:start-0 mobile:z-[491] mobile:rounded-none mobile:border-y-0 mobile:border-s-0 mobile:overflow-y-auto mobile:overflow-x-hidden',
                         !menuOpen && 'mobile:hidden'
                       )}
                       onClick={() => setMenuOpen(false)}
@@ -140,11 +143,15 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                         </div>
                       </div>
                     </div>
-                    <div className="flex-1 min-w-0 bg-newBgLineColor rounded-[12px] overflow-hidden flex flex-col gap-[1px] blurMe">
+                    <div className="flex-1 min-w-0 bg-border rounded-lg border border-border overflow-hidden flex flex-col gap-px blurMe">
                       {/* relative: the notifications popup spans this bar on phones */}
-                      <div className="relative flex bg-newBgColorInner h-[80px] mobile:h-[64px] px-[20px] mobile:px-[12px] gap-[12px] items-center">
+                      <div className="relative flex bg-card h-[80px] mobile:h-[64px] px-5 mobile:px-3 gap-3 items-center">
                         <button
-                          className="hidden mobile:flex items-center justify-center w-[36px] h-[36px] -ms-[6px] rounded-[8px] text-textItemBlur hover:text-newTextColor hover:bg-boxFocused"
+                          type="button"
+                          className={cn(
+                            buttonVariants({ variant: 'ghost', size: 'icon' }),
+                            'hidden mobile:inline-flex -ms-[6px] text-muted-foreground hover:text-foreground'
+                          )}
                           onClick={() => setMenuOpen(true)}
                           aria-label="Open menu"
                         >
@@ -163,20 +170,20 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                             />
                           </svg>
                         </button>
-                        <div className="text-[24px] mobile:text-[20px] font-[600] flex flex-1 min-w-0">
+                        <div className="text-2xl mobile:text-[20px] font-semibold tracking-[-0.01em] flex flex-1 min-w-0">
                           <Title />
                         </div>
-                        <div className="flex gap-[20px] mobile:gap-[14px] mobile:items-center text-textItemBlur">
+                        <div className="flex items-center gap-[20px] mobile:gap-[14px] text-muted-foreground">
                           <StreakComponent />
-                          <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
+                          <div className="w-px h-5 bg-border mobile:hidden" />
                           <OrganizationSelector />
                           <InvoicesComponent />
-                          <div className="hover:text-newTextColor">
+                          <div className="hover:text-foreground">
                             <ModeComponent />
                           </div>
-                          <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
+                          <div className="w-px h-5 bg-border mobile:hidden" />
                           <LanguageComponent />
-                          <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
+                          <div className="w-px h-5 bg-border mobile:hidden" />
                           <div className="contents mobile:hidden">
                             <AttachToFeedbackIcon />
                           </div>
