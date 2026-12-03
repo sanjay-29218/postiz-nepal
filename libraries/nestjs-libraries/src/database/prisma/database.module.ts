@@ -21,6 +21,10 @@ import { StripeService } from '@gitroom/nestjs-libraries/services/stripe.service
 import { PaymentService } from '@gitroom/nestjs-libraries/services/payment/payment.service';
 import { PaymentProviderManager } from '@gitroom/nestjs-libraries/services/payment/payment.provider.manager';
 import { RevenueCatProvider } from '@gitroom/nestjs-libraries/services/payment/providers/revenuecat.provider';
+import { EsewaProvider } from '@gitroom/nestjs-libraries/services/payment/providers/esewa.provider';
+import { KhaltiProvider } from '@gitroom/nestjs-libraries/services/payment/providers/khalti.provider';
+import { PrepaidPaymentRepository } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/prepaid.payment.repository';
+import { PrepaidPaymentService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/prepaid.payment.service';
 import { AttributionService } from '@gitroom/nestjs-libraries/services/attribution/attribution.service';
 import { AttributionProviderManager } from '@gitroom/nestjs-libraries/services/attribution/attribution.provider.manager';
 import { LeadJourneyProvider } from '@gitroom/nestjs-libraries/services/attribution/providers/leadjourney.provider';
@@ -81,6 +85,10 @@ import { AdminStatsService } from '@gitroom/nestjs-libraries/database/prisma/adm
     PaymentService,
     PaymentProviderManager,
     RevenueCatProvider,
+    EsewaProvider,
+    KhaltiProvider,
+    PrepaidPaymentRepository,
+    PrepaidPaymentService,
     AttributionService,
     AttributionProviderManager,
     LeadJourneyProvider,

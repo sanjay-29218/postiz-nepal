@@ -34,6 +34,7 @@ import {
   EncryptionService,
   integrationEncryptedFields,
 } from '@gitroom/nestjs-libraries/services/encryption.service';
+import { isPrepaidBillingConfigured } from '@gitroom/nestjs-libraries/services/payment/payment.providers';
 
 dayjs.extend(utc);
 
@@ -427,7 +428,7 @@ export class IntegrationService {
       await this._integrationRepository.getIntegrationsList(org)
     ).filter((f) => !f.disabled);
     if (
-      !!process.env.STRIPE_PUBLISHABLE_KEY &&
+      (!!process.env.STRIPE_PUBLISHABLE_KEY || isPrepaidBillingConfigured()) &&
       integrations.length >= totalChannels
     ) {
       throw new Error('You have reached the maximum number of channels');

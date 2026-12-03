@@ -6,6 +6,16 @@ import {
 import dayjs from 'dayjs';
 import { Organization } from '@prisma/client';
 
+// Prepaid periods end at expiresAt even before the expiry sweep removes the
+// row; recurring subscriptions have no expiresAt and lifetime deals never end
+const notExpired = () => ({
+  OR: [
+    { isLifetime: true },
+    { expiresAt: null },
+    { expiresAt: { gt: new Date() } },
+  ],
+});
+
 @Injectable()
 export class SubscriptionRepository {
   constructor(
@@ -52,6 +62,7 @@ export class SubscriptionRepository {
       where: {
         organizationId,
         deletedAt: null,
+        ...notExpired(),
       },
     });
   }
@@ -247,6 +258,21 @@ export class SubscriptionRepository {
       where: {
         organizationId,
         deletedAt: null,
+        ...notExpired(),
+      },
+    });
+  }
+
+  // Lapses a prepaid period only if it is still expired, so a renewal that
+  // landed after the sweep read the row is never deleted
+  deleteExpiredSubscription(id: string) {
+    return this._subscription.model.subscription.deleteMany({
+      where: {
+        id,
+        isLifetime: false,
+        expiresAt: {
+          lte: new Date(),
+        },
       },
     });
   }
