@@ -10,6 +10,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import { Button } from '@gitroom/react/form/button';
 import { EventEmitter } from 'events';
@@ -126,6 +127,45 @@ const isTypingTarget = (target: EventTarget | null) => {
   );
 };
 
+// Base UI moves the focus back in from the dialog's edge guards one frame
+// later, so a quick second Tab (or a held Tab key) slipped out to the page
+// behind. Tab and Shift+Tab wrap at the dialog's own first and last control
+// right away instead. Popups portaled out of the dialog (menus, popovers)
+// handle their own Tab, they are not inside the popup element
+const tabbableSelector = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[contenteditable="true"]',
+  '[tabindex]',
+]
+  .map((selector) => `${selector}:not([tabindex="-1"])`)
+  .join(',');
+
+const wrapTabInside = (event: ReactKeyboardEvent<HTMLElement>) => {
+  const popup = event.currentTarget;
+  if (event.key !== 'Tab' || !popup.contains(event.target as Node)) {
+    return;
+  }
+  const tabbables = Array.from(
+    popup.querySelectorAll<HTMLElement>(tabbableSelector)
+  ).filter(
+    (element) =>
+      !element.hasAttribute('data-base-ui-focus-guard') &&
+      !element.closest('[hidden],[inert],[aria-hidden="true"]')
+  );
+  const first = tabbables[0];
+  const last = tabbables[tabbables.length - 1];
+  const edge = event.shiftKey ? first : last;
+  if (!edge || event.target !== edge) {
+    return;
+  }
+  event.preventDefault();
+  (event.shiftKey ? last : first).focus();
+};
+
 export const Component: FC<{
   closeModal: (id: string) => void;
   zIndex: number;
@@ -233,13 +273,15 @@ export const Component: FC<{
   const withCloseButton =
     typeof modal.withCloseButton === 'undefined' || modal.withCloseButton;
 
+  // full screen modals and the ones opening their own popups outside the
+  // modal (the Polotno editor) never trap the focus
+  const trapsFocus = !modal.fullScreen && modal.trapFocus !== false;
+
   return (
     <CurrentModalContext.Provider value={{ id: modal.id }}>
       <Parts.Root
         open
-        modal={
-          modal.fullScreen || modal.trapFocus === false ? false : 'trap-focus'
-        }
+        modal={trapsFocus ? 'trap-focus' : false}
         disablePointerDismissal={true}
         onOpenChange={onOpenChange}
       >
@@ -293,6 +335,7 @@ export const Component: FC<{
                     },
                   })}
                   onClick={(e) => e.stopPropagation()}
+                  {...(trapsFocus && { onKeyDown: wrapTabInside })}
                 >
                   {(!!modal.title || withCloseButton) && (
                     <div className="flex items-center">

@@ -284,6 +284,40 @@ describe('ModalManager', () => {
     );
   });
 
+  it('wraps Tab and Shift+Tab at the edges of a regular modal right away', () => {
+    renderManager();
+    open({
+      title: 'Add Member',
+      children: (
+        <>
+          <input aria-label="email" />
+          <button>send</button>
+        </>
+      ),
+    });
+    const close = screen.getByLabelText('Close');
+    const send = screen.getByText('send');
+    // no frame passes between the key and the check, like a held Tab key
+    send.focus();
+    fireEvent.keyDown(send, { key: 'Tab' });
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(send);
+  });
+
+  it('does not wrap Tab in a full screen modal', () => {
+    renderManager();
+    open({
+      removeLayout: true,
+      fullScreen: true,
+      children: <button>last</button>,
+    });
+    const last = screen.getByText('last');
+    last.focus();
+    fireEvent.keyDown(last, { key: 'Tab' });
+    expect(document.activeElement).toBe(last);
+  });
+
   it('applies the size, the destructive border and hides the X', () => {
     renderManager();
     open({
