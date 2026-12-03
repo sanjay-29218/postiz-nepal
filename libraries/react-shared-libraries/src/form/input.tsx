@@ -66,9 +66,9 @@ export const Input: FC<
       )}
       <div
         className={cn(
-          'flex h-9 items-center rounded-md border border-input bg-card text-foreground shadow-sm transition-[color,box-shadow,border-color] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25 has-[:disabled]:opacity-50',
+          'flex h-9 items-center rounded-md border border-input bg-card text-foreground shadow-sm transition-[color,box-shadow,border-color] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-card has-[:disabled]:opacity-50',
           !!err &&
-            'border-destructive ring-2 ring-destructive/20 focus-within:border-destructive focus-within:ring-destructive/20',
+            'border-destructive ring-2 ring-destructive/20 focus-within:border-destructive focus-within:ring-destructive',
           className
         )}
       >

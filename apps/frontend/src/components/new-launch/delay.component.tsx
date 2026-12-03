@@ -129,7 +129,7 @@ export const DelayComponent: FC<{
               onClick={(e) => e.stopPropagation()}
               placeholder="Custom min"
               className={clsx(
-                'flex-1 w-full h-[32px] px-[8px] rounded-md bg-card border text-[13px] outline-none focus:border-ring focus:ring-2 focus:ring-ring/25',
+                'flex-1 w-full h-[32px] px-[8px] rounded-md bg-card border text-[13px] outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring',
                 isCustomDelay ? 'border-primary' : 'border-input'
               )}
             />

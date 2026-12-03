@@ -23,6 +23,13 @@ body * {
   outline: none !important;
 }
 
+// links get the same focus ring as the other controls
+@layer base {
+  a:focus-visible {
+    @apply rounded-sm ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
 // forced colors drop box-shadows, give the focused control an outline back
 @media (forced-colors: active) {
   body *:focus-visible {
