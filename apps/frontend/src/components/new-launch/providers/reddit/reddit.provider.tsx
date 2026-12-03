@@ -47,13 +47,13 @@ const RenderRedditComponent: FC<{
       );
     case 'link':
       return (
-        <div className="h-[375px] bg-primary rounded-[16px] flex justify-center items-center">
+        <div className="h-[375px] bg-background rounded-[16px] flex justify-center items-center">
           {t('link', 'Link')}
         </div>
       );
     case 'media':
       return (
-        <div className="h-[375px] bg-primary rounded-[16px] flex justify-center items-center">
+        <div className="h-[375px] bg-background rounded-[16px] flex justify-center items-center">
           {!!images?.length &&
             images.map((image, index) => (
               <a

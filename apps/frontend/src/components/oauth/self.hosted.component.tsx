@@ -76,11 +76,11 @@ export const OAuthSelfHosted: FC<{
   return (
     <form
       onSubmit={connect}
-      className="border-t border-[#2A2929] pt-[16px] flex flex-col gap-[16px]"
+      className="border-t border-border pt-[16px] flex flex-col gap-[16px]"
     >
       <div className="flex flex-col gap-[4px]">
         <div className="text-[16px] font-semibold">Use self-hosted</div>
-        <div className="text-[14px] text-gray-400">
+        <div className="text-[14px] text-muted-foreground">
           {appName} will work with your own {brandName} instance. {brandName}{' '}
           relays its requests, and your API key is stored encrypted.
         </div>
@@ -113,7 +113,7 @@ export const OAuthSelfHosted: FC<{
           autoComplete="off"
           spellCheck={false}
         />
-        <div className="text-[12px] text-gray-400">
+        <div className="text-[12px] text-muted-foreground">
           You can also paste the MCP URL from Settings &gt; Agents (Developers or
           Public API on older versions) in the Instance URL, it includes the key.
         </div>
@@ -132,13 +132,13 @@ export const OAuthSelfHosted: FC<{
             placeholder="you@example.com"
             autoComplete="email"
           />
-          <div className="text-[12px] text-gray-400">
+          <div className="text-[12px] text-muted-foreground">
             {appName} uses it to identify your account.
           </div>
         </div>
       )}
 
-      {!!error && <div className="text-[14px] text-red-400">{error}</div>}
+      {!!error && <div className="text-[14px] text-destructive">{error}</div>}
 
       <div className="flex gap-[12px]">
         <button
@@ -146,7 +146,7 @@ export const OAuthSelfHosted: FC<{
           disabled={
             submitting || !instanceUrl.trim() || (askEmail && !email.trim())
           }
-          className="flex-1 bg-[#612BD3] hover:bg-[#7B3FF2] disabled:opacity-50 text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
+          className="flex-1 bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground rounded-md h-9 px-4 text-sm font-medium transition-colors"
         >
           {submitting ? 'Connecting...' : 'Connect'}
         </button>
@@ -154,13 +154,13 @@ export const OAuthSelfHosted: FC<{
           type="button"
           onClick={onBack}
           disabled={submitting}
-          className="flex-1 bg-[#2A2929] hover:bg-[#3A3939] disabled:opacity-50 text-white rounded-[8px] py-[10px] px-[16px] text-[14px] font-semibold transition-colors"
+          className="flex-1 bg-secondary hover:bg-foreground/10 disabled:opacity-50 text-secondary-foreground rounded-md h-9 px-4 text-sm font-medium transition-colors"
         >
           Back
         </button>
       </div>
 
-      <div className="text-[12px] text-gray-400 text-center">
+      <div className="text-[12px] text-muted-foreground text-center">
         Your instance has to be reachable from the internet over https.
       </div>
     </form>

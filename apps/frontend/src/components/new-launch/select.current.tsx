@@ -20,6 +20,7 @@ import {
   useDecisionModal,
   useModals,
 } from '@gitroom/frontend/components/layout/new-modal';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 export function useHasScroll(ref: RefObject<HTMLElement | null>): boolean {
   const [hasHorizontalScroll, setHasHorizontalScroll] = useState(false);
@@ -118,8 +119,8 @@ export const SelectCurrent: FC = () => {
               className={clsx(
                 'cursor-pointer flex gap-[8px] rounded-[8px] w-[40px] h-[40px] mobile:w-[44px] mobile:h-[44px] mobile:shrink-0 justify-center items-center bg-newBgLineColor mobile:bg-newSettings',
                 current !== 'global'
-                  ? 'text-[#A3A3A3]'
-                  : 'border mobile:border-[1.5px] border-[#FC69FF] text-[#FC69FF]',
+                  ? 'text-muted-foreground'
+                  : 'border mobile:border-[1.5px] border-brandAccent text-primary-text',
                 locked && 'opacity-50'
               )}
             >
@@ -145,7 +146,7 @@ export const SelectCurrent: FC = () => {
                   : 'w-[40px] mobile:w-[44px]',
                 !isBrandMark(integration.identifier) && locked && 'opacity-50',
                 current === integration.id
-                  ? 'border-[#FC69FF] text-[#FC69FF]'
+                  ? 'border-brandAccent text-primary-text'
                   : 'border-transparent'
               )}
             >
@@ -161,44 +162,42 @@ export const SelectCurrent: FC = () => {
                   <IsGlobal id={integration.id} />
                 </>
               )}
-              <div
-                {...{
-                  'data-tooltip-id': 'tooltip',
-                  'data-tooltip-content': integration.name,
-                }}
-                className={clsx(
-                  'relative w-full h-full rounded-full flex justify-center items-center filter transition-all duration-500',
-                  isBrandMark(integration.identifier) && 'gap-[6px]'
-                )}
-              >
-                <SafeImage
-                  src={integration.picture || '/no-picture.jpg'}
+              <WithTooltip content={integration.name}>
+                <div
                   className={clsx(
-                    'rounded-full min-w-[26px]',
-                    isBrandMark(integration.identifier) &&
-                      locked &&
-                      'opacity-50'
+                    'relative w-full h-full rounded-full flex justify-center items-center filter transition-all duration-500',
+                    isBrandMark(integration.identifier) && 'gap-[6px]'
                   )}
-                  alt={integration.identifier}
-                  width={26}
-                  height={26}
-                  onError={(e) => {
-                    e.currentTarget.src = '/no-picture.jpg';
-                    e.currentTarget.srcset = '/no-picture.jpg';
-                  }}
-                />
-                <PlatformIcon
-                  identifier={integration.identifier}
-                  size={12}
-                  inactive={locked}
-                  className={clsx(
-                    !isBrandMark(integration.identifier) &&
-                      'absolute z-10 bottom-[6px] end-[6px]'
-                  )}
-                  iconClassName="min-w-[12px] min-h-[12px] rounded-[3px]"
-                  markClassName="bg-newBgLineColor mobile:bg-newSettings"
-                />
-              </div>
+                >
+                  <SafeImage
+                    src={integration.picture || '/no-picture.jpg'}
+                    className={clsx(
+                      'rounded-full min-w-[26px]',
+                      isBrandMark(integration.identifier) &&
+                        locked &&
+                        'opacity-50'
+                    )}
+                    alt={integration.identifier}
+                    width={26}
+                    height={26}
+                    onError={(e) => {
+                      e.currentTarget.src = '/no-picture.jpg';
+                      e.currentTarget.srcset = '/no-picture.jpg';
+                    }}
+                  />
+                  <PlatformIcon
+                    identifier={integration.identifier}
+                    size={12}
+                    inactive={locked}
+                    className={clsx(
+                      !isBrandMark(integration.identifier) &&
+                        'absolute z-10 bottom-[6px] end-[6px]'
+                    )}
+                    iconClassName="min-w-[12px] min-h-[12px] rounded-[3px]"
+                    markClassName="bg-newBgLineColor mobile:bg-newSettings"
+                  />
+                </div>
+              </WithTooltip>
             </div>
           ))}
         </div>
@@ -223,13 +222,10 @@ export const IsGlobal: FC<{ id: string }> = ({ id }) => {
   }
 
   return (
-    <div
-      data-tooltip-id="tooltip"
-      data-tooltip-content={t(
-        'no_longer_global_mode',
-        'No longer in global mode'
-      )}
-      className="w-[8px] h-[8px] bg-[#FC69FF] -top-[1px] -end-[3px] absolute rounded-full"
-    />
+    <WithTooltip
+      content={t('no_longer_global_mode', 'No longer in global mode')}
+    >
+      <div className="w-[8px] h-[8px] bg-brandAccent -top-[1px] -end-[3px] absolute rounded-full" />
+    </WithTooltip>
   );
 };

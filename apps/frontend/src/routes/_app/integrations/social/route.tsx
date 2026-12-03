@@ -6,7 +6,7 @@ export const Route = createFileRoute('/_app/integrations/social')({
 
 function IntegrationLayout() {
   return (
-    <div className="bg-[#0B0A0A] flex flex-1 min-h-screen w-screen">
+    <div className="bg-background text-foreground flex flex-1 min-h-screen w-screen">
       <Outlet />
     </div>
   );

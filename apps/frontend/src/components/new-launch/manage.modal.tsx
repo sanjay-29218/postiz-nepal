@@ -40,7 +40,10 @@ import { useToaster } from '@gitroom/react/toaster/toaster';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
-import { useModals } from '@gitroom/frontend/components/layout/new-modal';
+import {
+  useModals,
+  askDecision,
+} from '@gitroom/frontend/components/layout/new-modal';
 import { capitalize, sortBy } from 'lodash';
 import { SelectCustomer } from '@gitroom/frontend/components/launches/select.customer';
 import { CopilotPopup } from '@copilotkit/react-ui';
@@ -73,7 +76,14 @@ import { useShortlinkPreference } from '@gitroom/frontend/components/settings/sh
 import dayjs from 'dayjs';
 import { Button } from '@gitroom/react/form/button';
 import SafeImage from '@gitroom/react/helpers/safe.image';
-import { useClickOutside } from '@mantine/hooks';
+import { buttonVariants } from '@gitroom/frontend/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@gitroom/frontend/components/ui/dropdown-menu';
+import { cn } from '@gitroom/frontend/components/ui/utils';
 import {
   MediaSettingsSection,
   useMediaSettingsValues,
@@ -93,9 +103,6 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     'channels' | 'settings' | 'tags' | 'repeat' | 'date' | null
   >(null);
   const [showPostNow, setShowPostNow] = useState(false);
-  const postNowRef = useClickOutside<HTMLDivElement>(() => {
-    setShowPostNow(false);
-  });
   const { data: shortlinkPreferenceData } = useShortlinkPreference();
 
   const { addEditSets, mutate, customClose, dummy } = props;
@@ -852,16 +859,21 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
             // Automatically shortlink without asking
             shortLink = true;
           } else {
-            // ASK: Show the dialog
-            shortLink = await deleteDialog(
-              t(
+            // ASK: Show the dialog, dismissing it cancels the schedule
+            const answer = await askDecision({
+              title: t('are_you_sure', 'Are you sure?'),
+              description: t(
                 'shortlink_urls_question',
                 'Do you want to shortlink the URLs? it will let you get statistics over clicks'
               ),
-              t('yes_shortlink_it', 'Yes, shortlink it!'),
-              undefined,
-              t('no_original_urls', 'No, original URLs')
-            );
+              approveLabel: t('yes_shortlink_it', 'Yes, shortlink it!'),
+              cancelLabel: t('no_original_urls', 'No, original URLs'),
+            });
+            if (answer === undefined) {
+              setLoading(false);
+              return;
+            }
+            shortLink = answer;
           }
         }
       }
@@ -1030,7 +1042,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
   const settingsButton = !dummy && (
     <div
       onClick={() => setMobileSheet('settings')}
-      className="hidden mobile:flex shrink-0 w-[32px] h-[44px] justify-end items-center cursor-pointer text-[#A3A3A3]"
+      className="hidden mobile:flex shrink-0 w-[32px] h-[44px] justify-end items-center cursor-pointer text-muted-foreground"
     >
       <SettingsOutlineIcon />
     </div>
@@ -1042,7 +1054,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
       onClick={() => setMobileTab(mobileTab === 'preview' ? 'edit' : 'preview')}
       className={clsx(
         'hidden mobile:flex shrink-0 w-[32px] h-[44px] justify-end items-center cursor-pointer',
-        mobileTab === 'preview' ? 'text-[#FC69FF]' : 'text-[#A3A3A3]'
+        mobileTab === 'preview' ? 'text-primary-text' : 'text-muted-foreground'
       )}
     >
       <EyeIcon />
@@ -1051,7 +1063,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
 
   return (
     <div className="w-full h-full flex-1 p-[40px] mobile:p-0 mobile:h-auto mobile:min-h-full flex relative">
-      <div className="flex flex-1 min-w-0 bg-newBgColorInner rounded-[20px] mobile:rounded-none flex-col">
+      <div className="flex flex-1 min-w-0 bg-card text-card-foreground border border-border shadow-dialog rounded-xl mobile:rounded-none mobile:border-0 flex-col">
         <MobileTopBar
           onBack={askClose}
           actions={mobileActions}
@@ -1070,11 +1082,11 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
         <div className="flex-1 flex mobile:contents">
           <div
             className={clsx(
-              'flex flex-col flex-1 min-w-0 border-e border-newBorder mobile:border-e-0',
+              'flex flex-col flex-1 min-w-0 border-e border-border mobile:border-e-0',
               mobileTab === 'preview' && 'mobile:flex-none'
             )}
           >
-            <div className="bg-newBgColor h-[65px] rounded-s-[20px] !rounded-b-[0] mobile:hidden flex items-center gap-[12px] px-[20px] text-[20px] font-[600]">
+            <div className="h-14 border-b border-border mobile:hidden flex items-center gap-3 px-5 text-lg font-semibold">
               {t('create_post_title', 'Create Post')}
               <CreationMethodBadge
                 creationMethod={existingData?.posts?.[0]?.creationMethod}
@@ -1193,7 +1205,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                     <div
                       onClick={() => setShowSettings(!showSettings)}
                       className={clsx(
-                        'bg-[#612BD3] rounded-[12px] flex items-center gap-[8px] cursor-pointer p-[12px] mobile:hidden',
+                        'bg-primary rounded-[12px] flex items-center gap-[8px] cursor-pointer p-[12px] mobile:hidden',
                         showSettings ? '!rounded-b-none' : ''
                       )}
                     >
@@ -1241,11 +1253,17 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
               mobileTab === 'edit' && 'mobile:hidden'
             )}
           >
-            <div className="bg-newBgColor h-[65px] rounded-e-[20px] !rounded-b-[0] mobile:hidden flex items-center px-[20px] text-[20px] font-[600]">
+            <div className="h-14 border-b border-border mobile:hidden flex items-center px-5 text-lg font-semibold">
               <div className="flex-1">{t('post_preview', 'Post Preview')}</div>
-              <div className="cursor-pointer mobile:hidden">
-                <CloseIcon onClick={askClose} className="text-[#A3A3A3]" />
-              </div>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t('close', 'Close')}
+                onClick={askClose}
+                className="text-muted-foreground hover:text-foreground mobile:hidden"
+              >
+                <CloseIcon />
+              </Button>
             </div>
             <div className="flex-1 relative">
               <Scrollable
@@ -1257,8 +1275,8 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
             </div>
           </div>
         </div>
-        <div className="select-none h-[84px] py-[20px] border-t border-newBorder flex items-center mobile:hidden">
-          <div className="flex-1 flex ps-[20px] gap-[8px]">
+        <div className="select-none h-[72px] border-t border-border flex items-center mobile:hidden">
+          <div className="flex-1 flex ps-5 gap-2">
             {/* keep a single tags component mounted, the tags sheet has its own */}
             {!dummy && mobileSheet !== 'tags' && (
               <TagsComponent
@@ -1275,105 +1293,89 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
               <RepeatComponent repeat={repeater} onChange={setRepeater} />
             )}
           </div>
-          <div className="pe-[20px] flex items-center justify-end gap-[8px]">
+          <div className="pe-5 flex items-center justify-end gap-2">
             {existingData?.integration && (
-              <button
+              <Button
+                variant="destructive-ghost"
+                size="lg"
                 onClick={deletePost}
-                className="cursor-pointer flex text-[#FF3F3F] gap-[8px] items-center text-[15px] font-[600]"
+                className="h-[44px]"
               >
-                <div>
-                  <TrashIcon />
-                </div>
-                <div>{t('delete_post', 'Delete Post')}</div>
-              </button>
+                <TrashIcon />
+                {t('delete_post', 'Delete Post')}
+              </Button>
             )}
             <DatePicker onChange={setPickerDate} date={pickerDate} />
             {!addEditSets && (
-              <button
+              <Button
+                secondary={true}
+                size="lg"
+                loading={loading}
                 disabled={
                   selectedIntegrations.length === 0 || loading || locked
                 }
                 onClick={schedule('draft')}
-                className="relative cursor-pointer disabled:cursor-not-allowed px-[20px] h-[44px] bg-btnSimple justify-center items-center flex rounded-[8px] text-[15px] font-[600]"
+                className="h-[44px]"
               >
-                {loading && (
-                  <div className="absolute left-[50%] top-[50%] -translate-y-[50%] -translate-x-[50%]">
-                    <div className="animate-spin h-[20px] w-[20px] border-4 border-textColor border-t-transparent rounded-full" />
-                  </div>
-                )}
-                <div className={clsx(loading && 'invisible')}>
-                  {t('save_as_draft', 'Save as Draft')}
-                </div>
-              </button>
+                {t('save_as_draft', 'Save as Draft')}
+              </Button>
             )}
             {addEditSets && (
-              <button
-                className="text-white text-[15px] font-[600] min-w-[180px] btnSub disabled:cursor-not-allowed disabled:opacity-80 outline-none gap-[8px] flex justify-center items-center h-[44px] rounded-[8px] bg-[#612BD3] ps-[20px] pe-[16px]"
+              <Button
+                size="lg"
+                className="h-[44px] min-w-[180px]"
                 disabled={
                   selectedIntegrations.length === 0 || loading || locked
                 }
                 onClick={schedule('draft')}
               >
                 Save Set
-              </button>
+              </Button>
             )}
             {!addEditSets && (
-              <div ref={postNowRef} className="group cursor-pointer relative">
-                <button
+              <div className="flex">
+                <Button
+                  size="lg"
+                  loading={loading}
                   disabled={
                     selectedIntegrations.length === 0 || loading || locked
                   }
                   onClick={schedule('schedule')}
-                  className="text-white relative min-w-[180px] btnSub disabled:cursor-not-allowed disabled:opacity-80 outline-none gap-[8px] flex justify-center items-center h-[44px] rounded-[8px] bg-[#612BD3] ps-[20px] pe-[16px]"
-                >
-                  {loading && (
-                    <div className="absolute left-[50%] top-[50%] -translate-y-[50%] -translate-x-[50%]">
-                      <div className="animate-spin h-[20px] w-[20px] border-4 border-white border-t-transparent rounded-full" />
-                    </div>
+                  className={clsx(
+                    'h-[44px] min-w-[180px]',
+                    !dummy && 'rounded-e-none'
                   )}
-                  <div
-                    className={clsx(
-                      'text-[15px] font-[600]',
-                      loading && 'invisible'
-                    )}
+                >
+                  {selectedIntegrations.length === 0
+                    ? t('check_circles_above', 'Check the circles above')
+                    : scheduleLabel}
+                </Button>
+                {!dummy && (
+                  <DropdownMenu
+                    open={showPostNow}
+                    onOpenChange={setShowPostNow}
                   >
-                    {selectedIntegrations.length === 0
-                      ? t('check_circles_above', 'Check the circles above')
-                      : scheduleLabel}
-                  </div>
-                  {!dummy && (
-                    <div
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setShowPostNow(!showPostNow);
-                      }}
-                      className="flex justify-center items-center h-[20px] w-[20px] pt-[4px] arrow-change"
+                    <DropdownMenuTrigger
+                      disabled={
+                        selectedIntegrations.length === 0 || loading || locked
+                      }
+                      aria-label={t('post_now', 'Post Now')}
+                      className={cn(
+                        buttonVariants({ size: 'icon' }),
+                        'h-[44px] w-10 rounded-s-none border-s border-primary-foreground/20'
+                      )}
                     >
                       <DropdownArrowSmallIcon
-                        className={clsx(
-                          'group-hover:rotate-180 text-white',
-                          showPostNow && 'rotate-180'
-                        )}
+                        className={clsx(showPostNow && 'rotate-180')}
                       />
-                    </div>
-                  )}
-                </button>
-
-                {!dummy && (
-                  <button
-                    onClick={schedule('now')}
-                    disabled={
-                      selectedIntegrations.length === 0 || loading || locked
-                    }
-                    className={clsx(
-                      'rounded-[8px] z-[300] disabled:cursor-not-allowed disabled:opacity-80 absolute bottom-[100%] -left-[12px] p-[12px] w-[206px] bg-newBgColorInner',
-                      showPostNow ? 'flex' : 'hidden group-hover:flex'
-                    )}
-                  >
-                    <div className="text-white rounded-[8px] bg-[#D82D7E] h-[44px] w-full flex justify-center items-center post-now">
-                      {t('post_now', 'Post Now')}
-                    </div>
-                  </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent side="top" align="end">
+                      <DropdownMenuItem onClick={schedule('now')}>
+                        <span className="size-2 rounded-full bg-ai" />
+                        {t('post_now', 'Post Now')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 )}
               </div>
             )}
@@ -1437,7 +1439,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
             {existingData?.integration && (
               <div
                 onClick={deletePost}
-                className="flex items-center gap-[12px] py-[8px] cursor-pointer text-[#FF3F3F]"
+                className="flex items-center gap-[12px] py-[8px] cursor-pointer text-destructive"
               >
                 <TrashIcon size={24} />
                 <div className="text-[15px] font-[600]">

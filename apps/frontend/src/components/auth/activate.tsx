@@ -26,7 +26,7 @@ export function Activate() {
 
   useEffect(() => {
     if (cooldown <= 0) return;
-    
+
     const timer = setInterval(() => {
       setCooldown((prev) => prev - 1);
     }, 1000);
@@ -54,7 +54,9 @@ export function Activate() {
         setStatus('already_activated');
       } else {
         form.setError('email', {
-          message: result.message || t('failed_to_resend', 'Failed to resend activation email'),
+          message:
+            result.message ||
+            t('failed_to_resend', 'Failed to resend activation email'),
         });
       }
     } catch (e) {
@@ -69,11 +71,11 @@ export function Activate() {
   return (
     <div className="flex flex-col flex-1">
       <div>
-        <h1 className="text-3xl font-bold text-start mb-4 cursor-pointer">
+        <h1 className="text-2xl font-semibold tracking-[-0.01em] text-start mb-4">
           {t('activate_your_account', 'Activate your account')}
         </h1>
       </div>
-      <div className="text-textColor">
+      <div>
         {t('thank_you_for_registering', 'Thank you for registering!')}
         <br />
         {t(
@@ -82,49 +84,50 @@ export function Activate() {
         )}
       </div>
 
-      <div className="mt-8 border-t border-fifth pt-6">
+      <div className="mt-8 border-t border-border pt-6">
         <h2 className="text-lg font-semibold mb-4">
           {t('didnt_receive_email', "Didn't receive the email?")}
         </h2>
         {status === 'sent' ? (
           <div className="flex flex-col gap-4">
-            <div className="text-green-400">
+            <div className="text-success text-sm">
               {t(
                 'activation_email_sent',
                 'Activation email has been sent! Please check your inbox.'
               )}
             </div>
             {cooldown > 0 ? (
-              <p className="text-sm text-textColor">
+              <p className="text-sm text-muted-foreground">
                 {t('resend_available_in', 'You can resend in')} {cooldown}s
               </p>
             ) : (
-              <Button
-                onClick={resetToForm}
-                className="rounded-[10px] !h-[52px]"
-              >
+              <Button onClick={resetToForm} size="lg">
                 {t('send_again', 'Send Again')}
               </Button>
             )}
           </div>
         ) : status === 'already_activated' ? (
           <div className="flex flex-col gap-4">
-            <div className="text-green-400">
+            <div className="text-success text-sm">
               {t(
                 'account_already_activated',
                 'Great news! Your account is already activated.'
               )}
             </div>
             <Link href="/auth/login">
-              <Button className="rounded-[10px] !h-[52px] w-full">
+              <Button size="lg" className="w-full">
                 {t('go_to_login', 'Go to Login')}
               </Button>
             </Link>
           </div>
         ) : (
           <FormProvider {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="flex flex-col gap-4"
+            >
               <Input
+                className="h-10"
                 label={t('label_email', 'Email')}
                 translationKey="label_email"
                 {...form.register('email', { required: true })}
@@ -133,21 +136,27 @@ export function Activate() {
               />
               <Button
                 type="submit"
-                className="rounded-[10px] !h-[52px]"
+                size="lg"
                 loading={loading}
                 disabled={cooldown > 0}
               >
                 {cooldown > 0
-                  ? `${t('resend_available_in', 'You can resend in')} ${cooldown}s`
+                  ? `${t(
+                      'resend_available_in',
+                      'You can resend in'
+                    )} ${cooldown}s`
                   : t('resend_activation_email', 'Resend Activation Email')}
               </Button>
             </form>
           </FormProvider>
         )}
         {status !== 'already_activated' && (
-          <p className="mt-4 text-sm text-textColor">
+          <p className="mt-4 text-sm text-muted-foreground">
             {t('already_activated', 'Already activated?')}&nbsp;
-            <Link href="/auth/login" className="underline cursor-pointer">
+            <Link
+              href="/auth/login"
+              className="text-primary-text font-medium underline-offset-4 hover:underline cursor-pointer"
+            >
               {t('sign_in', 'Sign In')}
             </Link>
           </p>

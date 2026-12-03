@@ -53,13 +53,23 @@ const startOfMonth = () => {
   return d.toISOString().slice(0, 10);
 };
 
-const PRESETS: { label: string; range: () => { from: string; to: string } }[] = [
-  { label: 'Today', range: () => ({ from: today(), to: today() }) },
-  { label: 'This week', range: () => ({ from: startOfWeek(), to: today() }) },
-  { label: 'This month', range: () => ({ from: startOfMonth(), to: today() }) },
-  { label: 'Last 7 days', range: () => ({ from: isoDaysAgo(7), to: today() }) },
-  { label: 'Last 30 days', range: () => ({ from: isoDaysAgo(30), to: today() }) },
-];
+const PRESETS: { label: string; range: () => { from: string; to: string } }[] =
+  [
+    { label: 'Today', range: () => ({ from: today(), to: today() }) },
+    { label: 'This week', range: () => ({ from: startOfWeek(), to: today() }) },
+    {
+      label: 'This month',
+      range: () => ({ from: startOfMonth(), to: today() }),
+    },
+    {
+      label: 'Last 7 days',
+      range: () => ({ from: isoDaysAgo(7), to: today() }),
+    },
+    {
+      label: 'Last 30 days',
+      range: () => ({ from: isoDaysAgo(30), to: today() }),
+    },
+  ];
 
 const useStats = (params: {
   from: string;
@@ -228,7 +238,7 @@ export const AdminStatsComponent: FC = () => {
       {isLoading ? (
         <LoadingComponent />
       ) : error || !data ? (
-        <div className="text-red-400">Failed to load stats.</div>
+        <div className="text-destructive">Failed to load stats.</div>
       ) : (
         <div className="overflow-x-auto pb-[8px] scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor flex flex-col gap-[16px]">
           <div className="flex gap-[12px]">

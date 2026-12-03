@@ -26,7 +26,7 @@ export const OauthProvider = () => {
   return (
     <div
       onClick={gotoLogin}
-      className={`cursor-pointer flex-1 bg-white h-[44px] rounded-[4px] flex justify-center items-center text-customColor16 gap-[4px]`}
+      className={`cursor-pointer flex-1 h-10 px-5 rounded-md border border-input bg-card text-foreground text-sm font-medium shadow-sm hover:bg-accent transition-colors flex justify-center items-center gap-3`}
     >
       <div>
         <SafeImage

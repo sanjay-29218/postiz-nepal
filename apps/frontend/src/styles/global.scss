@@ -12,86 +12,29 @@
 }
 
 body {
-  background: var(--new-bgColor) !important;
-  color: var(--new-btn-text);
+  background: var(--background) !important;
+  color: var(--foreground);
+  // Base UI backdrops cover the whole page on iOS Safari
+  position: relative;
 }
 
+// focus indicators are box-shadow rings (focus-visible:ring-*)
 body * {
   outline: none !important;
 }
 
-.box {
-  position: relative;
-}
-.box span {
-  position: relative;
-  z-index: 2;
-}
-#tooltip {
-  z-index: 10000;
-}
-.box:after {
-  border-radius: 50px;
-  width: 100%;
-  height: 100%;
-  left: 0;
-  top: 0;
-  content: '';
-  position: absolute;
-  background: white;
-  opacity: 0;
-  z-index: 1;
-  transition: all 0.3s ease-in-out;
+// links get the same focus ring as the other controls
+@layer base {
+  a:focus-visible {
+    @apply rounded-sm ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
 }
 
-.showbox {
-  @apply text-primary;
-}
-.showbox:after {
-  @apply bg-textColor;
-  opacity: 1;
-  transition: all 0.3s ease-in-out;
-}
-.table1 {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table1 thead {
-  @apply bg-customColor8 border-b border-b-fifth;
-  height: 44px;
-  font-size: 12px;
-}
-.table1 thead th,
-.table1 tbody td {
-  text-align: left;
-  padding: 14px 24px;
-}
-
-.table1 tbody td {
-  padding: 16px 24px;
-  font-size: 14px;
-}
-
-.swal2-modal {
-  @apply bg-primary #{!important};
-  @apply border-b-[2px] border-b-sixth;
-}
-
-.swal2-modal * {
-  @apply text-textColor #{!important};
-}
-
-.swal2-icon {
-  @apply text-textColor bg-primary #{!important};
-}
-
-.swal2-cancel {
-  @apply text-white #{!important};
-}
-.swal2-confirm {
-  @apply bg-customColor50 #{!important};
-  @apply text-white #{!important};
+// forced colors drop box-shadows, give the focused control an outline back
+@media (forced-colors: active) {
+  body *:focus-visible {
+    outline: 2px solid CanvasText !important;
+  }
 }
 
 .w-md-editor-text {
@@ -197,7 +140,7 @@ body * {
 }
 
 .react-tags__tag:hover::after {
-  @apply bg-primary;
+  @apply bg-background;
 }
 
 .react-tags__combobox {
@@ -236,7 +179,7 @@ body * {
   right: -2px;
   max-height: 12.5rem;
   overflow-y: auto;
-  @apply bg-input border border-customColor54;
+  @apply bg-muted border border-border;
   border-radius: 6px;
   box-shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -4px,
     rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
@@ -278,7 +221,7 @@ body * {
 /*    display: none;*/
 /*}*/
 .w-md-editor {
-  @apply bg-input #{!important};
+  @apply bg-muted #{!important};
   border: 0 !important;
   box-shadow: none !important;
   border-radius: 8px !important;
@@ -287,7 +230,7 @@ body * {
 }
 
 .w-md-editor-toolbar {
-  @apply bg-input border-fifth #{!important};
+  @apply bg-muted border-fifth #{!important};
   height: 40px !important;
   min-height: 40px !important;
   padding: 0 8px !important;
@@ -318,9 +261,6 @@ body * {
   display: none;
 }
 
-.mantine-Paper-root {
-  outline: none !important;
-}
 //
 //:root {
 //  --copilot-kit-primary-color: #612ad5 !important;
@@ -687,25 +627,11 @@ html[dir='rtl'] [dir='ltr'] {
 .repeated-strip {
   background: repeating-linear-gradient(
     135deg,
-    var(--new-bgColorInner),
-    var(--new-bgColorInner) 4px,
+    var(--card),
+    var(--card) 4px,
     var(--new-big-strips) 4px,
     var(--new-big-strips) 8px
   );
-}
-
-.mantine-Modal-inner {
-  backdrop-filter: blur(10px);
-}
-
-.mantine-Modal-modal {
-  padding: 0;
-  @apply bg-newBgColorInner;
-  border-radius: 24px;
-}
-
-.mantine-Overlay-root {
-  background: rgba(65, 64, 66, 0.3) !important;
 }
 
 .dropdown-menu {
@@ -816,26 +742,8 @@ html[dir='rtl'] [dir='ltr'] {
   background: transparent !important;
 }
 
-.menu-shadow {
-  border-radius: 12px;
-  box-shadow: 0 8px 30px 0 rgba(0, 0, 0, 0.5);
-}
-
-.post-now {
-  box-shadow: -33px 57px 18px 0 rgba(0, 0, 0, 0.01),
-    -21px 36px 17px 0 rgba(0, 0, 0, 0.06), -12px 20px 14px 0 rgba(0, 0, 0, 0.2),
-    -5px 9px 11px 0 rgba(0, 0, 0, 0.34), -1px 2px 6px 0 rgba(0, 0, 0, 0.39);
-}
-
 .uppyChange .uppy-Dashboard-inner {
   width: 100% !important;
-}
-
-.btnSub:disabled .arrow-change {
-  display: none !important;
-}
-.btnSub:disabled + button {
-  display: none !important;
 }
 
 .tiptap p.is-editor-empty:first-child::before {

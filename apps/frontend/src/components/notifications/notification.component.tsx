@@ -23,7 +23,7 @@ function replaceLinks(text: string) {
         target="_blank"
         rel="noopener noreferrer"
         title={part}
-        className="lbox inline-block max-w-full truncate align-bottom font-[500] underline decoration-newTextColor/30 underline-offset-[3px] hover:decoration-newTextColor"
+        className="lbox inline-block max-w-full truncate align-bottom font-[500] underline decoration-foreground/30 underline-offset-[3px] hover:decoration-foreground"
       >
         {part.replace(/^https?:\/\/(www\.)?/i, '')}
       </a>
@@ -42,20 +42,20 @@ export const ShowNotification: FC<{
   const isWithin24h = newDayjs().diff(createdAt, 'hour') < 24;
   const fullDate = createdAt.format('MMM D, YYYY h:mm A');
   return (
-    <div className="flex gap-[12px] px-[16px] py-[14px] border-b border-newTableBorder last:border-b-0">
+    <div className="flex gap-[12px] px-[16px] py-[14px] border-b border-border last:border-b-0">
       <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
         <div className="text-[14px] leading-[20px] break-words">
           {replaceLinks(notification.content)}
         </div>
         <div
-          className="text-[12px] text-textItemBlur"
+          className="text-[12px] text-muted-foreground"
           title={isWithin24h ? fullDate : undefined}
         >
           {isWithin24h ? createdAt.fromNow() : fullDate}
         </div>
       </div>
       {newNotification && (
-        <div className="w-[8px] h-[8px] mt-[6px] rounded-full bg-[#FF3EA2] shrink-0" />
+        <div className="w-[8px] h-[8px] mt-[6px] rounded-full bg-destructive shrink-0" />
       )}
     </div>
   );
@@ -89,23 +89,23 @@ export const NotificationOpenComponent = () => {
     <div
       id="notification-popup"
       className={clsx(
-        'opacity-0 animate-normalFadeDown mt-[10px] absolute w-[400px] top-[100%] end-0 bg-newBgColorInner text-newTextColor rounded-[12px] flex flex-col border border-newTableBorder shadow-menu overflow-hidden z-[600]',
+        'opacity-0 animate-normalFadeDown mt-[10px] absolute w-[400px] top-[100%] end-0 bg-popover text-popover-foreground rounded-lg flex flex-col border border-border shadow-popover overflow-hidden z-[600]',
         // on phones it spans the top bar, the ! beats the end-0 of tailwindcss-rtl
         'mobile:mt-0 mobile:w-auto mobile:start-[8px] mobile:!end-[8px]'
       )}
     >
-      <div className="flex items-center gap-[8px] h-[56px] px-[16px] border-b border-newTableBorder">
-        <div className="flex-1 text-[16px] font-[600]">
+      <div className="flex items-center gap-[8px] h-[56px] px-[16px] border-b border-border">
+        <div className="flex-1 text-base font-semibold">
           {t('notifications', 'Notifications')}
         </div>
         {!!newCount && (
-          <div className="h-[20px] min-w-[20px] px-[6px] rounded-full bg-[#FF3EA2] text-white text-[12px] font-[600] flex items-center justify-center">
+          <div className="h-[20px] min-w-[20px] px-[6px] rounded-full bg-destructive text-destructive-foreground text-[12px] font-[600] tabular-nums flex items-center justify-center">
             {newCount}
           </div>
         )}
       </div>
 
-      <div className="flex flex-col max-h-[440px] overflow-y-auto scrollbar scrollbar-thumb-newColColor scrollbar-track-newBgColorInner">
+      <div className="flex flex-col max-h-[440px] overflow-y-auto scrollbar scrollbar-thumb-newColColor scrollbar-track-transparent">
         {isLoading && (
           <div className="h-[160px] flex justify-center items-center">
             <ReactLoading type="spin" width={32} height={32} />
@@ -113,7 +113,7 @@ export const NotificationOpenComponent = () => {
         )}
         {!isLoading && !notifications.length && (
           <div className="flex flex-col items-center justify-center gap-[12px] py-[40px] px-[16px] text-center">
-            <div className="w-[48px] h-[48px] rounded-full bg-[#612bd3]/10 flex items-center justify-center text-[#612bd3]">
+            <div className="w-[48px] h-[48px] rounded-full bg-primary-soft flex items-center justify-center text-primary-text">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -129,7 +129,7 @@ export const NotificationOpenComponent = () => {
                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
               </svg>
             </div>
-            <div className="text-[15px] text-newTableText">
+            <div className="text-sm text-muted-foreground">
               {t('no_notifications', 'No notifications')}
             </div>
           </div>
@@ -176,10 +176,7 @@ const NotificationComponent = () => {
           height="24"
           viewBox="0 0 24 24"
           fill="none"
-          className={clsx(
-            'hover:text-newTextColor',
-            show && 'text-newTextColor'
-          )}
+          className={clsx('hover:text-foreground', show && 'text-foreground')}
         >
           <path
             d="M14 21H10M18 8C18 6.4087 17.3679 4.88258 16.2427 3.75736C15.1174 2.63214 13.5913 2 12 2C10.4087 2 8.8826 2.63214 7.75738 3.75736C6.63216 4.88258 6.00002 6.4087 6.00002 8C6.00002 11.0902 5.22049 13.206 4.34968 14.6054C3.61515 15.7859 3.24788 16.3761 3.26134 16.5408C3.27626 16.7231 3.31488 16.7926 3.46179 16.9016C3.59448 17 4.19261 17 5.38887 17H18.6112C19.8074 17 20.4056 17 20.5382 16.9016C20.6852 16.7926 20.7238 16.7231 20.7387 16.5408C20.7522 16.3761 20.3849 15.7859 19.6504 14.6054C18.7795 13.206 18 11.0902 18 8Z"
@@ -193,10 +190,9 @@ const NotificationComponent = () => {
               cx="17.0625"
               cy="5"
               r="4"
-              fill="#FF3EA2"
               stroke="currentColor"
               strokeWidth="2"
-              className="text-newBgColorInner"
+              className="fill-destructive text-card"
             />
           )}
         </svg>

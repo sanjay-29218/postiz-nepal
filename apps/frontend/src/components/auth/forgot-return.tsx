@@ -42,7 +42,10 @@ export function ForgotReturn({ token }: { token: string }) {
     if (!reset) {
       form.setError('password', {
         type: 'manual',
-        message: t('password_reset_link_expired', 'Your password reset link has expired. Please try again.'),
+        message: t(
+          'password_reset_link_expired',
+          'Your password reset link has expired. Please try again.'
+        ),
       });
       return false;
     }
@@ -52,14 +55,15 @@ export function ForgotReturn({ token }: { token: string }) {
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
         <div>
-          <h1 className="text-3xl font-bold text-start mb-4 cursor-pointer">
+          <h1 className="text-2xl font-semibold tracking-[-0.01em] text-start mb-4">
             {t('forgot_password_1', 'Forgot Password')}
           </h1>
         </div>
         {!state ? (
           <>
-            <div className="space-y-4 text-textColor">
+            <div className="space-y-4">
               <Input
+                className="h-10"
                 label="New Password"
                 translationKey="label_new_password"
                 {...form.register('password')}
@@ -67,6 +71,7 @@ export function ForgotReturn({ token }: { token: string }) {
                 placeholder={t('label_password', 'Password')}
               />
               <Input
+                className="h-10"
                 label="Repeat Password"
                 translationKey="label_repeat_password"
                 {...form.register('repeatPassword')}
@@ -76,12 +81,20 @@ export function ForgotReturn({ token }: { token: string }) {
             </div>
             <div className="text-center mt-6">
               <div className="w-full flex">
-                <Button type="submit" className="flex-1" loading={loading}>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="flex-1"
+                  loading={loading}
+                >
                   {t('change_password', 'Change Password')}
                 </Button>
               </div>
-              <p className="mt-4 text-sm">
-                <Link href="/auth/login" className="underline cursor-pointer">
+              <p className="mt-4 text-sm text-muted-foreground">
+                <Link
+                  href="/auth/login"
+                  className="text-primary-text font-medium underline-offset-4 hover:underline cursor-pointer"
+                >
                   {t('go_back_to_login', 'Go back to login')}
                 </Link>
               </p>
@@ -95,8 +108,11 @@ export function ForgotReturn({ token }: { token: string }) {
                 'We successfully reset your password. You can now login with your'
               )}
             </div>
-            <p className="mt-4 text-sm">
-              <Link href="/auth/login" className="underline cursor-pointer">
+            <p className="mt-4 text-sm text-muted-foreground">
+              <Link
+                href="/auth/login"
+                className="text-primary-text font-medium underline-offset-4 hover:underline cursor-pointer"
+              >
                 {t('go_back_to_login', 'Go back to login')}
               </Link>
             </p>

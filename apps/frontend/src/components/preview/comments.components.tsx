@@ -18,6 +18,7 @@ import {
   PreviewComment,
   usePreviewComments,
 } from '@gitroom/frontend/components/preview/preview.comments.context';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 const REVIEWER_NAME_KEY = 'preview-reviewer-name';
 
@@ -270,27 +271,29 @@ const CommentComposer: FC<{
           maxLength={2000}
         />
         <div className="flex items-center justify-end gap-[10px] -mt-[14px]">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width={16}
-            height={16}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-textItemBlur cursor-help"
-            data-tooltip-id="tooltip"
-            data-tooltip-content={t(
+          <WithTooltip
+            content={t(
               'preview_comment_detach_hint',
               'Comments on selected text lose their highlight if the text is edited later.'
             )}
           >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 16v-4" />
-            <path d="M12 8h.01" />
-          </svg>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width={16}
+              height={16}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-textItemBlur cursor-help"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4" />
+              <path d="M12 8h.01" />
+            </svg>
+          </WithTooltip>
           {!!onDone && (
             <Button type="button" secondary={true} onClick={onDone}>
               {t('cancel', 'Cancel')}

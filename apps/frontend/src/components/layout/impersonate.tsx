@@ -17,6 +17,7 @@ import { ImportDebugPostModal } from '@gitroom/frontend/components/launches/impo
 import { useForm, FormProvider } from 'react-hook-form';
 import { classValidatorResolver } from '@hookform/resolvers/class-validator';
 import { AdminAddTeamMemberDto } from '@gitroom/nestjs-libraries/dtos/settings/admin.add.team.member.dto';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 interface Charge {
   id: string;
@@ -34,13 +35,17 @@ interface Charge {
 
 const useCharges = () => {
   const fetch = useFetch();
-  return useSWR<Charge[]>('/billing/charges', async () => {
-    return (await fetch('/billing/charges')).json();
-  }, {
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
-    revalidateIfStale: false,
-  });
+  return useSWR<Charge[]>(
+    '/billing/charges',
+    async () => {
+      return (await fetch('/billing/charges')).json();
+    },
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      revalidateIfStale: false,
+    }
+  );
 };
 
 interface CouponInfo {
@@ -62,13 +67,17 @@ interface CouponInfo {
 
 const useCouponInfo = () => {
   const fetch = useFetch();
-  return useSWR<CouponInfo>('/billing/coupon-info', async () => {
-    return (await fetch('/billing/coupon-info')).json();
-  }, {
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
-    revalidateIfStale: false,
-  });
+  return useSWR<CouponInfo>(
+    '/billing/coupon-info',
+    async () => {
+      return (await fetch('/billing/coupon-info')).json();
+    },
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      revalidateIfStale: false,
+    }
+  );
 };
 
 const ApplyCouponModal: FC<{ close: () => void }> = ({ close }) => {
@@ -176,8 +185,7 @@ const ApplyCouponModal: FC<{ close: () => void }> = ({ close }) => {
       const json = await response.json().catch(() => ({}));
       if (!response.ok || !json.applied) {
         toast.show(
-          json.reason ||
-            t('apply_coupon_failed', 'Could not apply the coupon'),
+          json.reason || t('apply_coupon_failed', 'Could not apply the coupon'),
           'warning'
         );
         return;
@@ -227,7 +235,10 @@ const ApplyCouponModal: FC<{ close: () => void }> = ({ close }) => {
               {!info.coupons.length && t('none', 'None')}
             </div>
             {info.coupons.map((coupon, index) => (
-              <div key={index} className="ps-[10px] flex items-center gap-[10px]">
+              <div
+                key={index}
+                className="ps-[10px] flex items-center gap-[10px]"
+              >
                 <div>
                   -{' '}
                   {coupon.type === 'percentage'
@@ -249,7 +260,8 @@ const ApplyCouponModal: FC<{ close: () => void }> = ({ close }) => {
                 <Button
                   onClick={handleCancelCoupon}
                   loading={cancelling}
-                  className="!bg-red-700 rounded-[4px] !h-[24px] !px-[10px] text-[12px]"
+                  variant="destructive"
+                  className="!h-[24px] !px-[10px] text-[12px]"
                 >
                   {t('cancel', 'Cancel')}
                 </Button>
@@ -510,7 +522,11 @@ const ChargesModal: FC<{ close: () => void }> = ({ close }) => {
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
                         className="inline-flex items-center justify-center w-[28px] h-[28px] rounded-[4px] hover:bg-tableBorder transition-colors"
-                        title={charge.invoice_pdf ? t('download_invoice', 'Download Invoice') : t('view_receipt', 'View Receipt')}
+                        title={
+                          charge.invoice_pdf
+                            ? t('download_invoice', 'Download Invoice')
+                            : t('view_receipt', 'View Receipt')
+                        }
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -555,7 +571,7 @@ const ChargesModal: FC<{ close: () => void }> = ({ close }) => {
         <Button
           onClick={handleCancel}
           loading={cancelling}
-          className="!bg-red-700 rounded-[4px]"
+          variant="destructive"
         >
           {t('cancel_subscription', 'Cancel Subscription')}
         </Button>
@@ -676,7 +692,7 @@ const AddAnnouncementModal: FC<{ close: () => void }> = ({ close }) => {
           {t('announcement_description', 'Description')}
         </label>
         <textarea
-          className="bg-input border border-tableBorder rounded-[8px] p-[10px] text-newTextColor min-h-[120px] outline-none resize-y"
+          className="bg-muted border border-tableBorder rounded-[8px] p-[10px] text-newTextColor min-h-[120px] outline-none resize-y"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder={t(
@@ -694,8 +710,12 @@ const AddAnnouncementModal: FC<{ close: () => void }> = ({ close }) => {
             <div
               key={opt.value}
               onClick={() => setColor(opt.value)}
-              className={`flex-1 text-center py-[8px] rounded-[8px] text-white text-[13px] cursor-pointer transition-opacity ${opt.className} ${
-                color === opt.value ? 'opacity-100 ring-2 ring-white' : 'opacity-40'
+              className={`flex-1 text-center py-[8px] rounded-[8px] text-white text-[13px] cursor-pointer transition-opacity ${
+                opt.className
+              } ${
+                color === opt.value
+                  ? 'opacity-100 ring-2 ring-white'
+                  : 'opacity-40'
               }`}
             >
               {opt.label}
@@ -986,9 +1006,7 @@ const GrantCreditsModal: FC = () => {
             'granted_clipping_minutes',
             'Clipping minutes granted this period:'
           )}{' '}
-          <span className="font-[600]">
-            {granted?.clipping_minutes ?? '-'}
-          </span>
+          <span className="font-[600]">{granted?.clipping_minutes ?? '-'}</span>
         </div>
       </div>
       <div className="flex gap-[8px]">
@@ -1027,29 +1045,30 @@ const GrantCredits = () => {
       title: (
         <div className="flex items-center gap-[8px]">
           {t('ai_credits', 'AI Credits')}
-          <div
-            data-tooltip-id="tooltip"
-            data-tooltip-content={t(
+          <WithTooltip
+            openOnTap
+            content={t(
               'granted_credits_one_off',
               'Granted credits are one-off: they count only in the current billing period.\nWhatever is unused stops counting when the next period starts, and only the plan credits renew.'
             )}
-            className="cursor-help text-textItemBlur"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M12 16v-4M12 8h.01" />
-            </svg>
-          </div>
+            <div className="cursor-help text-textItemBlur">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4M12 8h.01" />
+              </svg>
+            </div>
+          </WithTooltip>
         </div>
       ),
       children: () => <GrantCreditsModal />,
@@ -1215,7 +1234,10 @@ const SwitchUser = () => {
     } catch {
       setSwitching(false);
       toaster.show(
-        t('switch_user_failed', 'The user switch failed and nothing was changed'),
+        t(
+          'switch_user_failed',
+          'The user switch failed and nothing was changed'
+        ),
         'warning'
       );
     }
@@ -1226,7 +1248,10 @@ const SwitchUser = () => {
       <div className="flex-1 min-w-[220px]">
         <Input
           autoComplete="off"
-          placeholder={t('select_user_to_switch_to', 'Select user to switch to')}
+          placeholder={t(
+            'select_user_to_switch_to',
+            'Select user to switch to'
+          )}
           name="switchUser"
           disableForm={true}
           label=""
@@ -1253,15 +1278,15 @@ const SwitchUser = () => {
       {!!mapData?.length && !selected && (
         <>
           <div
-            className="bg-primary/80 fixed start-0 top-0 w-full h-full z-[998]"
+            className="bg-black/60 fixed start-0 top-0 w-full h-full z-[998]"
             onClick={() => setName('')}
           />
-          <div className="absolute top-[100%] start-0 w-max min-w-full max-w-[90vw] bg-sixth border border-customColor6 text-textColor z-[999]">
+          <div className="absolute top-[100%] start-0 w-max min-w-full max-w-[90vw] bg-popover border border-border rounded-lg shadow-popover text-popover-foreground text-[13px] overflow-hidden z-[999]">
             {mapData.map((item: any) => (
               <div
                 onClick={pick(item)}
                 key={item?.id}
-                className="p-[10px] border-b border-customColor6 hover:bg-tableBorder cursor-pointer whitespace-nowrap truncate"
+                className="p-[10px] border-b border-border last:border-b-0 hover:bg-accent cursor-pointer whitespace-nowrap truncate"
               >
                 {t('user_1', 'user:')}
                 {item?.id?.split('-')?.at(-1)} -{' '}
@@ -1340,10 +1365,12 @@ export const Impersonate = () => {
   }, [data]);
   return (
     <div>
-      <div className="bg-forth h-[52px] mobile:h-auto mobile:py-[8px] mobile:px-[8px] flex justify-center items-center border-input border rounded-[8px] text-white">
+      <div className="bg-warning/10 text-warning h-[52px] mobile:h-auto mobile:py-[8px] mobile:px-[8px] flex justify-center items-center border-warning/30 border rounded-lg text-sm font-medium">
         <div
           className={`relative flex flex-col ${
-            user?.impersonate ? 'w-full px-[20px] mobile:px-0' : 'w-[600px] mobile:w-full'
+            user?.impersonate
+              ? 'w-full px-[20px] mobile:px-0'
+              : 'w-[600px] mobile:w-full'
           }`}
         >
           <div className="relative z-[1]">
@@ -1354,7 +1381,7 @@ export const Impersonate = () => {
                 </div>
                 <div>
                   <div
-                    className="px-[10px] rounded-[4px] bg-red-500 text-white cursor-pointer"
+                    className="px-[10px] rounded-sm bg-destructive text-destructive-foreground cursor-pointer"
                     onClick={stopImpersonating}
                   >
                     X
@@ -1390,19 +1417,20 @@ export const Impersonate = () => {
           {!!data?.length && (
             <>
               <div
-                className="bg-primary/80 fixed start-0 top-0 w-full h-full z-[998]"
+                className="bg-black/60 fixed start-0 top-0 w-full h-full z-[998]"
                 onClick={() => setName('')}
               />
-              <div className="absolute top-[100%] w-max min-w-full max-w-[90vw] start-0 bg-sixth border border-customColor6 text-textColor z-[999]">
+              <div className="absolute top-[100%] w-max min-w-full max-w-[90vw] start-0 bg-popover border border-border rounded-lg shadow-popover text-popover-foreground text-[13px] overflow-hidden z-[999]">
                 {mapData?.map((user: any) => (
                   <div
                     onClick={setUser(user?.id)}
                     key={user?.id}
-                    className="p-[10px] border-b border-customColor6 hover:bg-tableBorder cursor-pointer whitespace-nowrap truncate"
+                    className="p-[10px] border-b border-border last:border-b-0 hover:bg-accent cursor-pointer whitespace-nowrap truncate"
                   >
                     {t('user_1', 'user:')}
-                    {user?.id?.split('-')?.at(-1)} - {user?.name} - {user?.email}{' '}
-                    - {user?.orgName} ({user?.role} / {user?.tier})
+                    {user?.id?.split('-')?.at(-1)} - {user?.name} -{' '}
+                    {user?.email} - {user?.orgName} ({user?.role} / {user?.tier}
+                    )
                   </div>
                 ))}
               </div>

@@ -8,6 +8,7 @@ import useSWR from 'swr';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 export const ThirdPartyMenuComponent: FC<{
   reload: () => void;
@@ -115,7 +116,7 @@ export const ThirdPartyComponent = () => {
       {!isLoading && (
         <div className="bg-sixth border-fifth border rounded-[4px] p-[24px]">
           {!data?.length ? (
-            <div className="text-customColor18">No Integrations Yet</div>
+            <div className="text-muted-foreground">No Integrations Yet</div>
           ) : (
             <div className="flex flex-col gap-[16px]">
               {data?.map((p: any) => (
@@ -132,13 +133,11 @@ export const ThirdPartyComponent = () => {
                       width={32}
                       height={32}
                     />
-                    <div
-                      className="text-[14px] whitespace-nowrap text-ellipsis overflow-hidden"
-                      data-tooltip-id="tooltip"
-                      data-tooltip-content={p.title}
-                    >
-                      {p.name}
-                    </div>
+                    <WithTooltip content={p.title}>
+                      <div className="text-[14px] whitespace-nowrap text-ellipsis overflow-hidden">
+                        {p.name}
+                      </div>
+                    </WithTooltip>
                   </div>
                   <ThirdPartyMenuComponent reload={mutate} tParty={p} />
                 </div>

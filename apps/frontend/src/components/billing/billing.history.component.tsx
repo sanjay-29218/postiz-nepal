@@ -8,6 +8,7 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { Select } from '@gitroom/react/form/select';
 import { fromUtc } from '@gitroom/frontend/components/layout/set.timezone';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 
 interface Invoice {
   id: string;
@@ -64,17 +65,17 @@ const ActionLink: FC<{
   label: string;
   icon: React.ReactNode;
 }> = ({ href, label, icon }) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label={label}
-    data-tooltip-id="tooltip"
-    data-tooltip-content={label}
-    className="w-[36px] h-[36px] rounded-[8px] border border-newTableBorder flex items-center justify-center text-textItemBlur hover:text-newTextColor hover:bg-boxHover transition-colors"
-  >
-    {icon}
-  </a>
+  <WithTooltip content={label}>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className="w-[36px] h-[36px] rounded-[8px] border border-newTableBorder flex items-center justify-center text-textItemBlur hover:text-newTextColor hover:bg-boxHover transition-colors"
+    >
+      {icon}
+    </a>
+  </WithTooltip>
 );
 
 export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
@@ -89,15 +90,15 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
       ({
         paid: {
           label: t('billing_status_paid', 'Paid'),
-          color: 'text-[#32D583]',
+          color: 'text-success',
         },
         pending: {
           label: t('billing_status_open', 'Pending'),
-          color: 'text-[#FFAC30]',
+          color: 'text-warning',
         },
         failed: {
           label: t('billing_status_failed', 'Failed'),
-          color: 'text-[#F97066]',
+          color: 'text-destructive',
         },
         void: {
           label: t('billing_status_void', 'Void'),
@@ -236,7 +237,7 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
                 setVisible(PAGE_SIZE);
               }}
               placeholder={t('billing_search', 'Search...')}
-              className="w-full h-[42px] ps-[38px] pe-[12px] rounded-[8px] bg-newBgColorInner border border-newTableBorder text-[14px] outline-none focus:border-[#612BD3]"
+              className="w-full h-[42px] ps-[38px] pe-[12px] rounded-[8px] bg-newBgColorInner border border-newTableBorder text-[14px] outline-none focus:border-ring"
             />
           </div>
           <div className="mobile:flex-1">
@@ -305,7 +306,7 @@ export const BillingHistory: FC<{ modal?: boolean }> = ({ modal }) => {
 
         {!filtered.length ? (
           <div className="flex flex-col items-center justify-center gap-[12px] py-[40px] px-[16px] text-center">
-            <div className="w-[48px] h-[48px] rounded-full bg-[#612bd3]/10 flex items-center justify-center text-[#612bd3]">
+            <div className="w-[48px] h-[48px] rounded-full bg-primary-soft flex items-center justify-center text-primary-text">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"

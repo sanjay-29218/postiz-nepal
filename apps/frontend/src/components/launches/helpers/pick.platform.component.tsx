@@ -11,6 +11,7 @@ import {
 import { useCopilotAction, useCopilotReadable } from '@copilotkit/react-core';
 import { useStateCallback } from '@gitroom/react/helpers/use.state.callback';
 import { timer } from '@gitroom/helpers/utils/timer';
+import { WithTooltip } from '@gitroom/frontend/components/ui/tooltip';
 export const PickPlatforms: FC<{
   integrations: Integrations[];
   selectedIntegrations: Integrations[];
@@ -229,55 +230,53 @@ export const PickPlatforms: FC<{
                 .filter((f) => !f.inBetweenSteps)
                 .map((integration) =>
                   !props.singleSelect ? (
-                    <div
+                    <WithTooltip
                       key={integration.id}
-                      className="flex gap-[8px] items-center"
-                      {...(props.toolTip && {
-                        'data-tooltip-id': 'tooltip',
-                        'data-tooltip-content': integration.name,
-                      })}
+                      content={props.toolTip ? integration.name : undefined}
                     >
-                      <div
-                        onClick={addPlatform(integration)}
-                        className={clsx(
-                          'cursor-pointer relative w-[34px] h-[34px] rounded-full flex justify-center items-center bg-fifth filter transition-all duration-500',
-                          selectedAccounts.findIndex(
-                            (p) => p.id === integration.id
-                          ) === -1 &&
-                            !isBrandMark(integration.identifier) &&
-                            'opacity-40'
-                        )}
-                      >
-                        {/* a brand mark can't be dimmed with its channel: the
-                            avatar is instead (see isBrandMark) */}
-                        <SafeImage
-                          src={integration.picture || '/no-picture.jpg'}
+                      <div className="flex gap-[8px] items-center">
+                        <div
+                          onClick={addPlatform(integration)}
                           className={clsx(
-                            'rounded-full',
+                            'cursor-pointer relative w-[34px] h-[34px] rounded-full flex justify-center items-center bg-fifth filter transition-all duration-500',
                             selectedAccounts.findIndex(
                               (p) => p.id === integration.id
                             ) === -1 &&
-                              isBrandMark(integration.identifier) &&
+                              !isBrandMark(integration.identifier) &&
                               'opacity-40'
                           )}
-                          alt={integration.identifier}
-                          width={32}
-                          height={32}
-                        />
-                        <PlatformIcon
-                          identifier={integration.identifier}
-                          size={20}
-                          inactive={
-                            selectedAccounts.findIndex(
-                              (p) => p.id === integration.id
-                            ) === -1
-                          }
-                          className="absolute z-10 -bottom-[5px] -end-[5px]"
-                          iconClassName="rounded-full border border-fifth"
-                          markClassName="bg-newBgColorInner"
-                        />
+                        >
+                          {/* a brand mark can't be dimmed with its channel: the
+                            avatar is instead (see isBrandMark) */}
+                          <SafeImage
+                            src={integration.picture || '/no-picture.jpg'}
+                            className={clsx(
+                              'rounded-full',
+                              selectedAccounts.findIndex(
+                                (p) => p.id === integration.id
+                              ) === -1 &&
+                                isBrandMark(integration.identifier) &&
+                                'opacity-40'
+                            )}
+                            alt={integration.identifier}
+                            width={32}
+                            height={32}
+                          />
+                          <PlatformIcon
+                            identifier={integration.identifier}
+                            size={20}
+                            inactive={
+                              selectedAccounts.findIndex(
+                                (p) => p.id === integration.id
+                              ) === -1
+                            }
+                            className="absolute z-10 -bottom-[5px] -end-[5px]"
+                            iconClassName="rounded-full border border-fifth"
+                            markClassName="bg-newBgColorInner"
+                          />
+                        </div>
                       </div>
-                    </div>
+                    </WithTooltip>
                   ) : (
                     <div key={integration.id} className="">
                       <div
@@ -288,7 +287,7 @@ export const PickPlatforms: FC<{
                             (p) => p.id === integration.id
                           ) === -1
                             ? 'bg-third border border-third'
-                            : 'bg-customColor29 border border-customColor30'
+                            : 'bg-primary-soft border border-border'
                         )}
                       >
                         <div className="flex items-center justify-center gap-[10px]">

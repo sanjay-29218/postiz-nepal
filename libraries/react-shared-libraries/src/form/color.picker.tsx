@@ -4,6 +4,14 @@ import { useFormContext } from 'react-hook-form';
 import { Button } from './button';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { TranslatedLabel } from '../translation/translated-label';
+import { Label } from '@gitroom/frontend/components/ui/label';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@gitroom/frontend/components/ui/popover';
+import { buttonVariants } from '@gitroom/frontend/components/ui/button';
+import { cn } from '@gitroom/frontend/components/ui/utils';
 
 export const ColorPicker: FC<{
   name: string;
@@ -62,34 +70,46 @@ export const ColorPicker: FC<{
   if (!enabledState) {
     return (
       <div>
-        <Button onClick={enable}>
+        <Button variant="outline" onClick={enable}>
           {t('enable_color_picker', 'Enable color picker')}
         </Button>
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-[6px]">
-      <div>
-        {!!label && (
-          <div className={`text-[14px]`}>
-            <TranslatedLabel
-              label={label}
-              translationKey={translationKey}
-              translationParams={translationParams}
-            />
-          </div>
-        )}
-      </div>
+    <div className="flex flex-col gap-2">
+      {!!label && (
+        <Label>
+          <TranslatedLabel
+            label={label}
+            translationKey={translationKey}
+            translationParams={translationParams}
+          />
+        </Label>
+      )}
       {canBeCancelled && (
         <div>
-          <Button onClick={cancel}>
+          <Button variant="outline" onClick={cancel}>
             {t('cancel_the_color_picker', 'Cancel the color picker')}
           </Button>
         </div>
       )}
-      <div className="flex items-end gap-[20px]">
-        <div>
+      <Popover>
+        <PopoverTrigger
+          className={cn(
+            buttonVariants({ variant: 'outline' }),
+            'w-fit justify-start gap-2 px-3 tabular-nums data-[popup-open]:bg-accent'
+          )}
+        >
+          <span
+            className="size-4 rounded-sm border border-border"
+            style={{
+              backgroundColor: watch,
+            }}
+          />
+          {watch}
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-auto p-3">
           <HexColorPicker
             color={watch}
             onChange={(value) =>
@@ -101,19 +121,8 @@ export const ColorPicker: FC<{
               })
             }
           />
-        </div>
-        <div className="flex gap-[10px]">
-          <div>
-            <div
-              className="w-[20px] h-[20px]"
-              style={{
-                backgroundColor: watch,
-              }}
-            />
-          </div>
-          <div>{watch}</div>
-        </div>
-      </div>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 };

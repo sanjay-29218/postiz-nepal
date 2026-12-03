@@ -1,9 +1,5 @@
 import { FC, useCallback, useState } from 'react';
 import dayjs from 'dayjs';
-import clsx from 'clsx';
-import { Calendar, TimeInput } from '@mantine/dates';
-import { useClickOutside } from '@mantine/hooks';
-import { Button } from '@gitroom/react/form/button';
 import { isUSCitizen } from './isuscitizen.utils';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import {
@@ -16,6 +12,21 @@ import {
   ChevronRightIcon,
   DropdownArrowIcon,
 } from '@gitroom/frontend/components/ui/icons';
+import { Calendar } from '@gitroom/frontend/components/ui/calendar';
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverTrigger,
+} from '@gitroom/frontend/components/ui/popover';
+import { Separator } from '@gitroom/frontend/components/ui/separator';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from '@gitroom/frontend/components/ui/tabs';
+import { Button, buttonVariants } from '@gitroom/frontend/components/ui/button';
+import { cn, fieldControl } from '@gitroom/frontend/components/ui/utils';
 
 // one part of the time in the mobile sheet, typed or stepped with the arrows
 const TimeField: FC<{
@@ -23,8 +34,9 @@ const TimeField: FC<{
   min: number;
   max: number;
   pad?: boolean;
+  className?: string;
   onChange: (value: number) => void;
-}> = ({ value, min, max, pad, onChange }) => {
+}> = ({ value, min, max, pad, className, onChange }) => {
   const [text, setText] = useState<string | null>(null);
   const format = (num: number) =>
     pad ? String(num).padStart(2, '0') : String(num);
@@ -34,10 +46,16 @@ const TimeField: FC<{
   };
 
   return (
-    <div className="w-[74px] min-w-[56px] flex flex-col items-center gap-[4px] text-textItemBlur">
-      <div onClick={step(1)} className="cursor-pointer">
+    <div className="flex flex-col items-center gap-1 text-muted-foreground">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className="size-6"
+        tabIndex={-1}
+        onClick={step(1)}
+      >
         <DropdownArrowIcon rotated={true} />
-      </div>
+      </Button>
       <input
         value={text ?? format(value)}
         placeholder={format(value)}
@@ -52,11 +70,82 @@ const TimeField: FC<{
           }
           setText(null);
         }}
-        className="w-full h-[52px] rounded-[10px] border border-newColColor focus:border-btnPrimary bg-newBgColorInner text-center text-[14px] text-textColor outline-none"
+        className={cn(
+          fieldControl,
+          'h-9 w-14 text-center tabular-nums',
+          className
+        )}
       />
-      <div onClick={step(-1)} className="cursor-pointer">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className="size-6"
+        tabIndex={-1}
+        onClick={step(-1)}
+      >
         <DropdownArrowIcon />
+      </Button>
+    </div>
+  );
+};
+
+// the hour, the minute and am / pm, in the desktop popover and the sheet
+const TimeFields: FC<{
+  date: dayjs.Dayjs;
+  onChange: (hour: number, minute: number) => void;
+  fieldClassName?: string;
+}> = ({ date, onChange, fieldClassName }) => {
+  const twelveHours = isUSCitizen();
+  const pm = date.hour() >= 12;
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 items-center gap-1 rtl:flex-row-reverse">
+        {twelveHours ? (
+          <TimeField
+            value={date.hour() % 12 || 12}
+            min={1}
+            max={12}
+            className={fieldClassName}
+            onChange={(hour) =>
+              onChange((hour % 12) + (pm ? 12 : 0), date.minute())
+            }
+          />
+        ) : (
+          <TimeField
+            value={date.hour()}
+            min={0}
+            max={23}
+            pad={true}
+            className={fieldClassName}
+            onChange={(hour) => onChange(hour, date.minute())}
+          />
+        )}
+        <div className="text-sm font-semibold">:</div>
+        <TimeField
+          value={date.minute()}
+          min={0}
+          max={59}
+          pad={true}
+          className={fieldClassName}
+          onChange={(minute) => onChange(date.hour(), minute)}
+        />
       </div>
+      {twelveHours && (
+        <Tabs
+          value={pm ? 'pm' : 'am'}
+          onValueChange={(value) =>
+            onChange(
+              (date.hour() % 12) + (value === 'pm' ? 12 : 0),
+              date.minute()
+            )
+          }
+        >
+          <TabsList>
+            <TabsTrigger value="am">am</TabsTrigger>
+            <TabsTrigger value="pm">pm</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      )}
     </div>
   );
 };
@@ -74,12 +163,10 @@ export const DatePickerPanel: FC<{
   // the pickers give machine-local dates, so their wall clock is read with
   // plain dayjs and then placed in the user's timezone
   const changeDate = useCallback(
-    (type: 'date' | 'time') => (day: Date) => {
+    (day: Date) => {
       onChange(
         newDayjs(
-          type === 'time'
-            ? date.format('YYYY-MM-DD') + ' ' + dayjs(day).format('HH:mm:ss')
-            : dayjs(day).format('YYYY-MM-DD') + ' ' + date.format('HH:mm:ss')
+          dayjs(day).format('YYYY-MM-DD') + ' ' + date.format('HH:mm:ss')
         )
       );
     },
@@ -99,135 +186,71 @@ export const DatePickerPanel: FC<{
     [date]
   );
 
+  const today = toPickerDate(newDayjs());
+
   if (sheet) {
-    const twelveHours = isUSCitizen();
-    const pm = date.hour() >= 12;
     return (
       <div className="flex flex-col">
-        <div className="flex items-center gap-[16px] mb-[12px]">
-          <div className="w-[55px] text-[15px] font-[600]">
+        <div className="mb-3 flex items-center gap-4">
+          <div className="w-[55px] text-[15px] font-semibold">
             {t('date', 'Date')}
           </div>
-          <div className="flex-1 h-[52px] px-[16px] flex items-center rounded-[10px] border border-newColColor bg-newBgColorInner text-[14px]">
+          <div className="flex h-[52px] flex-1 items-center rounded-lg border border-input bg-card px-4 text-sm">
             {date.format('ddd, D MMMM')}
           </div>
         </div>
-        <div className="bg-newSettings rounded-[12px] px-[16px] py-[12px] mb-[24px]">
-          <div className="flex items-center gap-[8px] mb-[12px]">
-            <div className="flex-1 text-[15px] font-[600]">
+        <div className="mb-6 rounded-lg bg-muted px-4 py-3">
+          <div className="mb-3 flex items-center gap-2">
+            <div className="flex-1 text-[15px] font-semibold">
               {dayjs(month).format('MMMM, YYYY')}
             </div>
-            <div
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('previous', 'Previous')}
+              className="text-muted-foreground"
               onClick={() =>
                 setMonth(dayjs(month).subtract(1, 'month').toDate())
               }
-              className="w-[32px] h-[32px] flex justify-center items-center cursor-pointer text-textItemBlur"
             >
               <ChevronLeftIcon
                 size={20}
                 strokeWidth={1.8}
                 className="rtl:rotate-180"
               />
-            </div>
-            <div
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('next', 'Next')}
+              className="text-muted-foreground"
               onClick={() => setMonth(dayjs(month).add(1, 'month').toDate())}
-              className="w-[32px] h-[32px] flex justify-center items-center cursor-pointer text-textItemBlur"
             >
               <ChevronRightIcon
                 size={20}
                 strokeWidth={1.8}
                 className="rtl:rotate-180"
               />
-            </div>
+            </Button>
           </div>
           <Calendar
-            fullWidth={true}
-            locale={dayjs.locale()}
+            withHeader={false}
             month={month}
             onMonthChange={setMonth}
-            onChange={(day) => {
-              setMonth(day);
-              changeDate('date')(day);
-            }}
+            today={today}
             value={toPickerDate(date)}
-            dayClassName={(day, modifiers) =>
-              clsx(
-                '!w-full !max-w-[40px] !h-[40px] !leading-[40px] !rounded-[8px] !text-[14px]',
-                modifiers.selected
-                  ? '!bg-boxFocused !text-textItemFocused !font-[600] !outline-none'
-                  : modifiers.outside
-                  ? '!text-newTextColor/20 !font-[400]'
-                  : dayjs(day).isSame(toPickerDate(newDayjs()), 'day')
-                  ? '!text-[#FC69FF] !font-[600]'
-                  : '!text-textItemBlur !font-[400]'
-              )
-            }
-            classNames={{
-              calendarHeader: '!hidden',
-              cell: '!py-[4px] !border-t-0 text-center',
-              day: 'hover:bg-boxHover',
-              weekday: '!text-[15px] !font-[600] !text-textItemBlur',
-              weekdayCell: '!pb-[4px] !h-[39px]',
-            }}
+            onChange={changeDate}
           />
         </div>
-        <div className="flex items-center gap-[16px]">
-          <div className="w-[55px] text-[15px] font-[600]">
+        <div className="flex items-center gap-4">
+          <div className="w-[55px] text-[15px] font-semibold">
             {t('time', 'Time')}
           </div>
-          <div className="flex items-center gap-[12px] min-w-0">
-            <div className="flex rtl:flex-row-reverse items-center gap-[4px] min-w-0">
-              {twelveHours ? (
-                <TimeField
-                  value={date.hour() % 12 || 12}
-                  min={1}
-                  max={12}
-                  onChange={(hour) =>
-                    changeTime((hour % 12) + (pm ? 12 : 0), date.minute())
-                  }
-                />
-              ) : (
-                <TimeField
-                  value={date.hour()}
-                  min={0}
-                  max={23}
-                  pad={true}
-                  onChange={(hour) => changeTime(hour, date.minute())}
-                />
-              )}
-              <div className="text-[14px] font-[600]">:</div>
-              <TimeField
-                value={date.minute()}
-                min={0}
-                max={59}
-                pad={true}
-                onChange={(minute) => changeTime(date.hour(), minute)}
-              />
-            </div>
-            {twelveHours && (
-              <div className="h-[52px] flex gap-[3px] p-[4px] rounded-[8px] border border-newColColor bg-newBgColorInner">
-                {[false, true].map((isPm) => (
-                  <div
-                    key={String(isPm)}
-                    onClick={() =>
-                      changeTime(
-                        (date.hour() % 12) + (isPm ? 12 : 0),
-                        date.minute()
-                      )
-                    }
-                    className={clsx(
-                      'w-[44px] h-[44px] flex justify-center items-center rounded-[6px] text-[14px] cursor-pointer select-none',
-                      isPm === pm
-                        ? 'bg-boxFocused text-textItemFocused'
-                        : 'text-textItemBlur'
-                    )}
-                  >
-                    {isPm ? 'pm' : 'am'}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <TimeFields
+            date={date}
+            onChange={changeTime}
+            fieldClassName="h-[52px] w-[74px]"
+          />
         </div>
       </div>
     );
@@ -236,37 +259,17 @@ export const DatePickerPanel: FC<{
   return (
     <>
       <Calendar
-        onChange={changeDate('date')}
+        month={month}
+        onMonthChange={setMonth}
+        today={today}
         value={toPickerDate(date)}
-        dayClassName={(date, modifiers) => {
-          if (modifiers.weekend) {
-            return '!text-customColor28';
-          }
-          if (modifiers.outside) {
-            return '!text-gray';
-          }
-          if (modifiers.selected) {
-            return '!text-white !bg-seventh !outline-none';
-          }
-          return '!text-textColor';
-        }}
-        classNames={{
-          day: 'hover:bg-seventh',
-          calendarHeaderControl: 'text-textColor hover:bg-third',
-          calendarHeaderLevel: 'text-textColor hover:bg-third', // cell: 'child:!text-textColor'
-        }}
+        onChange={changeDate}
       />
-      <TimeInput
-        onChange={changeDate('time')}
-        format={isUSCitizen() ? '12' : '24'}
-        label="Pick time"
-        classNames={{
-          label: 'text-textColor py-[12px]',
-          input:
-            'bg-sixth h-[40px] border border-tableBorder text-textColor rounded-[4px] outline-none',
-        }}
-        defaultValue={toPickerDate(date)}
-      />
+      <Separator className="my-3" />
+      <div className="flex items-center gap-2">
+        <div className="w-12 text-sm font-medium">{t('time', 'Time')}</div>
+        <TimeFields date={date} onChange={changeTime} />
+      </div>
     </>
   );
 };
@@ -278,41 +281,45 @@ export const DatePicker: FC<{
   onOpen?: () => void;
 }> = (props) => {
   const { date, onChange, onOpen } = props;
-  const [open, setOpen] = useState(false);
   const t = useT();
 
-  const changeShow = useCallback(() => {
-    setOpen((prev) => !prev);
-  }, []);
-  const ref = useClickOutside<HTMLDivElement>(() => {
-    setOpen(false);
-  });
-  return (
-    <div
-      className="px-[16px] border border-newTextColor/10 mobile:border-newTextColor/[0.08] rounded-[8px] mobile:rounded-[6px] justify-center flex gap-[8px] items-center relative h-[44px] mobile:h-[34px] text-[15px] mobile:text-[13px] whitespace-nowrap font-[600] ml-[7px] mobile:ml-0 select-none flex-1 mobile:min-w-0"
-      onClick={onOpen || changeShow}
-      ref={ref}
-    >
-      <div className="cursor-pointer">
-        <CalendarIcon />
-      </div>
-      <div className="cursor-pointer mobile:hidden">
+  const label = (
+    <>
+      <CalendarIcon />
+      <span className="mobile:hidden">
         {date.format(isUSCitizen() ? 'MM/DD/YYYY hh:mm A' : 'DD/MM/YYYY HH:mm')}
-      </div>
-      <div className="cursor-pointer hidden mobile:block truncate">
+      </span>
+      <span className="hidden truncate mobile:block">
         {date.format(isUSCitizen() ? 'MMM D, h:mm A' : 'D MMM, HH:mm')}
-      </div>
-      {open && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="animate-fadeIn absolute bottom-[100%] mb-[16px] start-[50%] -translate-x-[50%] bg-sixth border border-tableBorder text-textColor rounded-[16px] z-[300] p-[16px] flex flex-col"
-        >
-          <DatePickerPanel date={date} onChange={onChange} />
-          <Button className="mt-[12px]" onClick={changeShow}>
+      </span>
+      <DropdownArrowIcon className="text-muted-foreground" />
+    </>
+  );
+
+  const triggerClassName = cn(
+    buttonVariants({ variant: 'outline', size: 'lg' }),
+    'ms-[7px] min-w-0 flex-1 tabular-nums data-[popup-open]:bg-accent mobile:ms-0 mobile:h-[34px] mobile:px-3 mobile:text-[13px]'
+  );
+
+  if (onOpen) {
+    return (
+      <button type="button" className={triggerClassName} onClick={onOpen}>
+        {label}
+      </button>
+    );
+  }
+
+  return (
+    <Popover>
+      <PopoverTrigger className={triggerClassName}>{label}</PopoverTrigger>
+      <PopoverContent side="top" sideOffset={8} className="w-[304px] p-3">
+        <DatePickerPanel date={date} onChange={onChange} />
+        <div className="flex justify-end pt-3">
+          <PopoverClose className={buttonVariants({ size: 'sm' })}>
             {t('close', 'Close')}
-          </Button>
+          </PopoverClose>
         </div>
-      )}
-    </div>
+      </PopoverContent>
+    </Popover>
   );
 };

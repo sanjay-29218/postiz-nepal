@@ -61,7 +61,7 @@ export const SignaturesComponent: FC<{
   return (
     <div className="flex flex-col">
       <h3 className="text-[20px]">{t('signatures', 'Signatures')}</h3>
-      <div className="text-customColor18 mt-[4px]">
+      <div className="text-muted-foreground mt-[4px]">
         {t(
           'you_can_add_signatures_to_your_account_to_be_used_in_your_posts',
           'You can add signatures to your account to be used in your posts.'
@@ -86,7 +86,9 @@ export const SignaturesComponent: FC<{
                   {t('actions', 'Actions')}
                 </div>
               )}
-              <div className="text-center mobile:hidden">{t('edit', 'Edit')}</div>
+              <div className="text-center mobile:hidden">
+                {t('edit', 'Edit')}
+              </div>
               <div className="text-center mobile:hidden">
                 {t('delete', 'Delete')}
               </div>
@@ -205,7 +207,7 @@ const AddOrRemoveSignature: FC<{
       <form onSubmit={form.handleSubmit(callBack)}>
         <div className="relative flex gap-[20px] flex-col flex-1 rounded-[4px] pt-0">
           <button
-            className="outline-none absolute end-[20px] top-[15px] mantine-UnstyledButton-root mantine-ActionIcon-root hover:bg-tableBorder cursor-pointer mantine-Modal-close mantine-1dcetaa"
+            className="absolute end-[20px] top-[15px] inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             type="button"
             onClick={() => modal.closeCurrent()}
           >
@@ -225,11 +227,11 @@ const AddOrRemoveSignature: FC<{
             </svg>
           </button>
 
-          <div className="relative bg-customColor2">
+          <div className="relative bg-muted">
             <CopilotTextarea
               disableBranding={true}
               className={clsx(
-                '!min-h-40 !max-h-80 p-2 overflow-x-hidden scrollbar scrollbar-thumb-[#612AD5] bg-bigStrip outline-none'
+                '!min-h-40 !max-h-80 p-2 overflow-x-hidden scrollbar scrollbar-thumb-primary bg-bigStrip outline-none'
               )}
               value={text}
               onChange={(e) => {
@@ -250,12 +252,8 @@ const AddOrRemoveSignature: FC<{
               setValueAs: (value) => value === 'true',
             })}
           >
-            <option value="false">
-              {t('no', 'No')}
-            </option>
-            <option value="true">
-              {t('yes', 'Yes')}
-            </option>
+            <option value="false">{t('no', 'No')}</option>
+            <option value="true">{t('yes', 'Yes')}</option>
           </Select>
 
           <Button type="submit">{t('save', 'Save')}</Button>
