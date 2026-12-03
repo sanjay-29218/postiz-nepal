@@ -226,6 +226,64 @@ describe('ModalManager', () => {
     expect(popups().length).toBe(0);
   });
 
+  it('closes only the child on Escape over an askClose parent', async () => {
+    renderManager();
+    open({
+      removeLayout: true,
+      fullScreen: true,
+      askClose: true,
+      children: <div>editor</div>,
+    });
+    open({ title: 'Media Library', children: <div>media</div> });
+    escape();
+    expect(screen.queryByText('media')).toBeNull();
+    expect(screen.getByText('editor')).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('asks before closing a full screen askClose modal on Escape, like before', async () => {
+    renderManager();
+    open({
+      removeLayout: true,
+      fullScreen: true,
+      askClose: true,
+      children: <button>Post Preview</button>,
+    });
+    screen.getByText('Post Preview').focus();
+    escape(screen.getByText('Post Preview'));
+    const decision = await screen.findByRole('alertdialog');
+    expect(decision.textContent).toContain(
+      'Are you sure you want to close this modal?'
+    );
+  });
+
+  it('keeps the focus inside a regular modal when tabbing past its end', async () => {
+    renderManager();
+    open({
+      title: 'Add Member',
+      children: (
+        <>
+          <input aria-label="email" />
+          <button>send</button>
+        </>
+      ),
+    });
+    const dialog = screen.getByRole('dialog');
+    const guards = document.querySelectorAll('[data-base-ui-focus-guard]');
+    const after = Array.from(guards).find(
+      (guard) =>
+        dialog.compareDocumentPosition(guard) & Node.DOCUMENT_POSITION_FOLLOWING
+    ) as HTMLElement;
+    expect(after).toBeTruthy();
+    act(() => {
+      after.focus();
+    });
+    await waitFor(() =>
+      expect(dialog.contains(document.activeElement)).toBe(true)
+    );
+  });
+
   it('applies the size, the destructive border and hides the X', () => {
     renderManager();
     open({

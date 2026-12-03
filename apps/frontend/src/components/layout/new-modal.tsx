@@ -111,9 +111,12 @@ export const useModals = () => {
   } satisfies ModalManagerInterface;
 };
 
-// Base UI never closes a manager modal by itself, the store does: Escape
-// closes the top modal (not while typing in a field, like before), and a
-// click on the backdrop is handled by the viewport below
+// Base UI never closes a manager modal by itself, the store does: a single
+// Escape handler closes the top modal only (not while typing in a field, like
+// before), and a click on the backdrop is handled by the viewport below. Each
+// modal registers how it closes (with its askClose guard) by id
+const modalClosers = new Map<string, () => void>();
+
 const isTypingTarget = (target: EventTarget | null) => {
   const element = target as HTMLElement | null;
   return (
@@ -148,6 +151,15 @@ export const Component: FC<{
       : modal.children;
   }, [modal, closeModalFunction]);
 
+  useEffect(() => {
+    modalClosers.set(modal.id, closeModalFunction);
+    return () => {
+      modalClosers.delete(modal.id);
+    };
+  }, [modal.id, closeModalFunction]);
+
+  // the Escape key goes on to the manager's handler, a popup open inside the
+  // modal (a menu, a popover) handles its own Escape and stops it there
   const onOpenChange = useCallback(
     (open: boolean, details: BaseDialog.Root.ChangeEventDetails) => {
       if (open) {
@@ -155,15 +167,8 @@ export const Component: FC<{
       }
       details.cancel();
       details.allowPropagation();
-      if (
-        details.reason === 'escape-key' &&
-        isLast &&
-        !isTypingTarget(details.event.target)
-      ) {
-        closeModalFunction();
-      }
     },
-    [isLast, closeModalFunction]
+    []
   );
 
   // closeOnClickOutside, closeOnEscape and classNames are part of the
@@ -173,7 +178,12 @@ export const Component: FC<{
 
   if (modal.removeLayout) {
     return (
-      <Parts.Root open modal={false} onOpenChange={onOpenChange}>
+      <Parts.Root
+        open
+        modal={false}
+        disablePointerDismissal={true}
+        onOpenChange={onOpenChange}
+      >
         <Parts.Portal>
           <Parts.Backdrop style={{ zIndex }} className={dialogOverlay} />
           <Parts.Viewport
@@ -230,6 +240,7 @@ export const Component: FC<{
         modal={
           modal.fullScreen || modal.trapFocus === false ? false : 'trap-focus'
         }
+        disablePointerDismissal={true}
         onOpenChange={onOpenChange}
       >
         <Parts.Portal>
@@ -327,6 +338,26 @@ export const ModalManagerInner: FC = () => {
       modalManager: state.modalManager,
     }))
   );
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key !== 'Escape' ||
+        event.defaultPrevented ||
+        isTypingTarget(event.target)
+      ) {
+        return;
+      }
+      const top = useModalStore.getState().modalManager.slice(-1)[0];
+      if (top) {
+        modalClosers.get(top.id)?.();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
 
   useEffect(() => {
     if (modalManager.length > 0) {
